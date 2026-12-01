@@ -20,12 +20,15 @@ import {
   isCountryCCA3,
 } from "@swan-io/shared-business/src/constants/countries";
 import { showToast } from "@swan-io/shared-business/src/state/toasts";
+import { ExtractedDate } from "@swan-io/shared-business/src/utils/date";
 import { translateError } from "@swan-io/shared-business/src/utils/i18n";
 import {
+  validateAdultBirthdate,
   validateNullableRequired,
   validateRequired,
 } from "@swan-io/shared-business/src/utils/validation";
 import { useForm } from "@swan-io/use-form";
+import dayjs from "dayjs";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { match, P } from "ts-pattern";
@@ -73,6 +76,14 @@ type Props = {
     fieldName: InitFieldApiRequired;
     code: FieldValidationError;
   }[];
+};
+
+const parseRegistryBirthDate = (value: string | null | undefined): ExtractedDate | undefined => {
+  const date = dayjs(value ?? "", ["YYYY-MM-DD", "YYYY-MM", "YYYY"], true);
+
+  if (date.isValid()) {
+    return { day: date.format("DD"), month: date.format("MM"), year: date.format("YYYY") };
+  }
 };
 
 // An empty list has nothing to pick from: treat it as no list, so the picker is hidden
@@ -143,6 +154,20 @@ export const OnboardingCompanyRoot = ({ onboarding, serverValidationErrors }: Pr
     setPublicData(undefined);
   }, [onboardingId]);
 
+  const findRepresentative = (value: string | undefined) =>
+    representatives?.find(item =>
+      match(item)
+        .with(
+          {
+            __typename: P.not("CompanyRelatedCompany"),
+            lastName: P.string,
+            firstName: P.string,
+          },
+          ({ lastName, firstName }) => formatValueRepresentative(lastName, firstName) === value,
+        )
+        .otherwise(() => false),
+    );
+
   const { Field, FieldsListener, setFieldValue, setFieldError, submitForm } = useForm({
     name: {
       initialValue: company?.name ?? "",
@@ -169,6 +194,11 @@ export const OnboardingCompanyRoot = ({ onboarding, serverValidationErrors }: Pr
       validate: (value, { getFieldValue }) => {
         if (getFieldValue("country") === "FRA" && representatives && value == null) {
           return t("error.requiredField");
+        }
+        const birthDate = parseRegistryBirthDate(findRepresentative(value)?.birthInfo?.birthDate);
+
+        if (isNotNullish(birthDate)) {
+          return validateAdultBirthdate(birthDate);
         }
       },
     },
@@ -208,22 +238,8 @@ export const OnboardingCompanyRoot = ({ onboarding, serverValidationErrors }: Pr
 
         const selectedRepresentative = values.currentRepresentative
           .flatMap(value => Option.fromNullable(value))
-          .map(value =>
-            representatives?.find(item =>
-              match(item)
-                .with(
-                  {
-                    __typename: P.not("CompanyRelatedCompany"),
-                    lastName: P.string,
-                    firstName: P.string,
-                  },
-                  ({ lastName, firstName }) =>
-                    formatValueRepresentative(lastName, firstName) === value,
-                )
-                .otherwise(() => false),
-            ),
-          )
-          .toUndefined() as CompanyRelatedIndividual | undefined;
+          .map(findRepresentative)
+          .toUndefined();
         const cleanedRepresentative = cleanData(selectedRepresentative);
 
         if (isNotNullish(selectedRepresentative)) {

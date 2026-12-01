@@ -169,11 +169,11 @@ importers:
         specifier: 3.4.0
         version: 3.4.0
       '@swan-io/lake':
-        specifier: 18.3.0
-        version: 18.3.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
+        specifier: 18.6.0
+        version: 18.6.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
       '@swan-io/shared-business':
-        specifier: 18.3.0
-        version: 18.3.0(@swan-io/lake@18.3.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2))(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
+        specifier: 18.6.0
+        version: 18.6.0(@swan-io/lake@18.6.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2))(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
       '@swan-io/use-form':
         specifier: 4.0.0
         version: 4.0.0(react@19.2.6)(typescript@7.0.2)
@@ -254,11 +254,11 @@ importers:
         specifier: 3.4.0
         version: 3.4.0
       '@swan-io/lake':
-        specifier: 18.3.0
-        version: 18.3.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
+        specifier: 18.6.0
+        version: 18.6.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
       '@swan-io/shared-business':
-        specifier: 18.3.0
-        version: 18.3.0(@swan-io/lake@18.3.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2))(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
+        specifier: 18.6.0
+        version: 18.6.0(@swan-io/lake@18.6.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2))(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
       '@swan-io/use-form':
         specifier: 4.0.0
         version: 4.0.0(react@19.2.6)(typescript@7.0.2)
@@ -330,11 +330,11 @@ importers:
         specifier: 3.4.0
         version: 3.4.0
       '@swan-io/lake':
-        specifier: 18.3.0
-        version: 18.3.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
+        specifier: 18.6.0
+        version: 18.6.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
       '@swan-io/shared-business':
-        specifier: 18.3.0
-        version: 18.3.0(@swan-io/lake@18.3.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2))(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
+        specifier: 18.6.0
+        version: 18.6.0(@swan-io/lake@18.6.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2))(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
       '@swan-io/use-form':
         specifier: 4.0.0
         version: 4.0.0(react@19.2.6)(typescript@7.0.2)
@@ -589,12 +589,16 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
+  '@babel/runtime@7.29.16':
+    resolution: {integrity: sha512-LKBjGopxrQE0aFucNL69OyyyF143MOWUULEOftU3oCgyD35Sy84UUpVnt/sNvTb7ZmCyALSt7om+fojlW35zYQ==, tarball: https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.16.tgz}
+    engines: {node: '>=6.9.0'}
+
   '@babel/runtime@7.29.7':
     resolution: {integrity: sha512-Nq8OhGWiZIZGV6hLHoyAKLLcJihP/xFeBMGJoUrxTX2psI8dCifzLhZISFb+VWS3wFMRDmCGw5R+dOySCqPLhw==, tarball: https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.7.tgz}
     engines: {node: '>=6.9.0'}
 
-  '@babel/runtime@8.0.5':
-    resolution: {integrity: sha512-7NK+Lz3spQ52XsUGTxIEVU4jYN2/dIaX8sTxRFAUtYmttYZnVh3aehiihv+/Gb7+duMNHl2OrFcBQRyOHScxpg==, tarball: https://registry.npmjs.org/@babel/runtime/-/runtime-8.0.5.tgz}
+  '@babel/runtime@8.1.4':
+    resolution: {integrity: sha512-bJicjBos1Jtm3LT39yhIHiG9aI2MSwnUnRdZi/yms/QfJ4Jl53MzwmvZsdn04RwBhi9Re6Ot8vt5QZTThC5vQA==, tarball: https://registry.npmjs.org/@babel/runtime/-/runtime-8.1.4.tgz}
 
   '@babel/template@7.29.7':
     resolution: {integrity: sha512-puq+Gf35oI24FeN11LkoUQFqv9uwNeWpxXZi/Ji3rRIoKAzKnxRaZ+Gkj0vKS9ZCiTESfng1N9LyOyXvo+m+Gg==, tarball: https://registry.npmjs.org/@babel/template/-/template-7.29.7.tgz}
@@ -2480,8 +2484,8 @@ packages:
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==, tarball: https://registry.npmjs.org/@pkgjs/parseargs/-/parseargs-0.11.0.tgz}
     engines: {node: '>=14'}
 
-  '@placekit/client-js@2.3.0':
-    resolution: {integrity: sha512-NpMYzE8XLF0xVKJWwOwDl6YMIA2fpV/6+Isu0aeMtylaxGPzQnHn/Dxz9efwn/ET9Rc8rbPFccuxHubcxF/iyw==, tarball: https://registry.npmjs.org/@placekit/client-js/-/client-js-2.3.0.tgz}
+  '@placekit/client-js@2.3.1':
+    resolution: {integrity: sha512-vu+LfJyisSINAgjG/xG35WArwYRrKZHixCs/NEZqvpjwuBVHWMHDAE2CJJGGndVIHUiIWh2kcg8wH5XMFX80aw==, tarball: https://registry.npmjs.org/@placekit/client-js/-/client-js-2.3.1.tgz}
 
   '@posthog/core@1.21.0':
     resolution: {integrity: sha512-0a2JUIX1vhduP2El/6/J8s5AeYAurIoufQGFgMiGnJE5ajd63o9LFocu2vFYYBnIOmy75y4ADNeW8zSl1keEQQ==, tarball: https://registry.npmjs.org/@posthog/core/-/core-1.21.0.tgz}
@@ -2603,19 +2607,19 @@ packages:
       Deprecated: no longer maintained and no longer used by Sinon packages. See
         https://github.com/sinonjs/nise/issues/243 for replacement details.
 
-  '@swan-io/lake@18.3.0':
-    resolution: {integrity: sha512-ZC3mkMq1sxiwIjNsGO4p/dmkW8PtGTl9qtXdn8gDPZ5ZMDgaxCVAsCKgCNlGENDS1JViWB82QUfnd8a6UpECUg==, tarball: https://registry.npmjs.org/@swan-io/lake/-/lake-18.3.0.tgz}
+  '@swan-io/lake@18.6.0':
+    resolution: {integrity: sha512-t/nJRjRwZB2Zd5ZJmtMKFFfMJi30H/QQFv2QPsfnlVu81VWtJyLIA0gTCxYyI93Mr/eb9zE97VVA7L2n9ndIyQ==, tarball: https://registry.npmjs.org/@swan-io/lake/-/lake-18.6.0.tgz}
     engines: {node: '>22.12.0'}
     peerDependencies:
       react: '>=19.0.0'
       react-dom: '>=19.0.0'
       react-native-web: '>=0.21.2'
 
-  '@swan-io/shared-business@18.3.0':
-    resolution: {integrity: sha512-C7Tem1eOF067CPyKQnqlMVb7EXn5VGH31MM/VZq2flIwSfcbGvzP4xAN6ln04/M6h2JMb7k/l0VivSlNyPmO8A==, tarball: https://registry.npmjs.org/@swan-io/shared-business/-/shared-business-18.3.0.tgz}
+  '@swan-io/shared-business@18.6.0':
+    resolution: {integrity: sha512-MbvKVYiz7zujqsYIeR690YZ0AQOgOv9mMp6eSyZHA5dXlFwYxlp37LpJRSTPxZcnxWg4vP8uDZ5rySdtVFT5sA==, tarball: https://registry.npmjs.org/@swan-io/shared-business/-/shared-business-18.6.0.tgz}
     engines: {node: '>22.12.0'}
     peerDependencies:
-      '@swan-io/lake': 18.3.0
+      '@swan-io/lake': 18.6.0
       react: '>=19.0.0'
       react-dom: '>=19.0.0'
       react-native-web: '>=0.21.2'
@@ -3880,8 +3884,8 @@ packages:
     resolution: {integrity: sha512-9zy9lkjac+TR1c2tG+mkNSVlyOpInnWdSMiue4F+kq8TwJSgv6o8jhLRg8Ho6SnZ9wOYUq/yozts9qQCfk7bIw==, tarball: https://registry.npmjs.org/ky/-/ky-1.14.3.tgz}
     engines: {node: '>=18'}
 
-  libphonenumber-js@1.13.15:
-    resolution: {integrity: sha512-AHdhEQeDFEJ4GKDAQ9AwxChy+v2kUILUB3TGQRpkXMkWePjXTU/WQEzWVQoIx/Gz8fE73Wr5SEuZCy2vk8jrMQ==, tarball: https://registry.npmjs.org/libphonenumber-js/-/libphonenumber-js-1.13.15.tgz}
+  libphonenumber-js@1.13.17:
+    resolution: {integrity: sha512-V92dxRHhYTsHF5B6IjR8rtKW6qL7xKuERPFFqZt7XQl8A+NikbwEzjhxGpM+R6JnWjaL7/wokWSdTG/eyYAscQ==, tarball: https://registry.npmjs.org/libphonenumber-js/-/libphonenumber-js-1.13.17.tgz}
 
   light-my-request@6.6.0:
     resolution: {integrity: sha512-CHYbu8RtboSIoVsHZ6Ye4cj4Aw/yg2oAFimlF7mNvfDV192LR7nDiKtSIfCuLT7KokPSTn/9kfVLm5OGN0A28A==, tarball: https://registry.npmjs.org/light-my-request/-/light-my-request-6.6.0.tgz}
@@ -4950,6 +4954,9 @@ packages:
   tslib@2.8.1:
     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==, tarball: https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz}
 
+  tslib@2.9.1:
+    resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==, tarball: https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz}
+
   tsx@4.21.0:
     resolution: {integrity: sha512-5C1sg4USs1lfG0GFb2RLXsdpXqBSEhAaA/0kPL01wxzpMqLILNxIxIOKiILz+cdg/pLnOUxFYOR5yhHU666wbw==, tarball: https://registry.npmjs.org/tsx/-/tsx-4.21.0.tgz}
     engines: {node: '>=18.0.0'}
@@ -5328,7 +5335,7 @@ snapshots:
 
   '@ardatan/relay-compiler@13.0.2(graphql@17.0.2)':
     dependencies:
-      '@babel/runtime': 8.0.5
+      '@babel/runtime': 8.1.4
       graphql: 17.0.2
       immutable: 5.1.9
       invariant: 2.2.4
@@ -5430,9 +5437,11 @@ snapshots:
     dependencies:
       '@babel/types': 7.29.8
 
+  '@babel/runtime@7.29.16': {}
+
   '@babel/runtime@7.29.7': {}
 
-  '@babel/runtime@8.0.5': {}
+  '@babel/runtime@8.1.4': {}
 
   '@babel/template@7.29.7':
     dependencies:
@@ -7661,7 +7670,7 @@ snapshots:
   '@pkgjs/parseargs@0.11.0':
     optional: true
 
-  '@placekit/client-js@2.3.0': {}
+  '@placekit/client-js@2.3.1': {}
 
   '@posthog/core@1.21.0':
     dependencies:
@@ -7732,7 +7741,7 @@ snapshots:
 
   '@sinonjs/text-encoding@0.7.2': {}
 
-  '@swan-io/lake@18.3.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)':
+  '@swan-io/lake@18.6.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)':
     dependencies:
       '@bloodyowl/boxed': 3.4.0(typescript@7.0.2)
       '@swan-io/use-form': 4.0.0(react@19.2.6)(typescript@7.0.2)
@@ -7748,17 +7757,17 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@swan-io/shared-business@18.3.0(@swan-io/lake@18.3.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2))(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)':
+  '@swan-io/shared-business@18.6.0(@swan-io/lake@18.6.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2))(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)':
     dependencies:
       '@bloodyowl/boxed': 3.4.0(typescript@7.0.2)
       '@bloodyowl/request': 3.3.0(@bloodyowl/boxed@3.4.0(typescript@7.0.2))
       '@formatjs/intl': 4.2.1
-      '@placekit/client-js': 2.3.0
-      '@swan-io/lake': 18.3.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
+      '@placekit/client-js': 2.3.1
+      '@swan-io/lake': 18.6.0(react-dom@19.2.6(react@19.2.6))(react-native-web@0.21.2(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)(typescript@7.0.2)
       '@swan-io/use-form': 4.0.0(react@19.2.6)(typescript@7.0.2)
       dayjs: 1.11.23
       iban: 0.0.14
-      libphonenumber-js: 1.13.15
+      libphonenumber-js: 1.13.17
       react: 19.2.6
       react-atomic-state: 2.1.0(react@19.2.6)
       react-dom: 19.2.6(react@19.2.6)
@@ -7804,7 +7813,7 @@ snapshots:
 
   '@tybys/wasm-util@0.10.4':
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
     optional: true
 
   '@types/accepts@1.3.7':
@@ -8593,7 +8602,7 @@ snapshots:
 
   file-selector@2.1.2:
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
 
   fill-range@7.1.1:
     dependencies:
@@ -9026,7 +9035,7 @@ snapshots:
 
   ky@1.14.3: {}
 
-  libphonenumber-js@1.13.15: {}
+  libphonenumber-js@1.13.17: {}
 
   light-my-request@6.6.0:
     dependencies:
@@ -9765,7 +9774,7 @@ snapshots:
 
   polished@4.3.1:
     dependencies:
-      '@babel/runtime': 7.29.7
+      '@babel/runtime': 7.29.16
 
   postcss-value-parser@4.2.0: {}
 
@@ -10253,6 +10262,8 @@ snapshots:
   ts-pattern@5.9.0: {}
 
   tslib@2.8.1: {}
+
+  tslib@2.9.1: {}
 
   tsx@4.21.0:
     dependencies:

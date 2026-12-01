@@ -25,6 +25,8 @@ import { showToast } from "@swan-io/shared-business/src/state/toasts";
 import { translateError } from "@swan-io/shared-business/src/utils/i18n";
 import { prefixPhoneNumber } from "@swan-io/shared-business/src/utils/phone";
 import {
+  validateAdultBirthdate,
+  validateAdultBirthdateString,
   validateEmail,
   validateName,
   validateNullableRequired,
@@ -119,7 +121,7 @@ export const ChangeAdminNewAdmin = ({
     },
     birthDate: {
       initialValue: initialValues.birthDate ?? undefined,
-      validate: validateNullableRequired,
+      validate: combineValidators(validateNullableRequired, validateAdultBirthdateString),
     },
     birthCountryCode: {
       initialValue: toSovereignCountry(initialValues.birthCountry) ?? ("" as CountryCCA3 | ""),
@@ -329,6 +331,7 @@ export const ChangeAdminNewAdmin = ({
                       value={value}
                       onValueChange={onChange}
                       error={error}
+                      validate={validateAdultBirthdate}
                     />
                   )}
                 </Field>

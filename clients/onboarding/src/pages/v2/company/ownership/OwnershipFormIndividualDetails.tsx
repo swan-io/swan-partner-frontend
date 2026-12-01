@@ -21,6 +21,8 @@ import {
   sovereignCountries,
 } from "@swan-io/shared-business/src/constants/countries";
 import {
+  validateAdultBirthdate,
+  validateAdultBirthdateString,
   validateBooleanTypeRequired,
   validateName,
   validateNullableRequired,
@@ -126,6 +128,8 @@ export const OwnershipFormIndividualDetails = ({
   const isReadOnly = (value: string | null | undefined) =>
     isAccountAdmin && isNotNullishOrEmpty(value);
 
+  const isLegalRepresentative = initialValues.type !== "UltimateBeneficialOwner";
+
   const { Field, submitForm, FieldsListener, setFieldError, setFieldValue } = useForm({
     firstName: {
       initialValue: initialValues?.firstName ?? "",
@@ -152,7 +156,9 @@ export const OwnershipFormIndividualDetails = ({
     },
     birthDate: {
       initialValue: initialValues?.birthInfo?.birthDate ?? undefined,
-      validate: validateNullableRequired,
+      validate: isLegalRepresentative
+        ? combineValidators(validateNullableRequired, validateAdultBirthdateString)
+        : validateNullableRequired,
     },
     birthCountry: {
       initialValue: match([
@@ -286,6 +292,7 @@ export const OwnershipFormIndividualDetails = ({
                   error={error}
                   responsive={false}
                   readOnly={isReadOnly(value)}
+                  validate={isLegalRepresentative ? validateAdultBirthdate : undefined}
                 />
               )}
             </Field>

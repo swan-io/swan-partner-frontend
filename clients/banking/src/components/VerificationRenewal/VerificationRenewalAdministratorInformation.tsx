@@ -20,11 +20,13 @@ import { LakeModal } from "@swan-io/shared-business/src/components/LakeModal";
 import { showToast } from "@swan-io/shared-business/src/state/toasts";
 import { translateError } from "@swan-io/shared-business/src/utils/i18n";
 import {
+  validateAdultBirthdate,
+  validateAdultBirthdateString,
   validateEmail,
   validateNullableRequired,
   validateRequired,
 } from "@swan-io/shared-business/src/utils/validation";
-import { useForm } from "@swan-io/use-form";
+import { combineValidators, useForm } from "@swan-io/use-form";
 import { useMemo, useState } from "react";
 import { StepTitle } from "../../../../onboarding/src/components/StepTitle";
 import {
@@ -83,7 +85,7 @@ export const VerificationRenewalAdministratorInformation = ({
     },
     birthDate: {
       initialValue: info.accountAdmin.birthInfo.birthDate ?? "",
-      validate: validateNullableRequired,
+      validate: combineValidators(validateNullableRequired, validateAdultBirthdateString),
     },
     typeOfRepresentation: {
       initialValue: info.accountAdmin.typeOfRepresentation ?? "LegalRepresentative",
@@ -319,6 +321,7 @@ export const VerificationRenewalAdministratorInformation = ({
                         value={value}
                         onValueChange={onChange}
                         error={error}
+                        validate={validateAdultBirthdate}
                       />
                     )}
                   </Field>

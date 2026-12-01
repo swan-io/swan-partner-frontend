@@ -190,6 +190,22 @@ describe("VerificationRenewalOwnership", () => {
     );
   });
 
+  test("lets a beneficiary born this year through", async () => {
+    const user = userEvent.setup();
+    renderOwnership([completeUbo], "ITA");
+
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    const modal = (await screen.findByText("Edit an owner")).closest("[role=dialog]");
+    assert(modal instanceof HTMLElement);
+
+    const year = within(modal).getByPlaceholderText("Year");
+    await user.clear(year);
+    await user.type(year, String(new Date().getUTCFullYear()));
+    await user.click(within(modal).getByRole("button", { name: "Next" }));
+
+    expect(await screen.findByText("Fill in the address")).toBeDefined();
+  });
+
   test("shows a beneficiary without type as 'Type missing', not as Control", () => {
     renderOwnership([uboWithoutType], "ITA");
 

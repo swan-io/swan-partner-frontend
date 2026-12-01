@@ -23,6 +23,8 @@ import {
 } from "@swan-io/shared-business/src/constants/countries";
 import { showToast } from "@swan-io/shared-business/src/state/toasts";
 import {
+  validateAdultBirthdate,
+  validateAdultBirthdateString,
   validateEmail,
   validateIndividualTaxNumber,
   validateName,
@@ -140,7 +142,7 @@ export const OnboardingCompanyDetails = ({ onboarding, serverValidationErrors }:
     },
     birthDate: {
       initialValue: accountAdmin?.birthInfo?.birthDate ?? undefined,
-      validate: validateNullableRequired,
+      validate: combineValidators(validateNullableRequired, validateAdultBirthdateString),
     },
     birthCountry: {
       initialValue: match([
@@ -425,6 +427,7 @@ export const OnboardingCompanyDetails = ({ onboarding, serverValidationErrors }:
                       value={value}
                       onValueChange={onChange}
                       error={error}
+                      validate={validateAdultBirthdate}
                     />
                   )}
                 </Field>

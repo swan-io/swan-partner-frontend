@@ -11,5 +11,6 @@ export default defineConfig({
     watch: false,
     include: ["clients/**/*.test.(ts|tsx)", "scripts/**/*.test.ts", "server/**/*.test.ts"],
     setupFiles: ["scripts/tests/testSetup.ts"],
+    maxWorkers: process.env.CI === "true" ? 4 : undefined,
   },
 });

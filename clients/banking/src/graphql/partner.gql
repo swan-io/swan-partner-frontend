@@ -4032,3 +4032,59 @@ mutation SubmitDisputeCase($input: SubmitDisputeCaseInput!) {
     ...DisputeCaseRejection
   }
 }
+
+fragment FraudReportAccountMembership on AccountMembership {
+  id
+  email
+  statusInfo {
+    __typename
+    ... on AccountMembershipBindingUserErrorStatusInfo {
+      restrictedTo {
+        firstName
+        lastName
+        phoneNumber
+      }
+    }
+    ... on AccountMembershipConsentPendingStatusInfo {
+      restrictedTo {
+        firstName
+        lastName
+        phoneNumber
+      }
+    }
+    ... on AccountMembershipInvitationSentStatusInfo {
+      restrictedTo {
+        firstName
+        lastName
+        phoneNumber
+      }
+    }
+  }
+  user {
+    id
+    fullName
+    mobilePhoneNumber
+  }
+}
+
+# Apart from the members: the list is paged, and the current membership is needed once
+query FraudReportCurrentMember($accountMembershipId: ID!) {
+  accountMembership(id: $accountMembershipId) {
+    ...FraudReportAccountMembership
+  }
+}
+
+query FraudReportMembers($accountId: ID!, $first: Int!, $after: String) {
+  accountMemberships(first: $first, after: $after, filters: { accountId: $accountId }) {
+    pageInfo {
+      endCursor
+      hasNextPage
+    }
+    edges {
+      cursor
+      node {
+        ...FraudReportAccountMembership
+      }
+    }
+  }
+}

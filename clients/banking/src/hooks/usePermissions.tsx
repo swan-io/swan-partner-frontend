@@ -10,6 +10,20 @@ const ENABLED_OR_BINDING_USER_ERROR = P.union("BindingUserError", "Enabled");
 const ENABLED = "Enabled";
 // a suspended account can't emit transfers, even if membership and settings allow it
 const NOT_SUSPENDED_ACCOUNT = { statusInfo: { status: P.not("Suspended") } };
+// Who can report fraud (dispute cases), as set by Product. No account status check: a suspended account
+// must still be able to report. Account admins always have canManageAccountMembership.
+// Reports for another member: their cards, their transfers, or naming them as the victim
+const MEMBER_MANAGER = {
+  canViewAccount: true,
+  canManageAccountMembership: true,
+  statusInfo: { status: ENABLED },
+} as const;
+// Reports for the member's own transfers
+const TRANSFER_REPORTER = {
+  canViewAccount: true,
+  canInitiatePayments: true,
+  statusInfo: { status: ENABLED },
+} as const;
 
 const PERMISSIONS_MATRIX = {
   canReadAccountDetails: {
@@ -393,6 +407,18 @@ const PERMISSIONS_MATRIX = {
       canCreateMerchantPaymentLinks: true,
     },
   },
+  canReportAnyCardFraud: { accountMembership: MEMBER_MANAGER },
+  // Only transactions of the member's own cards: the entry point checks Card.accountMembership
+  canReportOwnCardFraud: {
+    accountMembership: {
+      allCards: { totalCount: P.number.gt(0) },
+      statusInfo: { status: ENABLED },
+    },
+  },
+  canReportAnyTransferFraud: { accountMembership: MEMBER_MANAGER },
+  // Only transfers the member made themself
+  canReportOwnTransferFraud: { accountMembership: TRANSFER_REPORTER },
+  canReportFraudForOtherMember: { accountMembership: MEMBER_MANAGER },
 } satisfies Record<
   string,
   Pattern.Pattern<{
@@ -408,7 +434,7 @@ const defaultPermissionsMatrix = Dict.fromEntries(
   Dict.entries(PERMISSIONS_MATRIX).map(([key]) => [key, false]),
 ) as PermissionMatrix;
 
-const getPermissionMatrix = (data: {
+export const getPermissionMatrix = (data: {
   accountMembership: AccountMembershipPermissionsFragment;
   settings: WebBankingSettingsFragment | null | undefined;
 }) =>

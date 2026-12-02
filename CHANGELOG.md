@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.50.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.49.0...v1.50.0) (2026-12-02)
+
+
+### Features
+
+* apply the new birth date rules in the onboarding and account admin forms (FRONT-2254) (#81) ([764ae05](https://github.com/swan-io/swan-partner-frontend/commit/764ae05167c10e1cf7c2dbd1089a5d6a622c89e1))
+* **banking:** add fraud report permissions to the permission matrix (FRONT-2441) (#74) ([9448445](https://github.com/swan-io/swan-partner-frontend/commit/94484458a34ef2d1e624fb2edef65e2c11b12671))
+* **banking:** add the fraud report adapter for draft, update and submit (FRONT-2438) (#78) ([cfd9255](https://github.com/swan-io/swan-partner-frontend/commit/cfd9255598929611882fdb2e086755d383c3ef71))
+* **banking:** load account members for the fraud report victim step (FRONT-2440) (#82) ([f13f323](https://github.com/swan-io/swan-partner-frontend/commit/f13f323b44586a0bba17c3b02a0e8d705bc97aa9))
+
+
+### Miscellaneous Chores
+
+* **deps:** bump @swan-io/lake and shared-business to 18.3.0 (FRONT-2403) (#75) ([bcc4db7](https://github.com/swan-io/swan-partner-frontend/commit/bcc4db78dc11d41a0ce9223a243b8d0e642a8f0c))
+
 ## [1.49.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.48.0...v1.49.0) (2026-11-24)
 
 

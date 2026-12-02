@@ -4036,30 +4036,6 @@ mutation SubmitDisputeCase($input: SubmitDisputeCaseInput!) {
 fragment FraudReportAccountMembership on AccountMembership {
   id
   email
-  statusInfo {
-    __typename
-    ... on AccountMembershipBindingUserErrorStatusInfo {
-      restrictedTo {
-        firstName
-        lastName
-        phoneNumber
-      }
-    }
-    ... on AccountMembershipConsentPendingStatusInfo {
-      restrictedTo {
-        firstName
-        lastName
-        phoneNumber
-      }
-    }
-    ... on AccountMembershipInvitationSentStatusInfo {
-      restrictedTo {
-        firstName
-        lastName
-        phoneNumber
-      }
-    }
-  }
   user {
     id
     fullName
@@ -4074,8 +4050,17 @@ query FraudReportCurrentMember($accountMembershipId: ID!) {
   }
 }
 
-query FraudReportMembers($accountId: ID!, $first: Int!, $after: String) {
-  accountMemberships(first: $first, after: $after, filters: { accountId: $accountId }) {
+query FraudReportMembers(
+  $accountId: ID!
+  $first: Int!
+  $after: String
+  $status: [AccountMembershipStatus!]!
+) {
+  accountMemberships(
+    first: $first
+    after: $after
+    filters: { accountId: $accountId, status: $status }
+  ) {
     pageInfo {
       endCursor
       hasNextPage

@@ -3,6 +3,7 @@ import { ClientError, useForwardAsyncDataPagination, useQuery } from "@bloodyowl
 import { FraudReportAccountMembership } from "@swan-io/shared-business/src/utils/fraudReport/victim";
 import { useEffect } from "react";
 import {
+  AccountMembershipStatus,
   FraudReportAccountMembershipFragment,
   FraudReportCurrentMemberDocument,
   FraudReportMembersDocument,
@@ -11,6 +12,9 @@ import { getMemberContact } from "../../utils/accountMembership";
 
 // The API's maximum page size
 const PAGE_SIZE = 100;
+
+// The back end only takes a victim in these statuses, including a member disabled before joining
+const VICTIM_STATUSES: AccountMembershipStatus[] = ["Enabled", "Suspended", "Disabled"];
 
 export type FraudReportMembers = {
   currentAccountMembership: Option<FraudReportAccountMembership>;
@@ -37,6 +41,7 @@ export const useFraudReportMembers = ({
   const [data, { setVariables }] = useQuery(FraudReportMembersDocument, {
     accountId,
     first: PAGE_SIZE,
+    status: VICTIM_STATUSES,
   });
 
   const connection = useForwardAsyncDataPagination(

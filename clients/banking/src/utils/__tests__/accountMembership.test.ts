@@ -86,64 +86,35 @@ describe("isMembershipTaxIdRequired", () => {
 });
 
 describe("getMemberContact", () => {
-  const restrictedTo = { firstName: "Grace", lastName: "Hopper", phoneNumber: "+33698765432" };
-
-  it("takes the name and phone number from the user once the member has joined", () => {
+  it("takes the name and phone number from the user", () => {
     expect(
       getMemberContact({
         email: "ada@example.com",
-        statusInfo: { __typename: "AccountMembershipEnabledStatusInfo" },
         user: { fullName: "Ada Lovelace", mobilePhoneNumber: "+33612345678" },
       }),
     ).toEqual({ name: "Ada Lovelace", phoneNumber: "+33612345678" });
-  });
-
-  it("takes them from the invitation while the member hasn't joined", () => {
-    const statuses = [
-      "AccountMembershipBindingUserErrorStatusInfo",
-      "AccountMembershipConsentPendingStatusInfo",
-      "AccountMembershipInvitationSentStatusInfo",
-    ] as const;
-
-    statuses.forEach(__typename => {
-      expect(
-        getMemberContact({
-          email: "grace@example.com",
-          statusInfo: { __typename, restrictedTo },
-          user: null,
-        }),
-      ).toEqual({ name: "Grace Hopper", phoneNumber: "+33698765432" });
-    });
   });
 
   it("leaves out a missing or empty phone number", () => {
     expect(
       getMemberContact({
         email: "alan@example.com",
-        statusInfo: { __typename: "AccountMembershipSuspendedStatusInfo" },
         user: { fullName: "Alan Turing", mobilePhoneNumber: "" },
       }),
     ).toEqual({ name: "Alan Turing", phoneNumber: undefined });
 
     expect(
       getMemberContact({
-        email: "grace@example.com",
-        statusInfo: {
-          __typename: "AccountMembershipInvitationSentStatusInfo",
-          restrictedTo: { ...restrictedTo, phoneNumber: null },
-        },
-        user: null,
+        email: "alan@example.com",
+        user: { fullName: "Alan Turing", mobilePhoneNumber: null },
       }),
-    ).toEqual({ name: "Grace Hopper", phoneNumber: undefined });
+    ).toEqual({ name: "Alan Turing", phoneNumber: undefined });
   });
 
   it("shows the email for a membership disabled before anyone joined", () => {
-    expect(
-      getMemberContact({
-        email: "left@example.com",
-        statusInfo: { __typename: "AccountMembershipDisabledStatusInfo" },
-        user: null,
-      }),
-    ).toEqual({ name: "left@example.com", phoneNumber: undefined });
+    expect(getMemberContact({ email: "left@example.com", user: null })).toEqual({
+      name: "left@example.com",
+      phoneNumber: undefined,
+    });
   });
 });

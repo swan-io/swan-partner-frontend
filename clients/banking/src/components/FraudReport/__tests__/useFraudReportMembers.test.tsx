@@ -5,39 +5,35 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { GraphQLError } from "graphql";
 import { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
+import { AccountMembershipStatus } from "../../../graphql/partner";
 import { createMockClient, MockHandlers } from "../../../utils/__tests__/testing";
 import { FraudReportMembers, useFraudReportMembers } from "../useFraudReportMembers";
 
-const enabled = (id: string, fullName: string, mobilePhoneNumber: string | null) => ({
+const member = (
+  id: string,
+  fullName: string,
+  mobilePhoneNumber: string | null,
+  status: AccountMembershipStatus = "Enabled",
+) => ({
   __typename: "AccountMembership",
   id,
   email: `${id}@example.com`,
-  statusInfo: { __typename: "AccountMembershipEnabledStatusInfo" },
+  status,
   user: { __typename: "User", id: `user-${id}`, fullName, mobilePhoneNumber },
 });
 
-const invited = (id: string, firstName: string, lastName: string, phoneNumber: string | null) => ({
-  __typename: "AccountMembership",
-  id,
-  email: `${id}@example.com`,
-  statusInfo: {
-    __typename: "AccountMembershipInvitationSentStatusInfo",
-    restrictedTo: { __typename: "RestrictedTo", firstName, lastName, phoneNumber },
-  },
+const withoutUser = (id: string, status: AccountMembershipStatus) => ({
+  ...member(id, "", null, status),
   user: null,
 });
 
-const disabled = (id: string, fullName: string) => ({
-  ...enabled(id, fullName, null),
-  statusInfo: { __typename: "AccountMembershipDisabledStatusInfo" },
-});
+type Node = ReturnType<typeof member> | ReturnType<typeof withoutUser>;
 
-type Node = ReturnType<typeof enabled> | ReturnType<typeof invited>;
-
-// Answers from the `after` variable: each page holds the members after that cursor
+// Answers from the variables: each page holds the members after the `after` cursor, in the asked statuses
 const members = (pages: Node[][]) => (variables: Record<string, unknown>) => {
   const index = variables.after == null ? 0 : Number(variables.after);
-  const page = pages[index] ?? [];
+  const statuses = Array.isArray(variables.status) ? variables.status : [];
+  const page = (pages[index] ?? []).filter(node => statuses.includes(node.status));
 
   return Result.Ok({
     __typename: "Query",
@@ -57,7 +53,7 @@ const members = (pages: Node[][]) => (variables: Record<string, unknown>) => {
   });
 };
 
-const me = enabled("membership-me", "Ada Lovelace", "+33612345678");
+const me = member("membership-me", "Ada Lovelace", "+33612345678");
 
 const currentMember = (node: Node) => () =>
   Result.Ok({ __typename: "Query", accountMembership: node });
@@ -86,12 +82,13 @@ const renderMembers = (handlers: MockHandlers) => {
 };
 
 describe("useFraudReportMembers", () => {
-  it("returns the current membership and the account's members in any status", async () => {
+  it("returns the current membership and the account's members", async () => {
     const { result } = renderMembers({
       FraudReportMembers: members([
         [
-          invited("membership-invited", "Grace", "Hopper", "+33698765432"),
-          disabled("membership-disabled", "Alan Turing"),
+          member("membership-2", "Grace Hopper", "+33698765432"),
+          member("membership-suspended", "Alan Turing", "", "Suspended"),
+          withoutUser("membership-never-joined", "Disabled"),
         ],
       ]),
     });
@@ -105,20 +102,52 @@ describe("useFraudReportMembers", () => {
         phoneNumber: "+33612345678",
       }),
       accountMemberships: [
-        { id: "membership-invited", name: "Grace Hopper", phoneNumber: "+33698765432" },
-        { id: "membership-disabled", name: "Alan Turing", phoneNumber: undefined },
+        { id: "membership-2", name: "Grace Hopper", phoneNumber: "+33698765432" },
+        { id: "membership-suspended", name: "Alan Turing", phoneNumber: undefined },
+        // Disabled before anyone joined: no user, so the email stands in
+        {
+          id: "membership-never-joined",
+          name: "membership-never-joined@example.com",
+          phoneNumber: undefined,
+        },
       ] satisfies FraudReportAccountMembership[],
     };
 
     expect(result.current).toEqual(AsyncData.Done(Result.Ok(expected)));
   });
 
+  it("leaves out members who haven't joined the account", async () => {
+    const { result } = renderMembers({
+      FraudReportMembers: members([
+        [
+          member("membership-enabled", "Ada Lovelace", null),
+          member("membership-suspended", "Alan Turing", null, "Suspended"),
+          member("membership-disabled", "Grace Hopper", null, "Disabled"),
+          withoutUser("membership-invited", "InvitationSent"),
+          withoutUser("membership-consent", "ConsentPending"),
+          withoutUser("membership-binding", "BindingUserError"),
+        ],
+      ]),
+    });
+
+    await waitFor(() => expect(result.current.isDone()).toBe(true));
+
+    const ids = result.current
+      .toOption()
+      .flatMap(result => result.toOption())
+      .map(({ accountMemberships }) => accountMemberships.map(({ id }) => id));
+
+    expect(ids).toEqual(
+      Option.Some(["membership-enabled", "membership-suspended", "membership-disabled"]),
+    );
+  });
+
   it("loads every page before returning the members", async () => {
     const { result, states } = renderMembers({
       FraudReportMembers: members([
-        [me, enabled("membership-2", "Member Two", null)],
-        [enabled("membership-3", "Member Three", null)],
-        [enabled("membership-4", "Member Four", null)],
+        [me, member("membership-2", "Member Two", null)],
+        [member("membership-3", "Member Three", null)],
+        [member("membership-4", "Member Four", null)],
       ]),
     });
 
@@ -158,7 +187,7 @@ describe("useFraudReportMembers", () => {
   });
 
   it("returns the error when a later page can't be loaded", async () => {
-    const firstPage = members([[me], [enabled("membership-2", "Member Two", null)]]);
+    const firstPage = members([[me], [member("membership-2", "Member Two", null)]]);
 
     const { result } = renderMembers({
       FraudReportMembers: variables =>

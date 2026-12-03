@@ -4073,3 +4073,68 @@ query FraudReportMembers(
     }
   }
 }
+
+# Card rows are filtered on the client by the victim, from the card's account membership
+fragment FraudReportPickerCardDetails on CardDetails {
+  ... on CardOutDetails {
+    card {
+      id
+      accountMembership {
+        id
+      }
+    }
+  }
+}
+
+query FraudReportPickerTransactions(
+  $accountId: ID!
+  $first: Int!
+  $after: String
+  $filters: TransactionsFiltersInput!
+  $canQueryCardOnTransaction: Boolean!
+) {
+  account(accountId: $accountId) {
+    id
+    transactions(
+      first: $first
+      after: $after
+      filters: $filters
+      orderBy: { field: executionDate, direction: Desc }
+    ) {
+      pageInfo {
+        endCursor
+        hasNextPage
+      }
+      edges {
+        node {
+          id
+          type
+          statusInfo {
+            status
+          }
+          executionDate
+          counterparty
+          amount {
+            value
+            currency
+          }
+          ... on CardTransaction {
+            cardDetails @include(if: $canQueryCardOnTransaction) {
+              ...FraudReportPickerCardDetails
+            }
+          }
+          ... on InPersonCardTransaction {
+            cardDetails @include(if: $canQueryCardOnTransaction) {
+              ...FraudReportPickerCardDetails
+            }
+          }
+          ... on OnlineCardTransaction {
+            cardDetails @include(if: $canQueryCardOnTransaction) {
+              ...FraudReportPickerCardDetails
+            }
+          }
+        }
+      }
+    }
+  }
+}

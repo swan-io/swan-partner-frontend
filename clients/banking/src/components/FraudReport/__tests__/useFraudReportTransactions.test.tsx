@@ -277,6 +277,7 @@ describe("useFraudReportTransactions", () => {
           amount: { value: "4.20", currency: "EUR" },
         },
         cardAccountMembershipId: "membership-1",
+        alreadyReported: false,
       },
       {
         transaction: {
@@ -288,6 +289,7 @@ describe("useFraudReportTransactions", () => {
           amount: { value: "12.50", currency: "EUR" },
         },
         cardAccountMembershipId: "membership-2",
+        alreadyReported: false,
       },
       {
         transaction: {
@@ -299,6 +301,7 @@ describe("useFraudReportTransactions", () => {
           amount: { value: "12.50", currency: "EUR" },
         },
         cardAccountMembershipId: "membership-3",
+        alreadyReported: false,
       },
       // The API leaves the card out when the user can't see it: no victim matches it
       {
@@ -311,6 +314,7 @@ describe("useFraudReportTransactions", () => {
           amount: { value: "12.50", currency: "EUR" },
         },
         cardAccountMembershipId: null,
+        alreadyReported: false,
       },
       {
         transaction: {
@@ -322,6 +326,7 @@ describe("useFraudReportTransactions", () => {
           amount: { value: "950.00", currency: "EUR" },
         },
         cardAccountMembershipId: null,
+        alreadyReported: false,
       },
     ] satisfies FraudReportPickerRow[]);
   });

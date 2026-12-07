@@ -27,6 +27,11 @@ const routes = {
     Area: "/*",
     Root: "/",
     Profile: "/profile",
+    // One route for the whole flow: the step lives in useFraudReportFlow, not in the URL
+    ...createGroup("FraudReport", "/fraud-report", {
+      Area: "/*",
+      Root: "/",
+    }),
     ...createGroup("Activation", "/activation", {
       Area: "/*",
       Root: "/",
@@ -194,6 +199,7 @@ export const accountRoutes = [
   "AccountCardsArea",
   "AccountMembersArea",
   "AccountMerchantsArea",
+  "AccountFraudReportArea",
 ] as const satisfies RouteName[];
 
 export const paymentRoutes = [

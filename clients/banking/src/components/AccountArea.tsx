@@ -52,6 +52,7 @@ import { AccountNavigation, Menu } from "./AccountNavigation";
 import { AccountActivationTag, AccountPicker, AccountPickerButton } from "./AccountPicker";
 import { CardsArea } from "./CardsArea";
 import { ErrorView } from "./ErrorView";
+import { FraudReportArea } from "./FraudReport/FraudReportArea";
 import { MembershipsArea } from "./MembershipsArea";
 import { MerchantArea } from "./MerchantArea";
 import { NavigationTabBar, navigationTabBarHeight } from "./NavigationTabBar";
@@ -326,6 +327,18 @@ export const AccountArea = ({
 
   if (accountMembership.user?.id !== user?.id) {
     return <Redirect to={Router.ProjectRootRedirect()} />;
+  }
+
+  if (route?.name === "AccountFraudReportArea") {
+    return (
+      <FraudReportArea
+        accountMembershipId={accountMembershipId}
+        accountId={accountId}
+        projectName={projectName}
+        projectLogo={projectLogo}
+        accentColor={accentColor}
+      />
+    );
   }
 
   return (

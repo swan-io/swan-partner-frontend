@@ -46,7 +46,10 @@ const caseResult = {
   victimAccountMembershipId: null,
   hasVictim: false,
   externalReference: null,
-  supportingDocumentCollection: { id: "collection-1", status: "WaitingForDocument" },
+  supportingDocumentCollection: {
+    id: "collection-1",
+    status: "WaitingForDocument",
+  },
   createdAt: "2026-11-24T10:00:00.000Z",
   updatedAt: "2026-11-24T10:00:00.000Z",
 };
@@ -84,7 +87,10 @@ describe("fraud report adapter: draft", () => {
             }),
           },
         }),
-    }).draft({ transactionIds: ["transfer-1"], victimAccountMembershipId: "membership-2" });
+    }).draft({
+      transactionIds: ["transfer-1"],
+      victimAccountMembershipId: "membership-2",
+    });
 
     expect(result).toEqual(
       Result.Ok({
@@ -118,7 +124,12 @@ describe("fraud report adapter: draft", () => {
         rejection: {
           __typename: "DisputeCaseTransactionsNotReportableRejection",
           message: "Not reportable",
-          transactions: [{ transactionId: "card-1", reason: "TransactionStatusNotReportable" }],
+          transactions: [
+            {
+              transactionId: "card-1",
+              reason: "TransactionStatusNotReportable",
+            },
+          ],
         },
       }),
     );
@@ -209,7 +220,11 @@ describe("fraud report adapter: update", () => {
   it("returns a BAD_USER_INPUT error as an error", async () => {
     const result = await api({
       UpdateDraftFraudDisputeCase: () =>
-        Result.Error([new GraphQLError("Bad input", { extensions: { code: "BAD_USER_INPUT" } })]),
+        Result.Error([
+          new GraphQLError("Bad input", {
+            extensions: { code: "BAD_USER_INPUT" },
+          }),
+        ]),
     }).update({ disputeCaseId: "case-1" });
 
     expect(result).toMatchObject(Result.Error({ kind: "error" }));
@@ -237,7 +252,10 @@ describe("fraud report adapter: submit", () => {
     expect(result).toEqual(
       Result.Ok({
         ...caseResult,
-        statusInfo: { status: "Submitted", submittedAt: "2026-11-24T11:00:00.000Z" },
+        statusInfo: {
+          status: "Submitted",
+          submittedAt: "2026-11-24T11:00:00.000Z",
+        },
       }),
     );
   });
@@ -292,5 +310,39 @@ describe("fraud report adapter: submit", () => {
         },
       }),
     );
+  });
+});
+
+// Until the API ships these calls (FRONT-2445, FRONT-2443), the adapter answers without the network
+describe("fraud report adapter: calls the API doesn't have yet", () => {
+  it("fails to cancel a case with an error, not a rejection", async () => {
+    const result = await api({}).cancel({ disputeCaseId: "case-1" });
+
+    expect(result).toMatchObject(Result.Error({ kind: "error", error: expect.any(Error) }));
+  });
+
+  it("finds no draft to resume", async () => {
+    const result = await api({}).findDrafts({
+      accountId: "account-1",
+      transactionIds: ["card-1"],
+    });
+
+    expect(result).toEqual(Result.Ok([]));
+  });
+
+  it("fails to upload or remove a supporting document", async () => {
+    const upload = await api({}).generateUpload({
+      supportingDocumentCollectionId: "collection-1",
+      fileName: "police-report.pdf",
+      purpose: "PoliceReport",
+    });
+    const removal = await api({}).removeFile({
+      id: "file-1",
+      name: "police-report.pdf",
+      statusInfo: { status: "Uploaded" },
+    });
+
+    expect(upload.isError()).toBe(true);
+    expect(removal.isError()).toBe(true);
   });
 });

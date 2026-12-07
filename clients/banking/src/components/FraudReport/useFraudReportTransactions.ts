@@ -99,6 +99,8 @@ const toPickerRow = (node: Node, windowStart: dayjs.Dayjs): Option<FraudReportPi
       },
       cardAccountMembershipId:
         "cardDetails" in node ? getCardAccountMembershipId(node.cardDetails) : null,
+      // The API doesn't say yet which transactions are in a submitted case (FRONT-2447)
+      alreadyReported: false,
     }));
 };
 

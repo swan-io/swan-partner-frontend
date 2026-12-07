@@ -313,7 +313,7 @@ type Mutation {
   simulateOutgoingSepaCreditTransferBooking(input: SimulateOutgoingSepaCreditTransferBookingInput!): SimulateOutgoingSepaCreditTransferBookingPayload!
 
   """
-  Simulate Swan rejecting an outgoing SEPA Credit Transfer request, for compliance reasons.
+  Simulate the beneficiary bank rejecting an outgoing SEPA Credit Transfer request.
   """
   simulateOutgoingSepaCreditTransferRejection(input: SimulateOutgoingSepaCreditTransferRejectionInput!): SimulateOutgoingSepaCreditTransferRejectionPayload!
 
@@ -2387,7 +2387,7 @@ type SupportingDocumentWaitingForUploadStatusInfo implements SupportingDocumentS
   status: SupportingDocumentStatus!
 
   """
-  Info to upload the document : url and fields to add along file in form (POST)
+  Info to upload the document : url and fields to add along file in form (POST). Requires a token.
   """
   upload: SupportingDocumentUploadInfo!
   supportingDocumentId: String!
@@ -3438,6 +3438,9 @@ enum SupportingDocumentCollectionType {
 
   """Collection created for a merchant profile review"""
   Merchant
+
+  """Collection created for a dispute case"""
+  DisputeCase
 }
 
 """Specific type for document"""
@@ -3593,6 +3596,24 @@ enum SupportingDocumentPurposeEnum {
 
   """Other"""
   Other
+
+  """
+  Receipt of a police complaint.
+  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
+  """
+  PoliceReport
+
+  """
+  Evidence of fraud, such as messages, emails, screenshots or call logs.
+  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
+  """
+  FraudEvidence
+
+  """
+  Correspondence with the merchant, the beneficiary or the beneficiary's bank about the disputed transactions.
+  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
+  """
+  DisputeCorrespondence
 
   """Signed power of attorney document to give the power to act on behalf."""
   PowerOfAttorney
@@ -5792,6 +5813,7 @@ The channels that can be used to send the OTP and the end of provisioning messag
 """
 enum ResponseChannel {
   SMS
+  EMAIL
 }
 
 """The different response that Swan can give to a provisioning request"""
@@ -8180,7 +8202,10 @@ enum IdentificationInvalidReason {
   ExpiredDocument
 
   """Attempt to commit fraud detected"""
-  FraudDetected
+  FraudDetected @deprecated(reason: "Use FraudSuspicion instead")
+
+  """Attempt to commit fraud suspected"""
+  FraudSuspicion
 
   """
   Video quality isn’t sufficient or video is missing required information

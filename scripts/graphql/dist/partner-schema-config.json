@@ -405,7 +405,8 @@
       "SupportingDocumentCollectionOnboardingRelatedInfo",
       "SupportingDocumentCollectionAccountHolderVerificationRenewalRelatedInfo",
       "SupportingDocumentCollectionAccountAdminChangeRelatedInfo",
-      "SupportingDocumentCollectionMerchantProfileRelatedInfo"
+      "SupportingDocumentCollectionMerchantProfileRelatedInfo",
+      "SupportingDocumentCollectionDisputeCaseRelatedInfo"
     ],
     "DisputeCase": [
       "FraudDisputeCase"

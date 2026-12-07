@@ -1292,6 +1292,7 @@ type Mutation {
   Request a terminal connection token for a merchant profile
   """
   requestTerminalConnectionToken(input: RequestTerminalConnectionTokenInput!): RequestTerminalConnectionTokenPayload
+  updateMerchantPaymentMethodRollingReserve(input: UpdateMerchantPaymentMethodRollingReserveInput!): UpdateMerchantPaymentMethodRollingReservePayload
 
   """
   Cancels an UPCOMING credit transfer
@@ -3156,7 +3157,9 @@ type BirthInfo {
   """
   Birth date, in ISO 8601 format (YYYY-MM-DD)
   
-  - Must correspond to an age between 4 and 100 years old
+  - UBO: any age
+  - Legal representative and account admin: 18 or older
+  - Cannot be in the future nor more than 150 years ago
   """
   birthDate: Date
 
@@ -4179,7 +4182,7 @@ type SupportingDocumentWaitingForUploadStatusInfo implements SupportingDocumentS
   status: SupportingDocumentStatus!
 
   """
-  Info to upload the document : url and fields to add along file in form (POST)
+  Info to upload the document : url and fields to add along file in form (POST). Requires a token.
   """
   upload: SupportingDocumentUploadInfo!
   supportingDocumentId: String!
@@ -5776,6 +5779,14 @@ Merchant Profile supporting document collection: related to a Merchant Profile
 """
 type SupportingDocumentCollectionMerchantProfileRelatedInfo implements SupportingDocumentCollectionRelatedInfo {
   type: SupportingDocumentCollectionType!
+}
+
+"""Dispute Case supporting document collection: related to a Dispute Case"""
+type SupportingDocumentCollectionDisputeCaseRelatedInfo implements SupportingDocumentCollectionRelatedInfo {
+  type: SupportingDocumentCollectionType!
+
+  """Unique identifier of the dispute case"""
+  disputeCaseId: ID!
 }
 
 """Success response for creating a draft fraud dispute case"""
@@ -7579,6 +7590,9 @@ enum SupportingDocumentCollectionType {
 
   """Collection created for a merchant profile review"""
   Merchant
+
+  """Collection created for a dispute case"""
+  DisputeCase
 }
 
 enum SupportingDocumentCollectMode {
@@ -7764,6 +7778,24 @@ enum SupportingDocumentPurposeEnum {
 
   """Other"""
   Other
+
+  """
+  Receipt of a police complaint.
+  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
+  """
+  PoliceReport
+
+  """
+  Evidence of fraud, such as messages, emails, screenshots or call logs.
+  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
+  """
+  FraudEvidence
+
+  """
+  Correspondence with the merchant, the beneficiary or the beneficiary's bank about the disputed transactions.
+  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
+  """
+  DisputeCorrespondence
 
   """Signed power of attorney document to give the power to act on behalf."""
   PowerOfAttorney
@@ -8718,7 +8750,9 @@ input BirthInfoInput {
   """
   Birth date, in ISO 8601 format (YYYY-MM-DD)
   
-  - Must correspond to an age between 4 and 100 years old
+  - UBO: any age
+  - Legal representative and account admin: 18 or older
+  - Cannot be in the future nor more than 150 years ago
   """
   birthDate: Date
 
@@ -10952,7 +10986,9 @@ input FraudDetailsInput {
   """
   description: String!
 
-  """When the end user discovered the fraud. Can't be in the future."""
+  """
+  When the end user discovered the fraud. Can't be in the future (Europe/Paris).
+  """
   discoveredAt: Date
 
   """
@@ -10980,7 +11016,7 @@ input FraudCardDetailsInput {
   isLostOrStolen: Boolean
 
   """
-  When the end user noticed a card was lost or stolen. Can't be in the future.
+  When the end user noticed a card was lost or stolen. Can't be in the future (Europe/Paris).
   """
   lostOrStolenNoticedAt: Date
 
@@ -13777,6 +13813,9 @@ type InternalPaymentDirectDebitMandate implements InternalDirectDebitMandate & P
     filters: TransactionsFiltersInput
   ): TransactionConnection
 
+  """Internal Direct Debit Payment Mandate PDF document URL"""
+  mandateDocumentUrl: String!
+
   """Unique reference of the Internal Direct Debit Payment Mandate"""
   reference: String!
 
@@ -13788,9 +13827,6 @@ type InternalPaymentDirectDebitMandate implements InternalDirectDebitMandate & P
 
   """Internal Direct Debit Payment Mandate sequence"""
   sequence: PaymentMandateSequence!
-
-  """Internal Direct Debit Payment Mandate PDF document URL"""
-  mandateDocumentUrl: String!
 
   """Internal Direct Debit Payment Mandate debtor information"""
   debtor: InternalPaymentMandateDebtor!
@@ -21976,7 +22012,10 @@ enum IdentificationInvalidReason {
   ExpiredDocument
 
   """Attempt to commit fraud detected"""
-  FraudDetected
+  FraudDetected @deprecated(reason: "Use FraudSuspicion instead")
+
+  """Attempt to commit fraud suspected"""
+  FraudSuspicion
 
   """
   Video quality isn’t sufficient or video is missing required information
@@ -24255,6 +24294,14 @@ type RequestTerminalConnectionTokenSuccessPayload {
   connectionToken: String!
 }
 
+type UpdateMerchantPaymentMethodRollingReserveSuccessPayload {
+  """ID of the updated merchant payment method"""
+  merchantPaymentMethodId: ID!
+
+  """Rolling reserve now applied to the merchant payment method"""
+  rollingReserve: RollingReserve!
+}
+
 interface MerchantPaymentLinkStatusInfo {
   status: MerchantPaymentLinkStatus!
 }
@@ -24362,6 +24409,8 @@ union RequestMerchantProfileUpdatePayload = RequestMerchantProfileUpdateSuccessP
 union RequestMerchantProfilePayload = RequestMerchantProfileSuccessPayload | ForbiddenRejection | AccountNotFoundRejection | InternalErrorRejection | ValidationRejection
 
 union RequestTerminalConnectionTokenPayload = RequestTerminalConnectionTokenSuccessPayload | ForbiddenRejection | NotFoundRejection | InternalErrorRejection
+
+union UpdateMerchantPaymentMethodRollingReservePayload = UpdateMerchantPaymentMethodRollingReserveSuccessPayload | ForbiddenRejection | NotFoundRejection | MerchantPaymentMethodNotCompatibleRejection | BadRequestRejection | ValidationRejection | InternalErrorRejection
 
 enum AdditionalInformationType {
   NumberOfEmployees
@@ -25464,6 +25513,24 @@ input RequestTerminalConnectionTokenInput {
   merchantProfileId: ID!
 }
 
+input UpdateMerchantPaymentMethodRollingReserveInput {
+  """
+  ID of the merchant payment method to update. Must be a SepaDirectDebitCore merchant payment method with a rolling reserve already configured
+  """
+  merchantPaymentMethodId: ID!
+
+  """New rolling reserve to apply to the merchant payment method"""
+  rollingReserve: MerchantPaymentMethodRollingReserveInput!
+}
+
+input MerchantPaymentMethodRollingReserveInput {
+  """Percentage of the funding amount to be reserved"""
+  percentage: Int!
+
+  """Number of business days the computed amount is reserved"""
+  rollingDays: Int!
+}
+
 type NotificationReminderPlannings {
   activatePhysicalCardReminders: [PlanningSetting!]!
   createdAt: DateTime!
@@ -25560,32 +25627,13 @@ input RefundInput {
   consentRedirectUrl: String!
 }
 
-type FundingLimit {
-  """Maximum Funding Amount authorized"""
-  amount: Amount!
-
-  """Funding Amount that has already been used during the interval"""
-  funding: Amount
-
-  """Interval in number of calendar days where the limit is applied"""
-  rollingDays: Int!
-}
-
-type InstantFundingLimit {
-  """Maximum Instant Funding Amount authorized"""
-  amount: Amount!
-
-  """Instant Funding Amount that has already been used"""
-  funding: Amount
-}
-
 """Spending"""
 type Spending {
-  """period concerned"""
-  period: SpendingLimitPeriod!
-
   """amount spent during the period"""
   amount: Amount
+
+  """period concerned"""
+  period: SpendingLimitPeriod!
 
   """spending computing time range"""
   timeRange: SpendingTimeRange
@@ -25598,29 +25646,6 @@ type SpendingTimeRange {
 
   """spending time range end"""
   end: DateTime!
-}
-
-enum AccountFundingLimitsReachedReason {
-  """Account Holder instant funding limit exceeded"""
-  InstantFundingLimitExceededRejection
-
-  """Account Holder funding limit exceeded"""
-  FundingLimitExceededRejection
-
-  """Project instant funding limit exceeded"""
-  ProjectInstantFundingLimitExceededRejection
-
-  """Project funding limit exceeded"""
-  ProjectFundingLimitExceededRejection
-
-  """Global instant funding limit exceeded"""
-  GlobalInstantFundingLimitExceededRejection
-
-  """Global funding limit exceeded"""
-  GlobalFundingLimitExceededRejection
-
-  """Insufficient funds rejection"""
-  InsufficientFundsRejection
 }
 
 type RadioField implements Field {

@@ -1516,7 +1516,9 @@ type BirthInfo {
   """
   Birth date, in ISO 8601 format (YYYY-MM-DD)
   
-  - Must correspond to an age between 4 and 100 years old
+  - UBO: any age
+  - Legal representative and account admin: 18 or older
+  - Cannot be in the future nor more than 150 years ago
   """
   birthDate: Date
 
@@ -2541,7 +2543,7 @@ type SupportingDocumentWaitingForUploadStatusInfo implements SupportingDocumentS
   status: SupportingDocumentStatus!
 
   """
-  Info to upload the document : url and fields to add along file in form (POST)
+  Info to upload the document : url and fields to add along file in form (POST). Requires a token.
   """
   upload: SupportingDocumentUploadInfo!
   supportingDocumentId: String!
@@ -4247,6 +4249,9 @@ enum SupportingDocumentCollectionType {
 
   """Collection created for a merchant profile review"""
   Merchant
+
+  """Collection created for a dispute case"""
+  DisputeCase
 }
 
 enum SupportingDocumentCollectMode {
@@ -4432,6 +4437,24 @@ enum SupportingDocumentPurposeEnum {
 
   """Other"""
   Other
+
+  """
+  Receipt of a police complaint.
+  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
+  """
+  PoliceReport
+
+  """
+  Evidence of fraud, such as messages, emails, screenshots or call logs.
+  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
+  """
+  FraudEvidence
+
+  """
+  Correspondence with the merchant, the beneficiary or the beneficiary's bank about the disputed transactions.
+  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
+  """
+  DisputeCorrespondence
 
   """Signed power of attorney document to give the power to act on behalf."""
   PowerOfAttorney
@@ -5104,7 +5127,9 @@ input BirthInfoInput {
   """
   Birth date, in ISO 8601 format (YYYY-MM-DD)
   
-  - Must correspond to an age between 4 and 100 years old
+  - UBO: any age
+  - Legal representative and account admin: 18 or older
+  - Cannot be in the future nor more than 150 years ago
   """
   birthDate: Date
 

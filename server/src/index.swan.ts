@@ -98,9 +98,21 @@ start({
           }))
           .otherwise(() => ({}));
 
-        const calledMutations = match(request.body)
-          .with({ query: P.string }, ({ query }) => getCalledMutations(query))
-          .otherwise(() => []);
+        const parsedMutations = match(request.body)
+          .with({ query: P.string }, ({ query }) => Option.Some(getCalledMutations(query)))
+          .otherwise(() => Option.None<string[]>());
+
+        // A body that isn't a JSON GraphQL operation (e.g. sent as text/plain) can't be
+        // checked against the web banking settings, so it must not be forwarded
+        if (parsedMutations.isNone()) {
+          request.log.warn(
+            { contentType: request.headers["content-type"] },
+            "Partner API request without a JSON GraphQL operation",
+          );
+          return reply.badRequest();
+        }
+
+        const calledMutations = parsedMutations.value;
 
         // if at least one mutation is restricted by web banking settings
         // we need to fetch the settings and check if the mutation is authorized

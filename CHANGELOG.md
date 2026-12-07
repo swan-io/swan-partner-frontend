@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.51.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.50.0...v1.51.0) (2026-12-07)
+
+
+### Features
+
+* **banking:** load reportable transactions for the fraud report picker (FRONT-2439) (#86) ([ece6340](https://github.com/swan-io/swan-partner-frontend/commit/ece63405722ffbcbf327b981d6f08aa689afd75d))
+
+
+### Bug Fixes
+
+* **banking:** list only joined members as fraud report victims (FRONT-2440) (#83) ([a5d3925](https://github.com/swan-io/swan-partner-frontend/commit/a5d3925431faac05dee0b8bd60164da905164994))
+* **deps:** upgrade vite and patch docs proxy dependencies (FRONT-2529, FRONT-2531) (#87) ([86e13f9](https://github.com/swan-io/swan-partner-frontend/commit/86e13f976bfdee8504265d450f6d825239ea722f))
+* **server:** refuse partner requests whose body can't be checked against web banking settings (FRONT-2553) (#91) ([c02b319](https://github.com/swan-io/swan-partner-frontend/commit/c02b3192f6659cbc7dcb8749a92a3f75b1061680))
+
+
+### Miscellaneous Chores
+
+* update GraphQL schemas for the DisputeCase document collection and purposes (FRONT-2451) (#89) ([c71b258](https://github.com/swan-io/swan-partner-frontend/commit/c71b258a6b0cd48c016573c6a027736943a1bc4a))
+
 ## [1.50.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.49.0...v1.50.0) (2026-12-02)
 
 

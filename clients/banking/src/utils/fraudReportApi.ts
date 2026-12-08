@@ -8,8 +8,10 @@ import {
 } from "@swan-io/shared-business/src/utils/fraudReport/types";
 import { match } from "ts-pattern";
 import {
+  DeleteSupportingDocumentDocument,
   DraftFraudDisputeCaseDocument,
   FraudDisputeCaseFragment,
+  GenerateSupportingDocumentUploadUrlDocument,
   SubmitDisputeCaseDocument,
   UpdateDraftFraudDisputeCaseDocument,
 } from "../graphql/partner";
@@ -105,7 +107,7 @@ const toCaseResult = <Payload extends CasePayload>(request: Future<Result<Payloa
     );
 
 // Until the API ships them, as Lake's fraud report rules say: cancel fails and findDrafts finds
-// nothing (FRONT-2445), uploads fail (FRONT-2443)
+// nothing (FRONT-2445)
 const notAvailableYet = (call: string) => new Error(`${call} isn't available in the API yet`);
 
 // The return type ties each payload's rejections to Lake's: a rejection added to the schema
@@ -135,6 +137,21 @@ export const createFraudReportApi = (client: Client = partnerClient): WebBanking
   cancel: () =>
     Future.value(Result.Error({ kind: "error", error: notAvailableYet("cancelDisputeCase") })),
   findDrafts: () => Future.value(Result.Ok([])),
-  generateUpload: () => Future.value(Result.Error(notAvailableYet("dispute case documents"))),
-  removeFile: () => Future.value(Result.Error(notAvailableYet("dispute case documents"))),
+  generateUpload: ({ supportingDocumentCollectionId, fileName, purpose }) =>
+    client
+      .commitMutation(GenerateSupportingDocumentUploadUrlDocument, {
+        input: {
+          supportingDocumentCollectionId,
+          filename: fileName,
+          supportingDocumentPurpose: purpose,
+        },
+      })
+      .mapOk(data => data.generateSupportingDocumentUploadUrl)
+      .mapOkToResult(filterRejectionsToResult)
+      .mapOk(({ supportingDocumentId, upload }) => ({ id: supportingDocumentId, upload })),
+  removeFile: file =>
+    client
+      .commitMutation(DeleteSupportingDocumentDocument, { input: { id: file.id } })
+      .mapOk(data => data.deleteSupportingDocument)
+      .mapOkToResult(filterRejectionsToResult),
 });

@@ -65,6 +65,18 @@ const fraudDetails: FraudDetailsInput = {
   hasFiledPoliceComplaint: true,
 };
 
+const policeReport = {
+  supportingDocumentCollectionId: "collection-1",
+  fileName: "police-report.pdf",
+  purpose: "PoliceReport" as const,
+};
+
+const uploadedFile = {
+  id: "document-1",
+  name: "police-report.pdf",
+  statusInfo: { status: "Uploaded" as const },
+};
+
 const api = (handlers: MockHandlers) => createFraudReportApi(createMockClient(handlers));
 
 describe("fraud report adapter: draft", () => {
@@ -313,7 +325,7 @@ describe("fraud report adapter: submit", () => {
   });
 });
 
-// Until the API ships these calls (FRONT-2445, FRONT-2443), the adapter answers without the network
+// Until the API ships these calls (FRONT-2445), the adapter answers without the network
 describe("fraud report adapter: calls the API doesn't have yet", () => {
   it("fails to cancel a case with an error, not a rejection", async () => {
     const result = await api({}).cancel({ disputeCaseId: "case-1" });
@@ -329,20 +341,95 @@ describe("fraud report adapter: calls the API doesn't have yet", () => {
 
     expect(result).toEqual(Result.Ok([]));
   });
+});
 
-  it("fails to upload or remove a supporting document", async () => {
-    const upload = await api({}).generateUpload({
-      supportingDocumentCollectionId: "collection-1",
-      fileName: "police-report.pdf",
-      purpose: "PoliceReport",
-    });
-    const removal = await api({}).removeFile({
-      id: "file-1",
-      name: "police-report.pdf",
-      statusInfo: { status: "Uploaded" },
-    });
+describe("fraud report adapter: generateUpload", () => {
+  it("asks for an upload URL on the case's collection, with the file's name and purpose", async () => {
+    const result = await api({
+      GenerateSupportingDocumentUploadUrl: variables =>
+        Result.Ok({
+          generateSupportingDocumentUploadUrl: {
+            __typename: "GenerateSupportingDocumentUploadUrlSuccessPayload",
+            supportingDocumentId: `document-${input(variables).supportingDocumentPurpose}`,
+            upload: {
+              url: `https://upload.example/${input(variables).supportingDocumentCollectionId}`,
+              fields: [{ key: "key", value: input(variables).filename }],
+            },
+          },
+        }),
+    }).generateUpload(policeReport);
 
-    expect(upload.isError()).toBe(true);
-    expect(removal.isError()).toBe(true);
+    expect(result).toEqual(
+      Result.Ok({
+        id: "document-PoliceReport",
+        upload: {
+          url: "https://upload.example/collection-1",
+          fields: [{ key: "key", value: "police-report.pdf" }],
+        },
+      }),
+    );
+  });
+
+  it("returns a rejection as an error", async () => {
+    const result = await api({
+      GenerateSupportingDocumentUploadUrl: () =>
+        Result.Ok({
+          generateSupportingDocumentUploadUrl: {
+            __typename: "SupportingDocumentUploadNotAllowedRejection",
+          },
+        }),
+    }).generateUpload(policeReport);
+
+    expect(result).toMatchObject(
+      Result.Error({ __typename: "SupportingDocumentUploadNotAllowedRejection" }),
+    );
+  });
+
+  it("returns a network error as an error", async () => {
+    const result = await api({
+      GenerateSupportingDocumentUploadUrl: () => Result.Error(new NetworkError("/mock")),
+    }).generateUpload(policeReport);
+
+    expect(result).toMatchObject(Result.Error(expect.any(NetworkError)));
+  });
+});
+
+describe("fraud report adapter: removeFile", () => {
+  it("deletes the file's supporting document", async () => {
+    const result = await api({
+      DeleteSupportingDocument: variables =>
+        Result.Ok({
+          deleteSupportingDocument: {
+            __typename: "DeleteSupportingDocumentSuccessPayload",
+            id: input(variables).id,
+          },
+        }),
+    }).removeFile(uploadedFile);
+
+    expect(result).toMatchObject(Result.Ok({ id: "document-1" }));
+  });
+
+  it("returns a rejection as an error", async () => {
+    const result = await api({
+      DeleteSupportingDocument: () =>
+        Result.Ok({
+          deleteSupportingDocument: {
+            __typename: "SupportingDocumentStatusDoesNotAllowDeletionRejection",
+            message: "Document can't be deleted",
+          },
+        }),
+    }).removeFile(uploadedFile);
+
+    expect(result).toMatchObject(
+      Result.Error({ __typename: "SupportingDocumentStatusDoesNotAllowDeletionRejection" }),
+    );
+  });
+
+  it("returns a network error as an error", async () => {
+    const result = await api({
+      DeleteSupportingDocument: () => Result.Error(new NetworkError("/mock")),
+    }).removeFile(uploadedFile);
+
+    expect(result).toMatchObject(Result.Error(expect.any(NetworkError)));
   });
 });

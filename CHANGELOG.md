@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.52.1](https://github.com/swan-io/swan-partner-frontend/compare/v1.52.0...v1.52.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **server:** use the project's OAuth client after V2 onboarding finalization (FRONT-2578) (#97) ([1633014](https://github.com/swan-io/swan-partner-frontend/commit/163301493ca8267da660a6b73bf33cbf0a39e78b))
+
 ## [1.52.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.51.0...v1.52.0) (2026-12-09)
 
 

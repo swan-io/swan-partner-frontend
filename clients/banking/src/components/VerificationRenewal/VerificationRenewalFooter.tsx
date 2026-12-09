@@ -25,6 +25,7 @@ type Props = {
   loading?: boolean;
   justifyContent?: "start" | "center" | "end";
   nextDisabled?: boolean;
+  previousDisabled?: boolean;
 };
 //TODO: put this footer in lake for rekyc and onboarding
 export const VerificationRenewalFooter = ({
@@ -34,6 +35,7 @@ export const VerificationRenewalFooter = ({
   loading,
   justifyContent = "start",
   nextDisabled,
+  previousDisabled,
 }: Props) => {
   return (
     <ResponsiveContainer style={styles.root} breakpoint={breakpoints.medium}>
@@ -50,6 +52,7 @@ export const VerificationRenewalFooter = ({
                 mode="secondary"
                 size={large ? "large" : "small"}
                 onPress={onPrevious}
+                disabled={previousDisabled}
                 grow={small}
               >
                 {t("verificationRenewal.back")}

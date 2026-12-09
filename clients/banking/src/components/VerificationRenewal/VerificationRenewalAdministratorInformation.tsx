@@ -14,7 +14,6 @@ import { Space } from "@swan-io/lake/src/components/Space";
 import { Tile } from "@swan-io/lake/src/components/Tile";
 import { breakpoints, colors } from "@swan-io/lake/src/constants/design";
 import { filterRejectionsToResult } from "@swan-io/lake/src/utils/gql";
-import { isNullishOrEmpty } from "@swan-io/lake/src/utils/nullish";
 import { BirthdatePicker } from "@swan-io/shared-business/src/components/BirthdatePicker";
 import { LakeModal } from "@swan-io/shared-business/src/components/LakeModal";
 import { showToast } from "@swan-io/shared-business/src/state/toasts";
@@ -24,7 +23,6 @@ import {
   validateAdultBirthdateString,
   validateEmail,
   validateNullableRequired,
-  validateRequired,
 } from "@swan-io/shared-business/src/utils/validation";
 import { combineValidators, useForm } from "@swan-io/use-form";
 import { useMemo, useState } from "react";
@@ -32,6 +30,7 @@ import { StepTitle } from "../../../../onboarding/src/components/StepTitle";
 import {
   AccountHolderType,
   CompanyRenewalInfoFragment,
+  CompanyVerificationRenewalAccountAdminInput,
   GetVerificationRenewalQuery,
   TypeOfRepresentation,
   UpdateCompanyVerificationRenewalDocument,
@@ -48,7 +47,6 @@ type Form = {
   lastName: string;
   email: string;
   birthDate: string | undefined;
-  typeOfRepresentation: TypeOfRepresentation;
 };
 
 type Props = {
@@ -70,6 +68,11 @@ export const VerificationRenewalAdministratorInformation = ({
     UpdateCompanyVerificationRenewalDocument,
   );
 
+  // Empty on every new renewal: a regulatory declaration, so nothing is preselected
+  const [typeOfRepresentation, setTypeOfRepresentation] = useState<
+    TypeOfRepresentation | undefined
+  >(info.accountAdmin.typeOfRepresentation ?? undefined);
+
   const { Field, submitForm } = useForm<Form>({
     firstName: {
       initialValue: info.accountAdmin.firstName ?? "",
@@ -87,40 +90,30 @@ export const VerificationRenewalAdministratorInformation = ({
       initialValue: info.accountAdmin.birthInfo.birthDate ?? "",
       validate: combineValidators(validateNullableRequired, validateAdultBirthdateString),
     },
-    typeOfRepresentation: {
-      initialValue: info.accountAdmin.typeOfRepresentation ?? "LegalRepresentative",
-      validate: validateRequired,
-    },
   });
+
+  const saveAccountAdmin = (accountAdmin: CompanyVerificationRenewalAccountAdminInput) =>
+    updateCompanyVerificationRenewal({ input: { verificationRenewalId, accountAdmin } })
+      .mapOk(data => data.updateCompanyVerificationRenewal)
+      .mapOkToResult(data => Option.fromNullable(data).toResult(data))
+      .mapOkToResult(filterRejectionsToResult)
+      .tapError(error => {
+        showToast({ variant: "error", error, title: translateError(error) });
+      });
 
   const onPressSubmit = () => {
     submitForm({
       onSuccess: values => {
         const option = Option.allFromDict(values);
         if (option.isSome()) {
-          const { typeOfRepresentation, birthDate, email, firstName, lastName } = option.value;
+          const { birthDate, email, firstName, lastName } = option.value;
 
-          return updateCompanyVerificationRenewal({
-            input: {
-              verificationRenewalId,
-              accountAdmin: {
-                firstName,
-                lastName,
-                email,
-                birthInfo: {
-                  birthDate,
-                },
-                typeOfRepresentation,
-              },
-            },
-          })
-            .mapOk(data => data.updateCompanyVerificationRenewal)
-            .mapOkToResult(data => Option.fromNullable(data).toResult(data))
-            .mapOkToResult(filterRejectionsToResult)
-            .tapOk(() => setEditModalOpen(false))
-            .tapError(error => {
-              showToast({ variant: "error", error, title: translateError(error) });
-            });
+          return saveAccountAdmin({
+            firstName,
+            lastName,
+            email,
+            birthInfo: { birthDate },
+          }).tapOk(() => setEditModalOpen(false));
         }
       },
     });
@@ -134,6 +127,16 @@ export const VerificationRenewalAdministratorInformation = ({
     () => getNextStep(renewalSteps.administratorInformation, steps) ?? renewalSteps.finalize,
     [steps],
   );
+
+  const goToNextStep = () => Router.push(nextStep.id, { verificationRenewalId });
+
+  const onPressNext = () => {
+    if (typeOfRepresentation === info.accountAdmin.typeOfRepresentation) {
+      goToNextStep();
+    } else {
+      saveAccountAdmin({ typeOfRepresentation }).tapOk(goToNextStep);
+    }
+  };
 
   return (
     <VerificationRenewalStepContent>
@@ -205,15 +208,10 @@ export const VerificationRenewalAdministratorInformation = ({
                   type="view"
                   render={() => (
                     <RadioGroup
-                      error={
-                        isNullishOrEmpty(info.accountAdmin.typeOfRepresentation)
-                          ? t("common.form.required")
-                          : undefined
-                      }
-                      onValueChange={() => {}}
-                      disabled={true}
+                      onValueChange={setTypeOfRepresentation}
+                      disabled={updatingCompanyVerificationRenewal.isLoading()}
                       direction={large ? "row" : "column"}
-                      value={info.accountAdmin.typeOfRepresentation}
+                      value={typeOfRepresentation}
                       items={[
                         {
                           name: t("verificationRenewal.typeOfRepresentation.yes"),
@@ -231,7 +229,6 @@ export const VerificationRenewalAdministratorInformation = ({
             </Tile>
 
             <VerificationRenewalFooter
-              nextDisabled={isNullishOrEmpty(info.accountAdmin.typeOfRepresentation)}
               onPrevious={
                 previousStep !== undefined
                   ? () =>
@@ -240,12 +237,10 @@ export const VerificationRenewalAdministratorInformation = ({
                       })
                   : undefined
               }
-              onNext={() =>
-                Router.push(nextStep.id, {
-                  verificationRenewalId: verificationRenewalId,
-                })
-              }
+              onNext={onPressNext}
+              nextDisabled={typeOfRepresentation === undefined}
               loading={updatingCompanyVerificationRenewal.isLoading()}
+              previousDisabled={updatingCompanyVerificationRenewal.isLoading()}
             />
 
             <LakeModal
@@ -322,32 +317,6 @@ export const VerificationRenewalAdministratorInformation = ({
                         onValueChange={onChange}
                         error={error}
                         validate={validateAdultBirthdate}
-                      />
-                    )}
-                  </Field>
-                )}
-              />
-
-              <LakeLabel
-                type="view"
-                label={t("verificationRenewal.administratorInformation.typeOfRepresentation")}
-                render={() => (
-                  <Field name="typeOfRepresentation">
-                    {({ value, onChange }) => (
-                      <RadioGroup
-                        onValueChange={onChange}
-                        direction="row"
-                        value={value}
-                        items={[
-                          {
-                            name: t("verificationRenewal.typeOfRepresentation.yes"),
-                            value: "LegalRepresentative",
-                          },
-                          {
-                            name: t("verificationRenewal.typeOfRepresentation.no"),
-                            value: "PowerOfAttorney",
-                          },
-                        ]}
                       />
                     )}
                   </Field>

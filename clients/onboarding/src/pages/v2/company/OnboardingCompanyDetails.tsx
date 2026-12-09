@@ -46,6 +46,7 @@ import {
 } from "../../../graphql/partner";
 import { locale, t } from "../../../utils/i18n";
 import {
+  getBirthPostalCodeInput,
   isBirthPostalCodeRequired,
   toSovereignCountry,
   upsertAccountAdminInRelatedIndividuals,
@@ -272,7 +273,11 @@ export const OnboardingCompanyDetails = ({ onboarding, serverValidationErrors }:
             birthDate,
             country: birthCountry,
             city: birthCity,
-            postalCode: birthPostal,
+            postalCode: getBirthPostalCodeInput({
+              accountCountry,
+              birthCountry,
+              postalCode: birthPostal,
+            }),
           },
           address: {
             addressLine1: residenceAddress,
@@ -294,6 +299,7 @@ export const OnboardingCompanyDetails = ({ onboarding, serverValidationErrors }:
                 accountAdmin,
                 company?.relatedIndividuals,
                 accountAdminFields,
+                accountCountry,
               )
             : undefined;
 
@@ -490,7 +496,13 @@ export const OnboardingCompanyDetails = ({ onboarding, serverValidationErrors }:
                               onValueChange={onChange}
                               onSuggestion={place => {
                                 onChange(place.city);
-                                if (place.postalCode != null) {
+                                if (
+                                  place.postalCode != null &&
+                                  isBirthPostalCodeRequired({
+                                    accountCountry,
+                                    birthCountry: birthCountry.value,
+                                  })
+                                ) {
                                   setFieldValue("birthPostal", place.postalCode);
                                 }
                               }}

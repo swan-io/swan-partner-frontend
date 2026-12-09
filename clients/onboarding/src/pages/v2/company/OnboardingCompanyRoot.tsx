@@ -54,6 +54,7 @@ import { locale, t } from "../../../utils/i18n";
 import {
   cleanData,
   isMainCompanyOfCapitalDeposit,
+  toBirthInfoInput,
   transformRelatedIndividualsToInput,
 } from "../../../utils/onboarding";
 import { CompanySuggestion } from "../../../utils/Pappers";
@@ -258,7 +259,10 @@ export const OnboardingCompanyRoot = ({ onboarding, serverValidationErrors }: Pr
                 firstName: cleanedRepresentative?.firstName,
                 lastName: cleanedRepresentative?.lastName,
                 address: cleanedRepresentative?.address,
-                birthInfo: cleanedRepresentative?.birthInfo,
+                birthInfo: toBirthInfoInput(
+                  selectedRepresentative?.birthInfo,
+                  accountInfo?.country,
+                ),
                 nationality: cleanedRepresentative?.nationality,
                 email: cleanedRepresentative?.email,
                 typeOfRepresentation: representation,
@@ -291,6 +295,7 @@ export const OnboardingCompanyRoot = ({ onboarding, serverValidationErrors }: Pr
           const companyInfo = cleanData(publicData);
           const relatedIndividuals = transformRelatedIndividualsToInput(
             publicData?.relatedIndividuals,
+            accountInfo?.country,
           );
 
           updateCompanyOnboarding({

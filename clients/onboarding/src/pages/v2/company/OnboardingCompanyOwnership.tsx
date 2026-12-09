@@ -156,7 +156,7 @@ export const OnboardingCompanyOwnership = ({
   const { company, accountInfo, accountAdmin, statusInfo } = onboarding;
   const isFirstMount = useFirstMountState();
 
-  const accountCountry = accountInfo?.country;
+  const accountCountry = accountInfo?.country ?? "FRA";
 
   const [updateCompanyOnboarding, updateResult] = useMutation(
     UpdatePublicCompanyAccountHolderOnboardingDocument,
@@ -266,7 +266,10 @@ export const OnboardingCompanyOwnership = ({
 
   const addRelatedIndividual = (newIndividual: SaveValueIndividual) => {
     const { [REFERENCE_SYMBOL]: _, ...input } = newIndividual;
-    const updatedRelatedIndividual = transformRelatedIndividualsToInput(currentRelatedIndividual);
+    const updatedRelatedIndividual = transformRelatedIndividualsToInput(
+      currentRelatedIndividual,
+      accountCountry,
+    );
     updatedRelatedIndividual.push(input);
     updateRelatedIndividuals(updatedRelatedIndividual);
   };
@@ -277,7 +280,7 @@ export const OnboardingCompanyOwnership = ({
       .map(item =>
         item[REFERENCE_SYMBOL] === ref
           ? cleanData(input)
-          : transformRelatedIndividualsToInput([item])[0],
+          : transformRelatedIndividualsToInput([item], accountCountry)[0],
       )
       .filter((item): item is RelatedIndividualInput => item != null);
     updateRelatedIndividuals(updatedRelatedIndividual);
@@ -291,7 +294,10 @@ export const OnboardingCompanyOwnership = ({
     const filteredRelatedIndividual = currentRelatedIndividual.filter(
       item => item[REFERENCE_SYMBOL] !== modalState.reference,
     );
-    const updatedRelatedIndividual = transformRelatedIndividualsToInput(filteredRelatedIndividual);
+    const updatedRelatedIndividual = transformRelatedIndividualsToInput(
+      filteredRelatedIndividual,
+      accountCountry,
+    );
     updateRelatedIndividuals(updatedRelatedIndividual);
   };
 

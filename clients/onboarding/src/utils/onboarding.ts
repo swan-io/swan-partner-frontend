@@ -59,17 +59,19 @@ const toUnitedStatesTaxInfoInput = (
 
 export const transformRelatedIndividualsToInput = (
   individuals: CompanyRelatedIndividual[] | undefined | null,
+  accountCountry: string | null | undefined,
 ): RelatedIndividualInput[] => {
   if (!individuals) {
     return [];
   }
 
   return individuals.map(individual => {
-    const { unitedStatesTaxInfo, ultimateBeneficialOwner, ...rest } =
+    const { unitedStatesTaxInfo, ultimateBeneficialOwner, birthInfo, ...rest } =
       individual as CompanyLegalRepresentativeAndUltimateBeneficialOwner; // Cast for typescript to be able to descruture ultimateBeneficialOwner
 
     return {
       ...cleanData(rest),
+      birthInfo: toBirthInfoInput(birthInfo, accountCountry),
       unitedStatesTaxInfo: toUnitedStatesTaxInfoInput(unitedStatesTaxInfo),
       ultimateBeneficialOwner: toUltimateBeneficialOwnerInput(ultimateBeneficialOwner),
     };
@@ -91,8 +93,9 @@ export const upsertAccountAdminInRelatedIndividuals = (
   accountAdmin: CompanyAccountHolderOnboardingAccountAdmin | null | undefined,
   relatedIndividuals: CompanyRelatedIndividual[] | null | undefined,
   updatedFields: Omit<RelatedIndividualInput, "type">,
+  accountCountry: string | null | undefined,
 ): RelatedIndividualInput[] => {
-  const inputs = transformRelatedIndividualsToInput(relatedIndividuals);
+  const inputs = transformRelatedIndividualsToInput(relatedIndividuals, accountCountry);
 
   const matchIndex = inputs.findIndex(
     individual =>
@@ -192,3 +195,30 @@ export const isBirthPostalCodeRequired = ({
   accountCountry: string | null | undefined;
   birthCountry: CountryCCA3 | undefined;
 }) => accountCountry === "FRA" && isFrenchTerritoryCCA3(birthCountry);
+
+// a hidden birth postal code can still hold a value (city suggestion, saved data) that the API
+// checks against the birth country format: send it empty so it never blocks the step
+export const getBirthPostalCodeInput = ({
+  postalCode,
+  ...rest
+}: Parameters<typeof isBirthPostalCodeRequired>[0] & { postalCode: string }) =>
+  isBirthPostalCodeRequired(rest) ? postalCode : "";
+
+// saved birth info sent back to the API: drops a postal code the form would hide
+export const toBirthInfoInput = <T extends { country?: string | null; postalCode?: string | null }>(
+  birthInfo: T | null | undefined,
+  accountCountry: string | null | undefined,
+) =>
+  birthInfo == null
+    ? undefined
+    : {
+        ...cleanData(birthInfo),
+        postalCode:
+          birthInfo.postalCode == null
+            ? undefined
+            : getBirthPostalCodeInput({
+                accountCountry,
+                birthCountry: isCountryCCA3(birthInfo.country) ? birthInfo.country : undefined,
+                postalCode: birthInfo.postalCode,
+              }),
+      };

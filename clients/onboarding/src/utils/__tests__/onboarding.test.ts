@@ -6,9 +6,11 @@ import {
 } from "../../graphql/partner";
 import {
   cleanData,
+  getBirthPostalCodeInput,
   isBirthPostalCodeRequired,
   isCompanyRegistrationNumberRequired,
   namesMatch,
+  toBirthInfoInput,
   toSovereignCountry,
   transformRelatedIndividualsToInput,
   upsertAccountAdminInRelatedIndividuals,
@@ -71,8 +73,8 @@ describe("namesMatch", () => {
 
 describe("transformRelatedIndividualsToInput", () => {
   it("returns an empty array for null or undefined", () => {
-    expect(transformRelatedIndividualsToInput(null)).toEqual([]);
-    expect(transformRelatedIndividualsToInput(undefined)).toEqual([]);
+    expect(transformRelatedIndividualsToInput(null, "FRA")).toEqual([]);
+    expect(transformRelatedIndividualsToInput(undefined, "FRA")).toEqual([]);
   });
 
   it("strips __typename and normalizes missing tax info and beneficial owner", () => {
@@ -86,6 +88,7 @@ describe("transformRelatedIndividualsToInput", () => {
           ultimateBeneficialOwner: null,
         },
       ]),
+      "FRA",
     );
     expect(result).toEqual([{ firstName: "John", lastName: "Doe" }]);
   });
@@ -106,6 +109,7 @@ describe("transformRelatedIndividualsToInput", () => {
           },
         },
       ]),
+      "FRA",
     );
     expect(result[0]?.ultimateBeneficialOwner).toEqual({
       qualificationType: "Ownership",
@@ -127,11 +131,39 @@ describe("transformRelatedIndividualsToInput", () => {
           },
         },
       ]),
+      "FRA",
     );
     expect(result[0]?.unitedStatesTaxInfo).toEqual({
       isUnitedStatesPerson: true,
       unitedStatesTaxIdentificationNumber: "123456789",
     });
+  });
+
+  it("clears a saved birth postal code when the field is hidden", () => {
+    const individuals = asIndividuals([
+      {
+        __typename: "CompanyUltimateBeneficialOwner",
+        firstName: "Jan",
+        lastName: "de Vries",
+        birthInfo: { __typename: "BirthInfo", country: "NLD", city: "Heerlen", postalCode: "6411" },
+      },
+      {
+        __typename: "CompanyUltimateBeneficialOwner",
+        firstName: "Camille",
+        lastName: "Martin",
+        birthInfo: { __typename: "BirthInfo", country: "FRA", city: "Paris", postalCode: "75001" },
+      },
+    ]);
+
+    expect(
+      transformRelatedIndividualsToInput(individuals, "FRA").map(({ birthInfo }) => birthInfo),
+    ).toEqual([
+      { country: "NLD", city: "Heerlen", postalCode: "" },
+      { country: "FRA", city: "Paris", postalCode: "75001" },
+    ]);
+    expect(transformRelatedIndividualsToInput(individuals, "NLD")[1]?.birthInfo?.postalCode).toBe(
+      "",
+    );
   });
 });
 
@@ -145,6 +177,7 @@ describe("upsertAccountAdminInRelatedIndividuals", () => {
       asAdmin({ firstName: "Jane", lastName: "Smith" }),
       related,
       asUpdatedFields({ firstName: "Jane", lastName: "Smith" }),
+      "FRA",
     );
     expect(result).toHaveLength(2);
     expect(result[1]).toEqual({
@@ -160,6 +193,7 @@ describe("upsertAccountAdminInRelatedIndividuals", () => {
       asAdmin({ firstName: "John", lastName: "Doe" }),
       related,
       asUpdatedFields({ firstName: "Johnny", lastName: "Doe" }),
+      "FRA",
     );
     expect(result).toHaveLength(1);
     expect(result[0]).toMatchObject({ firstName: "Johnny", lastName: "Doe" });
@@ -170,6 +204,7 @@ describe("upsertAccountAdminInRelatedIndividuals", () => {
       null,
       related,
       asUpdatedFields({ firstName: "Jane", lastName: "Smith" }),
+      "FRA",
     );
     expect(result).toHaveLength(2);
   });
@@ -248,5 +283,47 @@ describe("isBirthPostalCodeRequired", () => {
     expect(isBirthPostalCodeRequired({ accountCountry: undefined, birthCountry: "FRA" })).toBe(
       false,
     );
+  });
+});
+
+describe("getBirthPostalCodeInput", () => {
+  it("keeps the postal code when the field is shown", () => {
+    expect(
+      getBirthPostalCodeInput({ accountCountry: "FRA", birthCountry: "FRA", postalCode: "75001" }),
+    ).toBe("75001");
+  });
+
+  it("clears the postal code when the field is hidden", () => {
+    expect(
+      getBirthPostalCodeInput({ accountCountry: "NLD", birthCountry: "NLD", postalCode: "6411" }),
+    ).toBe("");
+    expect(
+      getBirthPostalCodeInput({ accountCountry: "FRA", birthCountry: "TUR", postalCode: "99" }),
+    ).toBe("");
+  });
+});
+
+describe("toBirthInfoInput", () => {
+  it("clears a saved birth postal code when the field is hidden", () => {
+    expect(
+      toBirthInfoInput(
+        { __typename: "BirthInfo", country: "NLD", city: "Heerlen", postalCode: "6411" },
+        "FRA",
+      ),
+    ).toEqual({ country: "NLD", city: "Heerlen", postalCode: "" });
+  });
+
+  it("keeps a saved birth postal code when the field is shown", () => {
+    expect(toBirthInfoInput({ country: "FRA", city: "Paris", postalCode: "75001" }, "FRA")).toEqual(
+      { country: "FRA", city: "Paris", postalCode: "75001" },
+    );
+  });
+
+  it("sends no postal code when none was saved", () => {
+    expect(toBirthInfoInput({ country: "FRA", city: "Paris", postalCode: null }, "FRA")).toEqual({
+      country: "FRA",
+      city: "Paris",
+    });
+    expect(toBirthInfoInput(null, "FRA")).toBeUndefined();
   });
 });

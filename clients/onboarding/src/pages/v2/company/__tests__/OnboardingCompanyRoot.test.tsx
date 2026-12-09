@@ -14,7 +14,9 @@ import { OnboardingCompanyRoot } from "../OnboardingCompanyRoot";
 const underage = "Must be at least 18 years old";
 const currentYear = new Date().getUTCFullYear();
 
-const renderRoot = (birthDate: string, client = createMockClient({})) =>
+const bornInParis = { city: "Paris", country: "FRA", postalCode: "75001" };
+
+const renderRoot = (birthDate: string, client = createMockClient({}), birthPlace = bornInParis) =>
   renderWithProviders(
     <OnboardingCompanyRoot
       serverValidationErrors={[]}
@@ -36,7 +38,7 @@ const renderRoot = (birthDate: string, client = createMockClient({})) =>
                 type: "LegalRepresentative",
                 firstName: "Camille",
                 lastName: "Martin",
-                birthInfo: { birthDate, city: "Paris", country: "FRA", postalCode: "75001" },
+                birthInfo: { birthDate, ...birthPlace },
                 legalRepresentative: { roles: ["Président"] },
               },
             ],
@@ -94,5 +96,28 @@ describe("OnboardingCompanyRoot", () => {
 
     expect(await screen.findByText("An error occurred")).toBeDefined();
     expect(screen.queryByText(underage)).toBeNull();
+  });
+
+  test("sends a registry representative born outside France without their saved birth postal code", async () => {
+    const birthDate = `${currentYear - 30}-01-01`;
+    renderRoot(
+      birthDate,
+      createMockClient({
+        UpdatePublicCompanyAccountHolderOnboarding: variables =>
+          isMatching(
+            { input: { accountAdmin: { lastName: "Martin", birthInfo: { postalCode: "" } } } },
+            variables,
+          )
+            ? Result.Error([new GraphQLError("Internal server error")])
+            : Result.Ok({
+                updatePublicCompanyAccountHolderOnboarding: { __typename: "ValidationRejection" },
+              }),
+      }),
+      { city: "Heerlen", country: "NLD", postalCode: "6411" },
+    );
+
+    await pickRepresentativeAndContinue();
+
+    expect(await screen.findByText("An error occurred")).toBeDefined();
   });
 });

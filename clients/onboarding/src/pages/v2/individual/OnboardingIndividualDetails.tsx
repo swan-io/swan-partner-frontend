@@ -42,7 +42,11 @@ import {
   UpdatePublicIndividualAccountHolderOnboardingDocument,
 } from "../../../graphql/partner";
 import { locale, t } from "../../../utils/i18n";
-import { isBirthPostalCodeRequired, toSovereignCountry } from "../../../utils/onboarding";
+import {
+  getBirthPostalCodeInput,
+  isBirthPostalCodeRequired,
+  toSovereignCountry,
+} from "../../../utils/onboarding";
 import { Router } from "../../../utils/routes";
 import { getUpdateOnboardingError } from "../../../utils/templateTranslations";
 import {
@@ -216,7 +220,11 @@ export const OnboardingIndividualDetails = ({ onboarding, serverValidationErrors
                 birthDate,
                 country: birthCountry,
                 city: birthCity,
-                postalCode: birthPostal,
+                postalCode: getBirthPostalCodeInput({
+                  accountCountry,
+                  birthCountry,
+                  postalCode: birthPostal,
+                }),
               },
               address: {
                 addressLine1: residenceAddress,
@@ -408,7 +416,13 @@ export const OnboardingIndividualDetails = ({ onboarding, serverValidationErrors
                               onValueChange={onChange}
                               onSuggestion={place => {
                                 onChange(place.city);
-                                if (place.postalCode != null) {
+                                if (
+                                  place.postalCode != null &&
+                                  isBirthPostalCodeRequired({
+                                    accountCountry,
+                                    birthCountry: birthCountry.value,
+                                  })
+                                ) {
                                   setFieldValue("birthPostal", place.postalCode);
                                 }
                               }}

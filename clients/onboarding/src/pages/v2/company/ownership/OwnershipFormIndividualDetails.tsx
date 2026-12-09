@@ -37,7 +37,11 @@ import { BirthPostalCodeInput } from "../../../../components/BirthPostalCodeInpu
 import { gender } from "../../../../constants/business";
 import { FieldValidationError, Gender, RelatedIndividualInput } from "../../../../graphql/partner";
 import { t } from "../../../../utils/i18n";
-import { isBirthPostalCodeRequired, toSovereignCountry } from "../../../../utils/onboarding";
+import {
+  getBirthPostalCodeInput,
+  isBirthPostalCodeRequired,
+  toSovereignCountry,
+} from "../../../../utils/onboarding";
 import { getValidationErrorMessage } from "../../../../utils/validation";
 
 const styles = StyleSheet.create({
@@ -107,7 +111,11 @@ export const OwnershipFormIndividualDetails = ({
                 birthDate,
                 country: birthCountry,
                 city: birthCity,
-                postalCode: birthPostal,
+                postalCode: getBirthPostalCodeInput({
+                  accountCountry,
+                  birthCountry,
+                  postalCode: birthPostal,
+                }),
               },
               unitedStatesTaxInfo: {
                 isUnitedStatesPerson: isUnitedStatesPerson ?? false,
@@ -332,7 +340,13 @@ export const OwnershipFormIndividualDetails = ({
                           onValueChange={onChange}
                           onSuggestion={place => {
                             onChange(place.city);
-                            if (place.postalCode != null) {
+                            if (
+                              place.postalCode != null &&
+                              isBirthPostalCodeRequired({
+                                accountCountry,
+                                birthCountry: birthCountry.value,
+                              })
+                            ) {
                               setFieldValue("birthPostal", place.postalCode);
                             }
                           }}

@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.52.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.51.0...v1.52.0) (2026-12-09)
+
+
+### Features
+
+* **banking:** add the fraud report route and page (FRONT-2444) (#90) ([bbef30d](https://github.com/swan-io/swan-partner-frontend/commit/bbef30d61371fc5624931ad9d49f5713469afbfa))
+* **banking:** upload and delete fraud report documents through the API (FRONT-2443) (#93) ([89322d5](https://github.com/swan-io/swan-partner-frontend/commit/89322d5514f81e5f477f1ed7e2282d0d44decfdf))
+
+
+### Bug Fixes
+
+* **onboarding:** stop sending a hidden birth postal code (FRONT-2572) (#96) ([6ed3999](https://github.com/swan-io/swan-partner-frontend/commit/6ed3999fa5642139800b2f0f58c6334a27021718))
+
 ## [1.51.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.50.0...v1.51.0) (2026-12-07)
 
 

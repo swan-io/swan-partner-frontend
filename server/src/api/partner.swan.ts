@@ -98,6 +98,7 @@ export const swan__finalizeOnboardingV2 = ({
         accountMembershipId: onboarding.account?.legalRepresentativeMembership.id,
         redirectUrl,
         state: onboarding.oAuthRedirectParameters?.state ?? undefined,
+        oAuthClientId: onboarding.projectInfo.oAuthClientId ?? undefined,
       };
     });
 };

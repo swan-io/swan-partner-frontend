@@ -791,20 +791,12 @@ export const start = async (config: AppConfig) => {
                     return reply.redirect(redirectTo);
                   })
                   .with({ type: "Swan__FinalizeOnboardingV2" }, ({ onboardingId, projectId }) => {
-                    const onboardingOAuthClientId = getOnboardingOAuthClientId({ onboardingId });
-
                     // Finalize the onboarding with the received user token
-                    return onboardingOAuthClientId
-                      .flatMapOk(({ onboardingInfo }) =>
-                        swan__finalizeOnboardingV2({
-                          onboardingId,
-                          accessToken,
-                          projectId,
-                        }).mapOk(payload => ({
-                          ...payload,
-                          oAuthClientId: onboardingInfo?.projectInfo?.oAuthClientId ?? undefined,
-                        })),
-                      )
+                    return swan__finalizeOnboardingV2({
+                      onboardingId,
+                      accessToken,
+                      projectId,
+                    })
                       .toPromise()
                       .then(result => {
                         return result.match<Reply>({
@@ -819,17 +811,31 @@ export const start = async (config: AppConfig) => {
                                 URLS.BANKING.hostname.replace("banking.", "dashboard.")
                               ) {
                                 return reply.redirect(redirectUrl);
-                              } else {
-                                const authUri = createAuthUrl({
-                                  oAuthClientId,
-                                  scope: [],
-                                  redirectUri: redirectUrl,
-                                  state: state ?? onboardingId,
-                                  params: {},
-                                });
-
-                                return reply.redirect(authUri);
                               }
+
+                              // Never fall back to our own OAuth2 client: the partner's
+                              // redirect URI isn't registered on it, so the authorization fails.
+                              if (oAuthClientId == null) {
+                                request.log.error(
+                                  { onboardingId, projectId },
+                                  "Missing project OAuth2 client after onboarding V2 finalization",
+                                );
+
+                                return replyWithError(app, request, reply, {
+                                  status: 500,
+                                  requestId: String(request.id),
+                                });
+                              }
+
+                              const authUri = createAuthUrl({
+                                oAuthClientId,
+                                scope: [],
+                                redirectUri: redirectUrl,
+                                state: state ?? onboardingId,
+                                params: {},
+                              });
+
+                              return reply.redirect(authUri);
                             }
 
                             return reply.redirect(

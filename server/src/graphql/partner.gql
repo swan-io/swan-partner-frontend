@@ -95,6 +95,9 @@ fragment AccountHolderOnboardingRedirectInfo on AccountHolderOnboardingBase {
       id
     }
   }
+  projectInfo {
+    oAuthClientId
+  }
 }
 
 # used for onboarding v2

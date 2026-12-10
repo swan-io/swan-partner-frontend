@@ -6,6 +6,7 @@ import { AccountMembershipPermissionsFragment } from "../../../graphql/partner";
 import { PermissionProvider } from "../../../hooks/usePermissions";
 import { createMockClient, renderWithProviders } from "../../../utils/__tests__/testing";
 import { useFlag } from "../../../utils/flags";
+import { posthogLogger } from "../../../utils/logger";
 import { Router } from "../../../utils/routes";
 import { FraudReportArea } from "../FraudReportArea";
 
@@ -13,6 +14,11 @@ vi.mock("../../../utils/flags", async importOriginal => ({
   ...(await importOriginal<typeof import("../../../utils/flags")>()),
   useFlag: vi.fn(),
 }));
+
+vi.mock("../../../utils/logger", async importOriginal => {
+  const original = await importOriginal<typeof import("../../../utils/logger")>();
+  return { ...original, posthogLogger: { ...original.posthogLogger, event: vi.fn() } };
+});
 
 type Rights = Pick<
   AccountMembershipPermissionsFragment,
@@ -185,6 +191,7 @@ const openFraudReport = ({ flag, rights = MEMBER_MANAGER }: { flag: boolean; rig
 describe("FraudReportArea", () => {
   beforeEach(() => {
     vi.mocked(useFlag).mockReset();
+    vi.mocked(posthogLogger.event).mockReset();
     // jsdom has no CSS global: the member search of the victim step reads CSS.highlights
     vi.stubGlobal("CSS", {});
   });
@@ -224,7 +231,7 @@ describe("FraudReportArea", () => {
     });
   });
 
-  it("lists the victim's card payments, and stays open on close once a draft is saved", async () => {
+  it("lists the victim's card payments, and leaves for the transactions on close once a draft is saved", async () => {
     const user = userEvent.setup();
     openFraudReport({ flag: true });
 
@@ -246,12 +253,12 @@ describe("FraudReportArea", () => {
 
     expect(await screen.findByText("Describe what happened")).toBeDefined();
 
-    // The API can't cancel a draft yet (FRONT-2445): closing shows the error and stays
+    // The API can't cancel a draft yet (FRONT-2445): closing leaves, and the draft stays until it expires
     await user.click(screen.getByRole("button", { name: "Close" }));
 
-    expect(await screen.findByRole("alert")).toBeDefined();
-    expect(screen.getByText("Describe what happened")).toBeDefined();
-    expect(window.location.pathname).toBe("/membership-me/fraud-report");
+    await waitFor(() => {
+      expect(window.location.pathname).toBe("/membership-me/transactions");
+    });
   });
 
   it("lists a cardholder's own card payments when they can only report for themselves", async () => {
@@ -280,6 +287,24 @@ describe("FraudReportArea", () => {
     await waitFor(() => {
       expect(window.location.pathname).toBe("/membership-me");
     });
+  });
+
+  it("sends the report's start and finished steps to PostHog", async () => {
+    const user = userEvent.setup();
+    openFraudReport({ flag: true });
+
+    await user.click(await screen.findByRole("button", { name: "Start" }));
+    await waitFor(() => {
+      expect(posthogLogger.event).toHaveBeenCalledWith("fraudReport.started", {});
+    });
+
+    await user.click(await screen.findByText("Yes"));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByRole("button", { name: "Select transactions" });
+    expect(posthogLogger.event).toHaveBeenLastCalledWith("fraudReport.stepDone", {
+      step: "Victim",
+    });
+    expect(posthogLogger.event).toHaveBeenCalledTimes(2);
   });
 
   it("lists the victim's card payments for a manager who can't manage cards", async () => {

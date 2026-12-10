@@ -327,10 +327,8 @@ describe("fraud report adapter: submit", () => {
 
 // Until the API ships these calls (FRONT-2445), the adapter answers without the network
 describe("fraud report adapter: calls the API doesn't have yet", () => {
-  it("fails to cancel a case with an error, not a rejection", async () => {
-    const result = await api({}).cancel({ disputeCaseId: "case-1" });
-
-    expect(result).toMatchObject(Result.Error({ kind: "error", error: expect.any(Error) }));
+  it("has no cancel, so Lake discards the report without a call", () => {
+    expect(api({}).cancel).toBeUndefined();
   });
 
   it("finds no draft to resume", async () => {

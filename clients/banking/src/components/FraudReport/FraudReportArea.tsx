@@ -14,6 +14,7 @@ import { TransactionPicker } from "@swan-io/shared-business/src/components/Fraud
 import { FraudReportTransactionPickerProps } from "@swan-io/shared-business/src/components/FraudReport/TransactionsStep";
 import { useFraudReportFlow } from "@swan-io/shared-business/src/hooks/useFraudReportFlow";
 import { showToast } from "@swan-io/shared-business/src/state/toasts";
+import { toFraudReportAnalyticsEvent } from "@swan-io/shared-business/src/utils/fraudReport/analytics";
 import { translateError } from "@swan-io/shared-business/src/utils/i18n";
 import { useContext, useEffect, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
@@ -23,6 +24,7 @@ import { NotFoundPage } from "../../pages/NotFoundPage";
 import { useFlag } from "../../utils/flags";
 import { createFraudReportApi } from "../../utils/fraudReportApi";
 import { languages, locale, setPreferredLanguage, t } from "../../utils/i18n";
+import { posthogLogger } from "../../utils/logger";
 import { Router } from "../../utils/routes";
 import { logger } from "../../utils/tracing";
 import { ErrorView } from "../ErrorView";
@@ -117,6 +119,11 @@ const FraudReportPage = ({
       canReadTransaction
         ? Router.push("AccountTransactionsListRoot", { accountMembershipId })
         : Router.push("AccountRoot", { accountMembershipId }),
+    // Product analytics only: these events aren't needed in Faro, so not through logger.event
+    onEvent: event => {
+      const { name, properties } = toFraudReportAnalyticsEvent(event);
+      posthogLogger.event(name, properties);
+    },
   });
 
   return (

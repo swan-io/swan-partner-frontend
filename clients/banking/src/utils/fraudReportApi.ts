@@ -106,10 +106,6 @@ const toCaseResult = <Payload extends CasePayload>(request: Future<Result<Payloa
         .mapError(rejection => ({ kind: "rejection" as const, rejection })),
     );
 
-// Until the API ships them, as Lake's fraud report rules say: cancel fails and findDrafts finds
-// nothing (FRONT-2445)
-const notAvailableYet = (call: string) => new Error(`${call} isn't available in the API yet`);
-
 // The return type ties each payload's rejections to Lake's: a rejection added to the schema
 // fails the build here until Lake knows it. getCase comes with FRONT-2445; without uploadFile,
 // Lake uploads with its own default
@@ -134,8 +130,8 @@ export const createFraudReportApi = (client: Client = partnerClient): WebBanking
         .commitMutation(SubmitDisputeCaseDocument, { input })
         .mapOk(data => data.submitDisputeCase),
     ),
-  cancel: () =>
-    Future.value(Result.Error({ kind: "error", error: notAvailableYet("cancelDisputeCase") })),
+  // Until the API ships them, as Lake's fraud report rules say: no cancel, so Lake cancels without
+  // a call, and findDrafts finds nothing (FRONT-2445)
   findDrafts: () => Future.value(Result.Ok([])),
   generateUpload: ({ supportingDocumentCollectionId, fileName, purpose }) =>
     client

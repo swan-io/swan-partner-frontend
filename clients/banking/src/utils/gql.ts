@@ -16,6 +16,7 @@ import { customAlphabet } from "nanoid";
 import { match, P } from "ts-pattern";
 import partnerSchemaConfig from "../../../../scripts/graphql/dist/partner-schema-config.json";
 import unauthenticatedSchemaConfig from "../../../../scripts/graphql/dist/unauthenticated-schema-config.json";
+import { logClientError } from "./clientErrorLog";
 import { env } from "./env";
 import { locale } from "./i18n";
 import { projectConfiguration } from "./projectId";
@@ -111,11 +112,14 @@ const makeRequest: MakeRequest = ({ url, headers, operationName, document, varia
     )
     .flatMapError(error => filterOutUnauthorizedError(operationName, error))
     .tapError(errors => {
-      if (!isExpectedAuthStatusError(operationName, errors)) {
-        logger.error(errors, { source: "GraphQL.Client", requestId });
-      }
+      const shouldLog = !isExpectedAuthStatusError(operationName, errors);
+      const context = { source: "GraphQL.Client", requestId, operationName };
 
       ClientError.forEach(errors, error => {
+        if (shouldLog) {
+          logClientError(error, context, logger);
+        }
+
         errorToRequestId.set(error, requestId);
       });
     });

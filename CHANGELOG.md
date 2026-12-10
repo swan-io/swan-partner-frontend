@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.53.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.52.1...v1.53.0) (2026-12-10)
+
+
+### Features
+
+* **banking:** add a Support tab to report a transaction as fraud (FRONT-2448) (#100) ([fcaaacb](https://github.com/swan-io/swan-partner-frontend/commit/fcaaacb897199a8fb05c613a4a53320cecc10ae1))
+
+
+### Bug Fixes
+
+* **banking:** ask "Are you a legal representative?" on the re-KYC administrator step (FRONT-2583) (#99) ([2fe8ace](https://github.com/swan-io/swan-partner-frontend/commit/2fe8acea1e9c5b2feaf94ecdaf31201e02e2346d))
+* **banking:** stop reporting GraphQL network errors as exceptions (FRONT-2585) (#103) ([2bbc35e](https://github.com/swan-io/swan-partner-frontend/commit/2bbc35e46b0d16f5412ddbb5a89cbd4f81486e22))
+
 ## [1.52.1](https://github.com/swan-io/swan-partner-frontend/compare/v1.52.0...v1.52.1) (2026-12-09)
 
 

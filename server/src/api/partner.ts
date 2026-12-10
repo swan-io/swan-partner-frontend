@@ -68,6 +68,16 @@ export class FinalizeOnboardingRejectionError extends Error {
   tag = "FinalizeOnboardingRejectionError";
 }
 
+export class UserAgeNotEligibleRejectionError extends Error {
+  tag = "UserAgeNotEligibleRejectionError";
+  minimumAge: number;
+
+  constructor({ onboardingId, minimumAge }: { onboardingId: string; minimumAge: number }) {
+    super(JSON.stringify({ onboardingId, minimumAge }));
+    this.minimumAge = minimumAge;
+  }
+}
+
 export const finalizeOnboarding = ({
   onboardingId,
   accessToken,
@@ -121,6 +131,9 @@ export const finalizeOnboardingV2 = ({
       match(finalizeAccountHolderOnboarding)
         .with({ __typename: "FinalizeAccountHolderOnboardingSuccessPayload" }, ({ onboarding }) =>
           Result.Ok(onboarding),
+        )
+        .with({ __typename: "UserAgeNotEligibleRejection" }, ({ minimumAge }) =>
+          Result.Error(new UserAgeNotEligibleRejectionError({ onboardingId, minimumAge })),
         )
         .otherwise(({ __typename, message }) =>
           Result.Error(

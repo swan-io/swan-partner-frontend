@@ -41,6 +41,7 @@ const routes = {
     Ownership: "/ownership",
     Documents: "/documents",
     Finalize: "/finalize",
+    AgeNotEligible: "/age-not-eligible?:minimumAge",
   }),
 } as const;
 

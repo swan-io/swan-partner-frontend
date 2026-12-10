@@ -1,6 +1,8 @@
 {
   "addressInput.placeholder": "Aloita kirjoittaminen...",
   "addressPage.countryNotAvailable": "Entä jos maatani ei ole luettelossa?",
+  "ageNotEligible.description": "Avataksesi tilin sinun on oltava vähintään {minimumAge}-vuotias.",
+  "ageNotEligible.title": "Emme voi avata tiliäsi",
   "businessActivityCategory.accommodationAndFoodService": "Majoitus- ja ravitsemistoiminta",
   "businessActivityCategory.administrativeAndSupportServiceActivities": "Hallinto- ja tukipalvelutoiminta",
   "businessActivityCategory.agricultureForestryAndFishing": "Maatalous, metsätalous ja kalastus",

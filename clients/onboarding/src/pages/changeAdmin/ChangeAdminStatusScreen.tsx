@@ -55,7 +55,7 @@ export const ChangeAdminStatusScreen = ({ status }: Props) => {
       description: t("changeAdmin.status.waitingForInformation.description"),
       description2: t("changeAdmin.status.closePage"),
     }))
-    .with("InvitationSent", () => ({
+    .with("InvitationSent", "Accepted", () => ({
       icon: "mail-regular",
       color: "mediumSladeBlue",
       title: t("changeAdmin.status.invitationSent.title"),

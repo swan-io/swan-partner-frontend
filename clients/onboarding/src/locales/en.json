@@ -1,6 +1,8 @@
 {
   "addressInput.placeholder": "Start typing…",
   "addressPage.countryNotAvailable": "What if my country isn't listed?",
+  "ageNotEligible.description": "To open an account, you must be at least {minimumAge} years old.",
+  "ageNotEligible.title": "We can't open your account",
   "businessActivityCategory.accommodationAndFoodService": "Accommodation and food service",
   "businessActivityCategory.administrativeAndSupportServiceActivities": "Administrative and support service activities",
   "businessActivityCategory.agricultureForestryAndFishing": "Agriculture, forestry and fishing",

@@ -29,6 +29,7 @@ import { OnboardingIndividualWizard } from "./pages/individual/OnboardingIndivid
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OnboardingCompanyWizard as OnboardingCompanyWizardV2 } from "./pages/v2/company/OnboardingCompanyWizard";
 import { OnboardingIndividualWizard as OnboardingIndividualWizardV2 } from "./pages/v2/individual/OnboardingIndividualWizard";
+import { OnboardingAgeNotEligible } from "./pages/v2/OnboardingAgeNotEligible";
 import { env } from "./utils/env";
 import { FlagsProvider, flagsClient } from "./utils/flags";
 import { client, partnerClient } from "./utils/gql";
@@ -193,6 +194,7 @@ const FlowPicker = ({ onboardingId }: Props) => {
 };
 
 const FlowPickerV2 = ({ onboardingId }: Props) => {
+  const ageNotEligibleRoute = Router.useRoute(["AgeNotEligible"]);
   const [data, { query }] = useDeferredQuery(GetPublicOnboardingDocument);
   const [updateIndividualOnboarding, individualOnboardingUpdate] = useMutation(
     UpdatePublicIndividualAccountHolderOnboardingDocument,
@@ -283,13 +285,26 @@ const FlowPickerV2 = ({ onboardingId }: Props) => {
                 projectName={projectInfo.name}
               />
               <WithPartnerAccentColor color={projectColor}>
-                {match(onboarding)
-                  .with({ __typename: "CompanyAccountHolderOnboarding" }, companyOnboarding => (
-                    <OnboardingCompanyWizardV2 onboarding={companyOnboarding} />
-                  ))
+                {match({ onboarding, ageNotEligibleRoute })
                   .with(
-                    { __typename: "IndividualAccountHolderOnboarding" },
-                    individualOnboarding => (
+                    { ageNotEligibleRoute: { name: "AgeNotEligible" } },
+                    ({ ageNotEligibleRoute: { params } }) => (
+                      <OnboardingAgeNotEligible
+                        projectName={projectInfo.name}
+                        projectLogo={projectInfo.logoUri}
+                        minimumAge={params.minimumAge}
+                      />
+                    ),
+                  )
+                  .with(
+                    { onboarding: { __typename: "CompanyAccountHolderOnboarding" } },
+                    ({ onboarding: companyOnboarding }) => (
+                      <OnboardingCompanyWizardV2 onboarding={companyOnboarding} />
+                    ),
+                  )
+                  .with(
+                    { onboarding: { __typename: "IndividualAccountHolderOnboarding" } },
+                    ({ onboarding: individualOnboarding }) => (
                       <OnboardingIndividualWizardV2 onboarding={individualOnboarding} />
                     ),
                   )

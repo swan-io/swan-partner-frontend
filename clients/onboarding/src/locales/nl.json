@@ -1,6 +1,8 @@
 {
   "addressInput.placeholder": "Begin met typen…",
   "addressPage.countryNotAvailable": "Wat als mijn land niet in de lijst staat?",
+  "ageNotEligible.description": "Om een rekening te openen, moet je minstens {minimumAge} jaar oud zijn.",
+  "ageNotEligible.title": "We kunnen je rekening niet openen",
   "businessActivityCategory.accommodationAndFoodService": "Accommodatie en catering",
   "businessActivityCategory.administrativeAndSupportServiceActivities": "Administratieve en ondersteunende dienstverlening",
   "businessActivityCategory.agricultureForestryAndFishing": "Landbouw, bosbouw en visserij",

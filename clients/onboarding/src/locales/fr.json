@@ -1,6 +1,8 @@
 {
   "addressInput.placeholder": "Commencer à écrire…",
   "addressPage.countryNotAvailable": "Que faire si mon pays ne figure pas dans la liste ?",
+  "ageNotEligible.description": "Pour ouvrir un compte, vous devez avoir au moins {minimumAge} ans.",
+  "ageNotEligible.title": "Nous ne pouvons pas ouvrir votre compte",
   "businessActivityCategory.accommodationAndFoodService": "Service d'hébergement et de restauration",
   "businessActivityCategory.administrativeAndSupportServiceActivities": "Activités administratives et de services d’assistance",
   "businessActivityCategory.agricultureForestryAndFishing": "Agriculture, sylviculture et pêche",

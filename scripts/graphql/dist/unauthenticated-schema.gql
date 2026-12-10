@@ -3071,6 +3071,17 @@ type SupportingDocumentUploadNotAllowedRejection implements Rejection {
   message: String!
 }
 
+"""
+Rejection returned if the user does not meet the minimum age required for this operation, or has no birth date
+"""
+type UserAgeNotEligibleRejection implements Rejection {
+  """Reason why the user is not eligible"""
+  message: String!
+
+  """Minimum age, in years, the user must have reached"""
+  minimumAge: Int!
+}
+
 type UserNotAllowedToDisableItsOwnAccountMembershipRejection implements Rejection {
   accountMembershipId: String!
   message: String!
@@ -3493,6 +3504,9 @@ enum AccountAdminChangeStatus {
 
   """The new administrator has been invited to the account"""
   InvitationSent
+
+  """The new administrator has accepted the invitation on every account"""
+  Accepted
 
   """The account administrator change has been completed"""
   Verified

@@ -31,6 +31,7 @@ import {
   getProjectId,
   parseAccountCountry,
   UnsupportedAccountCountryError,
+  UserAgeNotEligibleRejectionError,
 } from "./api/partner";
 import {
   swan__bindAccountMembership,
@@ -843,6 +844,17 @@ export const start = async (config: AppConfig) => {
                             );
                           },
                           Error: error => {
+                            if (error instanceof UserAgeNotEligibleRejectionError) {
+                              request.log.warn(
+                                error,
+                                "User age not eligible to finalize onboarding V2",
+                              );
+
+                              return reply.redirect(
+                                `${env.ONBOARDING_URL}/projects/${projectId}/onboardings/${onboardingId}/age-not-eligible?minimumAge=${error.minimumAge}`,
+                              );
+                            }
+
                             request.log.error(error, "Failed to finalize onboarding V2");
 
                             return replyWithError(app, request, reply, {
@@ -879,6 +891,17 @@ export const start = async (config: AppConfig) => {
                             );
                           },
                           Error: error => {
+                            if (error instanceof UserAgeNotEligibleRejectionError) {
+                              request.log.warn(
+                                error,
+                                "User age not eligible to finalize onboarding V2",
+                              );
+
+                              return reply.redirect(
+                                `${env.ONBOARDING_URL}/onboardings/${onboardingId}/age-not-eligible?minimumAge=${error.minimumAge}`,
+                              );
+                            }
+
                             request.log.error(error, "Failed to finalize onboarding V2");
 
                             return replyWithError(app, request, reply, {

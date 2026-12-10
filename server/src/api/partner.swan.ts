@@ -6,6 +6,7 @@ import {
   FinalizeOnboardingRejectionError,
   sdk,
   toFuture,
+  UserAgeNotEligibleRejectionError,
 } from "./partner";
 
 export const swan__finalizeOnboarding = ({
@@ -80,6 +81,9 @@ export const swan__finalizeOnboardingV2 = ({
       match(finalizeAccountHolderOnboarding)
         .with({ __typename: "FinalizeAccountHolderOnboardingSuccessPayload" }, ({ onboarding }) =>
           Result.Ok(onboarding),
+        )
+        .with({ __typename: "UserAgeNotEligibleRejection" }, ({ minimumAge }) =>
+          Result.Error(new UserAgeNotEligibleRejectionError({ onboardingId, minimumAge })),
         )
         .otherwise(({ __typename, message }) =>
           Result.Error(

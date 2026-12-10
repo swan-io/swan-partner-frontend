@@ -5476,12 +5476,6 @@ input CapitalDepositCaseFiltersInput {
   """
   search: String
 
-  """
-  Filter by status
-  @deprecated(reason: "use `statuses` instead")
-  """
-  status: [CapitalDepositCaseStatus!] @deprecated(reason: "use `statuses` instead")
-
   """Filter by statuses"""
   statuses: [CapitalDepositStatus!]
 }

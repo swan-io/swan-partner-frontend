@@ -55,6 +55,7 @@
       "SupportingDocumentStatusDoesNotAllowUpdateRejection",
       "SupportingDocumentStatusNotAllowedRejection",
       "SupportingDocumentUploadNotAllowedRejection",
+      "UserAgeNotEligibleRejection",
       "UserNotAllowedToDisableItsOwnAccountMembershipRejection",
       "UserNotAllowedToManageAccountMembershipRejection",
       "UserNotAllowedToSendAccountMembershipInvitationRejection",

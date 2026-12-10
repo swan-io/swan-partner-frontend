@@ -103,6 +103,7 @@ fragment AccountHolderOnboardingRedirectInfo on AccountHolderOnboardingBase {
 # used for onboarding v2
 mutation FinalizeAccountHolderOnboarding($input: FinalizeAccountHolderOnboardingInput!) {
   finalizeAccountHolderOnboarding(input: $input) {
+    __typename
     ... on FinalizeAccountHolderOnboardingSuccessPayload {
       onboarding {
         ... on CompanyAccountHolderOnboarding {
@@ -115,6 +116,9 @@ mutation FinalizeAccountHolderOnboarding($input: FinalizeAccountHolderOnboarding
     }
     ... on Rejection {
       message
+    }
+    ... on UserAgeNotEligibleRejection {
+      minimumAge
     }
   }
 }

@@ -1921,9 +1921,14 @@ mutation AddInternationalBeneficiary($input: AddTrustedInternationalBeneficiaryI
   }
 }
 
-query Transaction($id: ID!, $canQueryCardOnTransaction: Boolean!) {
+query Transaction($id: ID!, $canQueryCardOnTransaction: Boolean!, $canQueryCardOwner: Boolean!) {
   transaction(id: $id) {
     ...TransactionDetails
+    ... on CardTransaction {
+      fraudReportCardDetails: cardDetails @include(if: $canQueryCardOwner) {
+        ...FraudReportPickerCardDetails
+      }
+    }
   }
 }
 

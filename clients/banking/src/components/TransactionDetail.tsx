@@ -43,6 +43,12 @@ import {
 } from "../graphql/partner";
 import { usePermissions } from "../hooks/usePermissions";
 import { NotFoundPage } from "../pages/NotFoundPage";
+import { useFlag } from "../utils/flags";
+import {
+  canReportOnRail,
+  getCardAccountMembershipId,
+  getReportableRail,
+} from "../utils/fraudReport";
 import { formatCurrency, formatDateTime, t } from "../utils/i18n";
 import { Router } from "../utils/routes";
 import {
@@ -113,7 +119,7 @@ type Props = {
   large: boolean;
 };
 
-type Tab = "details" | "beneficiary" | "merchantInfo";
+type Tab = "details" | "beneficiary" | "merchantInfo" | "support";
 
 export const TransactionDetail = ({ accountMembershipId, transactionId, large }: Props) => {
   const suspense = useIsSuspendable();
@@ -155,13 +161,23 @@ export const TransactionDetail = ({ accountMembershipId, transactionId, large }:
       .tapError(error => showToast({ variant: "error", title: translateError(error), error }));
   };
 
+  const permissions = usePermissions();
   const { canReadOtherMembersCards: canQueryCardOnTransaction, canGenerateAccountStatement } =
-    usePermissions();
+    permissions;
+  const isFraudReportingActive = useFlag("fraudReporting");
+  // A member who may report only their own card payments needs the card's member to know whether
+  // this one is theirs
+  const canQueryCardOwner =
+    isFraudReportingActive &&
+    permissions.canReportOwnCardFraud &&
+    !permissions.canReportAnyCardFraud;
+
   const [data] = useQuery(
     TransactionDocument,
     {
       id: transactionId,
       canQueryCardOnTransaction,
+      canQueryCardOwner,
     },
     { suspense },
   );
@@ -184,6 +200,23 @@ export const TransactionDetail = ({ accountMembershipId, transactionId, large }:
     return <ErrorView />;
   }
 
+  const cardAccountMembershipId =
+    transaction.__typename === "CardTransaction"
+      ? getCardAccountMembershipId(transaction.fraudReportCardDetails)
+      : null;
+
+  const canReportFraud =
+    isFraudReportingActive &&
+    getReportableRail({
+      type: transaction.type,
+      status: transaction.statusInfo.status,
+      executionDate: transaction.executionDate,
+    })
+      .filter(rail =>
+        canReportOnRail(rail, permissions, { accountMembershipId, cardAccountMembershipId }),
+      )
+      .isSome();
+
   const tabs: { id: Tab; label: string }[] = [
     { id: "details", label: t("transaction.tabs.details") },
 
@@ -196,7 +229,13 @@ export const TransactionDetail = ({ accountMembershipId, transactionId, large }:
         { id: "beneficiary", label: t("transaction.tabs.beneficiary") },
       ])
       .otherwise(() => []),
+
+    ...(canReportFraud ? [{ id: "support" as const, label: t("transaction.tabs.support") }] : []),
   ];
+
+  // The page keeps this panel mounted from one transaction to the next: a tab picked on the
+  // previous one may not exist on this one
+  const shownTab = tabs.some(({ id }) => id === activeTab) ? activeTab : "details";
 
   return (
     <ScrollView contentContainerStyle={large ? styles.fill : undefined}>
@@ -383,7 +422,7 @@ export const TransactionDetail = ({ accountMembershipId, transactionId, large }:
             <Space height={24} />
 
             <TabView
-              activeTabId={activeTab}
+              activeTabId={shownTab}
               tabs={tabs}
               onChange={tab => setActiveTab(tab as Tab)}
               otherLabel={t("common.tabs.other")}
@@ -391,7 +430,7 @@ export const TransactionDetail = ({ accountMembershipId, transactionId, large }:
           </>
         )}
 
-        {match(activeTab)
+        {match(shownTab)
           .with("details", () => (
             <ScrollView style={styles.fill} contentContainerStyle={styles.content}>
               {match(transaction.statusInfo)
@@ -1130,6 +1169,22 @@ export const TransactionDetail = ({ accountMembershipId, transactionId, large }:
                 .otherwise(() => (
                   <NotFoundPage />
                 ))}
+            </ScrollView>
+          ))
+          .with("support", () => (
+            <ScrollView style={styles.fill} contentContainerStyle={styles.content}>
+              <ReadOnlyFieldList>
+                <DetailLine
+                  label={t("fraudReport.transaction.title")}
+                  icon="open-regular"
+                  text={
+                    // The fraud report can't open on a transaction yet: the member picks it again
+                    <Link to={Router.AccountFraudReportRoot({ accountMembershipId })}>
+                      {t("fraudReport.transaction.report")}
+                    </Link>
+                  }
+                />
+              </ReadOnlyFieldList>
             </ScrollView>
           ))
           .exhaustive()}

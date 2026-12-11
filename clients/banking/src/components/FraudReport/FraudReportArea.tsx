@@ -22,6 +22,7 @@ import { match, P } from "ts-pattern";
 import { usePermissions } from "../../hooks/usePermissions";
 import { NotFoundPage } from "../../pages/NotFoundPage";
 import { useFlag } from "../../utils/flags";
+import { hasFraudReportPermission } from "../../utils/fraudReport";
 import { createFraudReportApi } from "../../utils/fraudReportApi";
 import { languages, locale, setPreferredLanguage, t } from "../../utils/i18n";
 import { posthogLogger } from "../../utils/logger";
@@ -191,20 +192,11 @@ const FraudReportPage = ({
 export const FraudReportArea = (props: Props) => {
   const isFraudReportingActive = useFlag("fraudReporting");
   const route = Router.useRoute(["AccountFraudReportRoot"]);
-  const {
-    canReportAnyCardFraud,
-    canReportOwnCardFraud,
-    canReportAnyTransferFraud,
-    canReportOwnTransferFraud,
-  } = usePermissions();
+  const permissions = usePermissions();
 
-  const canReportFraud =
-    canReportAnyCardFraud ||
-    canReportOwnCardFraud ||
-    canReportAnyTransferFraud ||
-    canReportOwnTransferFraud;
-
-  return isFraudReportingActive && canReportFraud && route?.name === "AccountFraudReportRoot" ? (
+  return isFraudReportingActive &&
+    hasFraudReportPermission(permissions) &&
+    route?.name === "AccountFraudReportRoot" ? (
     <FraudReportPage {...props} />
   ) : (
     <NotFoundPage />

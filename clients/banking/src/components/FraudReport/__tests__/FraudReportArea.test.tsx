@@ -2,9 +2,17 @@ import { Option, Result } from "@bloodyowl/boxed";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AccountMembershipPermissionsFragment } from "../../../graphql/partner";
 import { PermissionProvider } from "../../../hooks/usePermissions";
-import { createMockClient, renderWithProviders } from "../../../utils/__tests__/testing";
+import {
+  createMockClient,
+  ME,
+  MEMBER_MANAGER,
+  NO_FRAUD_REPORT_RIGHTS,
+  OWN_CARD_ONLY,
+  permissions,
+  Rights,
+  renderWithProviders,
+} from "../../../utils/__tests__/testing";
 import { useFlag } from "../../../utils/flags";
 import { posthogLogger } from "../../../utils/logger";
 import { Router } from "../../../utils/routes";
@@ -20,52 +28,6 @@ vi.mock("../../../utils/logger", async importOriginal => {
   return { ...original, posthogLogger: { ...original.posthogLogger, event: vi.fn() } };
 });
 
-type Rights = Pick<
-  AccountMembershipPermissionsFragment,
-  "canViewAccount" | "canManageAccountMembership" | "canManageCards"
-> & { cardCount?: number };
-
-const MEMBER_MANAGER: Rights = {
-  canViewAccount: true,
-  canManageAccountMembership: true,
-  canManageCards: true,
-};
-
-// A cardholder with no other right: they can report their own card payments only
-const OWN_CARD_ONLY: Rights = {
-  canViewAccount: false,
-  canManageAccountMembership: false,
-  canManageCards: false,
-  cardCount: 1,
-};
-
-const NO_RIGHTS: Rights = {
-  canViewAccount: false,
-  canManageAccountMembership: false,
-  canManageCards: false,
-};
-
-const permissions = ({
-  cardCount = 0,
-  ...rights
-}: Rights): AccountMembershipPermissionsFragment => ({
-  __typename: "AccountMembership",
-  id: "membership-me",
-  canManageBeneficiaries: false,
-  canInitiatePayments: false,
-  legalRepresentative: false,
-  ...rights,
-  statusInfo: { __typename: "AccountMembershipEnabledStatusInfo", status: "Enabled" },
-  allCards: { __typename: "CardConnection", totalCount: cardCount },
-  account: {
-    __typename: "Account",
-    id: "account-1",
-    statusInfo: { __typename: "AccountOpenedStatus", status: "Opened" },
-    paymentLevel: "Unlimited",
-    merchantProfiles: { __typename: "MerchantProfileConnection", totalCount: 0 },
-  },
-});
-
 const member = (id: string, fullName: string) => ({
   __typename: "AccountMembership",
   id,
@@ -74,7 +36,7 @@ const member = (id: string, fullName: string) => ({
   user: { __typename: "User", id: `user-${id}`, fullName, mobilePhoneNumber: null },
 });
 
-const me = member("membership-me", "Ada Lovelace");
+const me = member(ME, "Ada Lovelace");
 const grace = member("membership-grace", "Grace Hopper");
 
 // The API sends a card payment's card only when the query asks for it
@@ -170,14 +132,14 @@ const createBackend = () =>
 
 const openFraudReport = ({ flag, rights = MEMBER_MANAGER }: { flag: boolean; rights?: Rights }) => {
   vi.mocked(useFlag).mockImplementation(name => name === "fraudReporting" && flag);
-  Router.replace("AccountFraudReportRoot", { accountMembershipId: "membership-me" });
+  Router.replace("AccountFraudReportRoot", { accountMembershipId: ME });
 
   renderWithProviders(
     <PermissionProvider
       value={Option.Some({ accountMembership: permissions(rights), settings: null })}
     >
       <FraudReportArea
-        accountMembershipId="membership-me"
+        accountMembershipId={ME}
         accountId="account-1"
         projectName="Lakeflow"
         projectLogo={undefined}
@@ -208,7 +170,7 @@ describe("FraudReportArea", () => {
   });
 
   it("doesn't exist for a member who can't report fraud", async () => {
-    openFraudReport({ flag: true, rights: NO_RIGHTS });
+    openFraudReport({ flag: true, rights: NO_FRAUD_REPORT_RIGHTS });
 
     expect(await screen.findByText("Page not found")).toBeDefined();
     expect(screen.queryByRole("button", { name: "Start" })).toBeNull();

@@ -4,9 +4,19 @@ import userEvent from "@testing-library/user-event";
 import dayjs from "dayjs";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { AccountMembershipPermissionsFragment, TransactionStatus } from "../../graphql/partner";
+import { TransactionStatus } from "../../graphql/partner";
 import { PermissionProvider } from "../../hooks/usePermissions";
-import { createMockClient, renderWithProviders } from "../../utils/__tests__/testing";
+import {
+  createMockClient,
+  ME,
+  MEMBER_MANAGER,
+  NO_FRAUD_REPORT_RIGHTS,
+  OWN_CARD_ONLY,
+  OWN_TRANSFER_ONLY,
+  permissions,
+  Rights,
+  renderWithProviders,
+} from "../../utils/__tests__/testing";
 import { useFlag } from "../../utils/flags";
 import { Router } from "../../utils/routes";
 import { TransactionDetail } from "../TransactionDetail";
@@ -15,65 +25,6 @@ vi.mock("../../utils/flags", async importOriginal => ({
   ...(await importOriginal<typeof import("../../utils/flags")>()),
   useFlag: vi.fn(),
 }));
-
-const ME = "membership-me";
-
-type Rights = Pick<
-  AccountMembershipPermissionsFragment,
-  "canViewAccount" | "canManageAccountMembership" | "canManageCards" | "canInitiatePayments"
-> & { cardCount?: number };
-
-// May report any card payment and any transfer
-const MEMBER_MANAGER: Rights = {
-  canViewAccount: true,
-  canManageAccountMembership: true,
-  canManageCards: true,
-  canInitiatePayments: true,
-};
-
-// A cardholder with no other right: they may report their own card payments only
-const OWN_CARD_ONLY: Rights = {
-  canViewAccount: false,
-  canManageAccountMembership: false,
-  canManageCards: false,
-  canInitiatePayments: false,
-  cardCount: 1,
-};
-
-// May report the transfers they made, no card payment
-const OWN_TRANSFER_ONLY: Rights = {
-  canViewAccount: true,
-  canManageAccountMembership: false,
-  canManageCards: false,
-  canInitiatePayments: true,
-};
-
-const NO_RIGHTS: Rights = {
-  canViewAccount: true,
-  canManageAccountMembership: false,
-  canManageCards: false,
-  canInitiatePayments: false,
-};
-
-const permissions = ({
-  cardCount = 0,
-  ...rights
-}: Rights): AccountMembershipPermissionsFragment => ({
-  __typename: "AccountMembership",
-  id: ME,
-  canManageBeneficiaries: false,
-  legalRepresentative: false,
-  ...rights,
-  statusInfo: { __typename: "AccountMembershipEnabledStatusInfo", status: "Enabled" },
-  allCards: { __typename: "CardConnection", totalCount: cardCount },
-  account: {
-    __typename: "Account",
-    id: "account-1",
-    statusInfo: { __typename: "AccountOpenedStatus", status: "Opened" },
-    paymentLevel: "Unlimited",
-    merchantProfiles: { __typename: "MerchantProfileConnection", totalCount: 0 },
-  },
-});
 
 type Transaction = {
   rail: "Card" | "Transfer";
@@ -384,7 +335,7 @@ describe("TransactionDetail fraud report entry point", () => {
   });
 
   it("offers nothing to a member with no fraud report permission", async () => {
-    openTransaction({ transaction: { rail: "Transfer" }, rights: NO_RIGHTS });
+    openTransaction({ transaction: { rail: "Transfer" }, rights: NO_FRAUD_REPORT_RIGHTS });
 
     await expectNoSupportTab();
   });

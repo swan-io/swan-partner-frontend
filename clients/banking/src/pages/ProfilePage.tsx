@@ -25,7 +25,11 @@ import { StyleSheet, View } from "react-native";
 import { match, P } from "ts-pattern";
 import { ErrorView } from "../components/ErrorView";
 import { ProfilePageDocument } from "../graphql/partner";
+import { usePermissions } from "../hooks/usePermissions";
+import { useFlag } from "../utils/flags";
+import { hasFraudReportPermission } from "../utils/fraudReport";
 import { languages, locale, setPreferredLanguage, t } from "../utils/i18n";
+import { Router } from "../utils/routes";
 import { NotFoundPage } from "./NotFoundPage";
 
 const styles = StyleSheet.create({
@@ -44,13 +48,17 @@ const styles = StyleSheet.create({
 });
 
 type Props = {
+  accountMembershipId: string;
   additionalInfo: AdditionalInfo;
   email: string;
   accentColor: string;
 };
 
-export const ProfilePage = ({ additionalInfo, email, accentColor }: Props) => {
+export const ProfilePage = ({ accountMembershipId, additionalInfo, email, accentColor }: Props) => {
   const [data] = useQuery(ProfilePageDocument, {});
+  const isFraudReportingActive = useFlag("fraudReporting");
+  const permissions = usePermissions();
+  const canReportFraud = isFraudReportingActive && hasFraudReportPermission(permissions);
 
   const languageOptions = useMemo(
     () =>
@@ -246,6 +254,40 @@ export const ProfilePage = ({ additionalInfo, email, accentColor }: Props) => {
                   </LakeButtonGroup>
                 </Tile>
               </TileRows>
+
+              {canReportFraud ? (
+                <>
+                  <Space height={12} />
+
+                  <Tile>
+                    <LakeHeading variant="h5" level={3}>
+                      {t("fraudReport.profile.title")}
+                    </LakeHeading>
+
+                    <Space height={12} />
+                    <LakeText variant="smallRegular">
+                      {t("fraudReport.profile.description")}
+                    </LakeText>
+                    <Fill minHeight={12} />
+
+                    <LakeButtonGroup paddingBottom={0}>
+                      <LakeButton
+                        href={Router.AccountFraudReportRoot({ accountMembershipId })}
+                        onPress={event => {
+                          event.preventDefault();
+                          Router.push("AccountFraudReportRoot", { accountMembershipId });
+                        }}
+                        mode="secondary"
+                        color="gray"
+                        icon="add-circle-regular"
+                        grow={small}
+                      >
+                        {t("fraudReport.profile.report")}
+                      </LakeButton>
+                    </LakeButtonGroup>
+                  </Tile>
+                </>
+              ) : null}
 
               <Space height={16} />
             </ScrollView>

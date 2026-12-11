@@ -57,6 +57,12 @@ type FraudReportPermissions = {
   canReportOwnTransferFraud: boolean;
 };
 
+export const hasFraudReportPermission = (permissions: FraudReportPermissions) =>
+  permissions.canReportAnyCardFraud ||
+  permissions.canReportOwnCardFraud ||
+  permissions.canReportAnyTransferFraud ||
+  permissions.canReportOwnTransferFraud;
+
 // Transfers carry no initiator: a member who may report only their own transfers can't be told
 // which ones they made, so every transfer is offered, as in the picker
 export const canReportOnRail = (

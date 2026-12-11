@@ -7,6 +7,7 @@ import { GraphQLError } from "graphql";
 import { ReactElement } from "react";
 import { afterEach } from "vitest";
 import partnerSchemaConfig from "../../../../../scripts/graphql/dist/partner-schema-config.json";
+import { AccountMembershipPermissionsFragment } from "../../graphql/partner";
 
 type Handler = (variables: Record<string, unknown>) => Result<unknown, ClientError>;
 
@@ -81,3 +82,62 @@ export const renderWithProviders = (ui: ReactElement, { client }: Options) =>
       <Toasts />
     </ClientContext.Provider>,
   );
+
+export const ME = "membership-me";
+
+export type Rights = Pick<
+  AccountMembershipPermissionsFragment,
+  "canViewAccount" | "canManageAccountMembership" | "canManageCards" | "canInitiatePayments"
+> & { cardCount?: number };
+
+// May report any card payment and any transfer
+export const MEMBER_MANAGER: Rights = {
+  canViewAccount: true,
+  canManageAccountMembership: true,
+  canManageCards: true,
+  canInitiatePayments: true,
+};
+
+// A cardholder with no other right: they may report their own card payments only
+export const OWN_CARD_ONLY: Rights = {
+  canViewAccount: false,
+  canManageAccountMembership: false,
+  canManageCards: false,
+  canInitiatePayments: false,
+  cardCount: 1,
+};
+
+// May report the transfers they made, no card payment
+export const OWN_TRANSFER_ONLY: Rights = {
+  canViewAccount: true,
+  canManageAccountMembership: false,
+  canManageCards: false,
+  canInitiatePayments: true,
+};
+
+export const NO_FRAUD_REPORT_RIGHTS: Rights = {
+  canViewAccount: true,
+  canManageAccountMembership: false,
+  canManageCards: false,
+  canInitiatePayments: false,
+};
+
+export const permissions = ({
+  cardCount = 0,
+  ...rights
+}: Rights): AccountMembershipPermissionsFragment => ({
+  __typename: "AccountMembership",
+  id: ME,
+  canManageBeneficiaries: false,
+  legalRepresentative: false,
+  ...rights,
+  statusInfo: { __typename: "AccountMembershipEnabledStatusInfo", status: "Enabled" },
+  allCards: { __typename: "CardConnection", totalCount: cardCount },
+  account: {
+    __typename: "Account",
+    id: "account-1",
+    statusInfo: { __typename: "AccountOpenedStatus", status: "Opened" },
+    paymentLevel: "Unlimited",
+    merchantProfiles: { __typename: "MerchantProfileConnection", totalCount: 0 },
+  },
+});

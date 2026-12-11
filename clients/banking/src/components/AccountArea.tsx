@@ -776,6 +776,7 @@ export const AccountArea = ({
                               )
                               .with({ name: "AccountProfile" }, () => (
                                 <ProfilePage
+                                  accountMembershipId={accountMembershipId}
                                   accentColor={accentColor}
                                   additionalInfo={additionalInfo}
                                   email={accountMembership.email}

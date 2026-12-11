@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.54.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.53.0...v1.54.0) (2026-12-10)
+
+
+### Features
+
+* **banking:** send fraud report events to PostHog (FRONT-2472) (#104) ([c99ce7b](https://github.com/swan-io/swan-partner-frontend/commit/c99ce7be40dea0a9492b4fd4c903436b32e97ef3))
+* **onboarding:** show a dedicated page when the user is too young to finalize (FRONT-2584) (#101) ([0287d2d](https://github.com/swan-io/swan-partner-frontend/commit/0287d2d192631e32ddc514ba3faefdc230788346))
+
 ## [1.53.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.52.1...v1.53.0) (2026-12-10)
 
 

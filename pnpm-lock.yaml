@@ -2629,7 +2629,7 @@ packages:
         https://github.com/sinonjs/nise/issues/243 for replacement details.
 
   '@swan-io/lake@18.10.0':
-    resolution: {integrity: sha512-uvJDaQg9vg5LHDwPFMAyvof3UcjlbKt93qBejnA3HSu4D2sIlRfAWYYScvb3l0jjEzKecZfeg0rpkqHz2y1fqQ==, tarball: https://npm.pkg.github.com/download/@swan-io/lake/18.10.0/bb8507a652504c68cef8cf315f6ec4e3852696b0}
+    resolution: {integrity: sha512-uvJDaQg9vg5LHDwPFMAyvof3UcjlbKt93qBejnA3HSu4D2sIlRfAWYYScvb3l0jjEzKecZfeg0rpkqHz2y1fqQ==, tarball: https://registry.npmjs.org/@swan-io/lake/-/lake-18.10.0.tgz}
     engines: {node: '>22.12.0'}
     peerDependencies:
       react: '>=19.0.0'
@@ -2637,7 +2637,7 @@ packages:
       react-native-web: '>=0.21.2'
 
   '@swan-io/shared-business@18.10.0':
-    resolution: {integrity: sha512-za2GPskd1SRwuh6AFqY9rvAtvjqR4deBCHvKXD8/TpG9geqZt1zGpcK5/V6yoG9EtWqMnRV06b5AQY7Xq8tzdA==, tarball: https://npm.pkg.github.com/download/@swan-io/shared-business/18.10.0/46376eb4a22126cf733383e2ab29c4efe322d2fb}
+    resolution: {integrity: sha512-za2GPskd1SRwuh6AFqY9rvAtvjqR4deBCHvKXD8/TpG9geqZt1zGpcK5/V6yoG9EtWqMnRV06b5AQY7Xq8tzdA==, tarball: https://registry.npmjs.org/@swan-io/shared-business/-/shared-business-18.10.0.tgz}
     engines: {node: '>22.12.0'}
     peerDependencies:
       '@swan-io/lake': 18.10.0
@@ -2646,7 +2646,7 @@ packages:
       react-native-web: '>=0.21.2'
 
   '@swan-io/use-form@4.0.0':
-    resolution: {integrity: sha512-8ZrqjhNPDtMqGoTJ1VPzZcaJfvCGva6rHQm5TmCdGRUJyx18GQO08v4wgfro4SrY+UY/A0wnoGFZqlmRC4kknQ==, tarball: https://npm.pkg.github.com/download/@swan-io/use-form/4.0.0/ccc497268c7bcebd18e287fbfeeba51490106e0c}
+    resolution: {integrity: sha512-8ZrqjhNPDtMqGoTJ1VPzZcaJfvCGva6rHQm5TmCdGRUJyx18GQO08v4wgfro4SrY+UY/A0wnoGFZqlmRC4kknQ==, tarball: https://registry.npmjs.org/@swan-io/use-form/-/use-form-4.0.0.tgz}
     peerDependencies:
       react: '>=19.0.0'
 

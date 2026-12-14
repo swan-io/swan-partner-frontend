@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.55.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.54.0...v1.55.0) (2026-12-14)
+
+
+### Features
+
+* **banking:** add a fraud report tile to the profile page (FRONT-2449) (#106) ([7a3649d](https://github.com/swan-io/swan-partner-frontend/commit/7a3649df2aa7838c0fc1f2c2ca7e1b1d61c2c723))
+* **server:** serve each route only on the hosts of the apps using it (FRONT-2543) (#88) ([02376c4](https://github.com/swan-io/swan-partner-frontend/commit/02376c43d401ece3c327fb8d267195e21b8f4132))
+
+
+### Bug Fixes
+
+* **deps:** upgrade dompurify to fix vulnerability (#109) ([90199c7](https://github.com/swan-io/swan-partner-frontend/commit/90199c767016587ebb6e1e61115699f1a5d0e3f4))
+
 ## [1.54.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.53.0...v1.54.0) (2026-12-10)
 
 

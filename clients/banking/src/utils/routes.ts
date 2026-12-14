@@ -10,6 +10,8 @@ const routes = {
   AddReceivedSepaDirectDebitB2bMandate:
     "/add-received-sepa-direct-debit-b2b-mandate/:accountId?:resourceId&:status",
   AccountClose: "/accounts/:accountId/close?:resourceId&:status",
+  // The link shared from the Dashboard: it carries the account, not the user's membership
+  AccountFraudReportLink: "/accounts/:accountId/fraud-report",
   CreditLimitRequest: "/accounts/:accountId/request-credit-limit?:from&:requestAgain{true}",
 
   ...createGroup("VerificationRenewal", "/verification-renewal/:verificationRenewalId", {

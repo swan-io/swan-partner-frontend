@@ -2743,6 +2743,33 @@ mutation CancelMerchantPayment($input: CancelMerchantPaymentInput!) {
   }
 }
 
+# Finds the account through the user's memberships only, so an account the user can't access
+# looks like one that doesn't exist
+query AccountFraudReportLink($accountId: ID!) {
+  projectInfo {
+    id
+    webBankingSettings {
+      ...WebBankingSettings
+    }
+  }
+  user {
+    id
+    accountMemberships(
+      first: 1
+      filters: {
+        accountId: $accountId
+        status: [BindingUserError, ConsentPending, Enabled, InvitationSent]
+      }
+    ) {
+      edges {
+        node {
+          ...AccountMembershipPermissions
+        }
+      }
+    }
+  }
+}
+
 query AccountClosing($accountId: ID!, $after: String, $first: Int!) {
   projectInfo {
     id

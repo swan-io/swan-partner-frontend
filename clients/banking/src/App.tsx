@@ -8,6 +8,7 @@ import { getLocation } from "@zoontek/chicane";
 import { StyleSheet } from "react-native";
 import { match, P } from "ts-pattern";
 import { AccountClose } from "./components/AccountClose";
+import { AccountFraudReportRedirect } from "./components/AccountFraudReportRedirect";
 import { AccountMembershipArea } from "./components/AccountMembershipArea";
 import { AddReceivedSepaDirectDebitB2bMandate } from "./components/AddReceivedSepaDirectDebitB2bMandate";
 import { CreditLimitRequest } from "./components/CreditLimitRequest";
@@ -38,6 +39,7 @@ const AppContainer = () => {
     "ProjectRootRedirect",
     "AccountArea",
     "AccountClose",
+    "AccountFraudReportLink",
     "CreditLimitRequest",
     "AddReceivedSepaDirectDebitB2bMandate",
     "VerificationRenewalArea",
@@ -82,6 +84,7 @@ const AppContainer = () => {
           { name: "AccountArea" },
           { name: "ProjectRootRedirect" },
           { name: "AccountClose" },
+          { name: "AccountFraudReportLink" },
           { name: "CreditLimitRequest" },
           { name: "AddReceivedSepaDirectDebitB2bMandate" },
           { name: "VerificationRenewalArea" },
@@ -90,6 +93,9 @@ const AppContainer = () => {
               match(route)
                 .with({ name: "AccountClose" }, ({ params: { accountId, resourceId, status } }) => (
                   <AccountClose accountId={accountId} resourceId={resourceId} status={status} />
+                ))
+                .with({ name: "AccountFraudReportLink" }, ({ params: { accountId } }) => (
+                  <AccountFraudReportRedirect accountId={accountId} />
                 ))
                 .with(
                   { name: "CreditLimitRequest" },

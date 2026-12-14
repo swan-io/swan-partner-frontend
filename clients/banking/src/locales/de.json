@@ -615,7 +615,7 @@
   "error.noAccount": "Sie haben kein Konto.",
   "error.pageNotFound": "Seite nicht gefunden",
   "form.optional": "Optional",
-  "fraudReport.profile.description": "Wenn Sie eine Transaktion nicht autorisiert haben, melden Sie sie. Nach dem Absenden setzt sich unser Team mit der meldenden Person in Verbindung.",
+  "fraudReport.profile.description": "Wenn Sie eine Transaktion nicht autorisiert haben, melden Sie dies bitte. Nach der Meldung wird sich unser Team mit der meldenden Person in Verbindung setzen.",
   "fraudReport.profile.report": "Betrug melden",
   "fraudReport.profile.title": "Transaktionen melden",
   "fraudReport.transaction.report": "Diese Transaktion melden",

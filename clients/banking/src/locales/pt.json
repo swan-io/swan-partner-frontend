@@ -1321,7 +1321,7 @@
   "transaction.tabs.beneficiary": "Beneficiário",
   "transaction.tabs.details": "Detalhes",
   "transaction.tabs.merchantInfo": "Informações do comerciante",
-  "transaction.tabs.support": "Apoio ao cliente",
+  "transaction.tabs.support": "Apoio",
   "transaction.transactionConfirmation": "Confirmação da transação",
   "transaction.website": "Website",
   "transactionDetail.internationalCreditTransfer.BIC": "Código do banco (BIC/SWIFT)",

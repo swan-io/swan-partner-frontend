@@ -49,6 +49,7 @@ import { getProductionRequestHandler } from "./client/prodServer";
 import { FlagContext } from "./common/flags";
 import { env } from "./env";
 import { replyWithAuthError, replyWithError } from "./error";
+import { isRouteAllowedForApp } from "./utils/allowedApps";
 import { evaluateFlags } from "./utils/flags";
 
 const packageJson = JSON.parse(
@@ -100,6 +101,13 @@ declare module "fastify" {
       clientId: string;
       clientSecret: string;
     };
+  }
+
+  interface FastifyContextConfig {
+    /**
+     * Apps whose host can call the route. Leave it out to serve the route on every host.
+     */
+    allowedApps?: readonly AppName[];
   }
 }
 
@@ -348,6 +356,49 @@ export const start = async (config: AppConfig) => {
   });
 
   /**
+   * Serves each restricted route only on the hosts of the apps that use it
+   * (`allowedApps` in the route config). Any other host gets a 404 and a warning
+   * we can alert on: legitimate traffic never logs it. A refused POST looks like an
+   * unknown route, but a refused GET gets a JSON 404 where an unknown GET gets the
+   * app page. That's fine: the goal is to detect these calls, not to hide routes.
+   * Runs before the session hooks so a refused request doesn't refresh tokens.
+   *
+   * The check needs one hostname per app. A deployment serving several apps on the
+   * same hostname can't tell them apart, so the check is turned off there.
+   */
+  const hasOneHostnamePerApp =
+    new Set([URLS.BANKING.hostname, URLS.ONBOARDING.hostname, URLS.PAYMENT.hostname]).size ===
+    appNames.length;
+
+  if (!hasOneHostnamePerApp) {
+    app.log.warn(
+      "BANKING_URL, ONBOARDING_URL and PAYMENT_URL share a hostname: routes are served on every host",
+    );
+  }
+
+  app.addHook("onRequest", (request, reply, done) => {
+    const { allowedApps } = request.routeOptions.config;
+    const appName = getAppNameByHostName(request.hostname);
+
+    if (!hasOneHostnamePerApp || isRouteAllowedForApp(allowedApps, appName)) {
+      done();
+      return;
+    }
+
+    request.log.warn(
+      {
+        method: request.method,
+        route: request.routeOptions.url,
+        hostname: request.hostname,
+        appName: appName ?? null,
+        allowedApps,
+      },
+      "Route called from a host not allowed to use it",
+    );
+    reply.callNotFound();
+  });
+
+  /**
    * Try to refresh the tokens if expired or expiring soon
    */
   app.addHook("onRequest", (request, reply, done) => {
@@ -455,7 +506,7 @@ export const start = async (config: AppConfig) => {
   /**
    * An no-op to extend the cookie duration.
    */
-  app.post("/api/ping", async (_request, reply) => {
+  app.post("/api/ping", { config: { allowedApps: ["banking"] } }, async (_request, reply) => {
     return reply.header("cache-control", "private, max-age=0").status(200).send({
       ok: true,
     });
@@ -464,37 +515,49 @@ export const start = async (config: AppConfig) => {
   /**
    * Proxies the Swan "unauthenticated" GraphQL API.
    */
-  app.post("/api/unauthenticated", async (_request, reply) => {
-    return reply.from(env.UNAUTHENTICATED_API_URL);
-  });
+  app.post(
+    "/api/unauthenticated",
+    { config: { allowedApps: ["banking", "payment"] } },
+    async (_request, reply) => {
+      return reply.from(env.UNAUTHENTICATED_API_URL);
+    },
+  );
 
   /**
    * Proxies the Swan "partner" GraphQL API.
    */
-  app.post("/api/partner", async (request, reply) => {
-    return reply.from(env.PARTNER_API_URL, {
-      rewriteRequestHeaders: (_req, headers) => ({
-        ...headers,
-        ...(request.accessToken != null
-          ? { Authorization: `Bearer ${request.accessToken}` }
-          : undefined),
-      }),
-    });
-  });
+  app.post(
+    "/api/partner",
+    { config: { allowedApps: ["banking", "onboarding"] } },
+    async (request, reply) => {
+      return reply.from(env.PARTNER_API_URL, {
+        rewriteRequestHeaders: (_req, headers) => ({
+          ...headers,
+          ...(request.accessToken != null
+            ? { Authorization: `Bearer ${request.accessToken}` }
+            : undefined),
+        }),
+      });
+    },
+  );
 
   /**
    * Proxies the Swan "partner-admin" GraphQL API.
    */
-  app.post("/api/partner-admin", async (request, reply) => {
-    return reply.from(env.PARTNER_ADMIN_API_URL, {
-      rewriteRequestHeaders: (_req, headers) => ({
-        ...headers,
-        ...(request.accessToken != null
-          ? { Authorization: `Bearer ${request.accessToken}` }
-          : undefined),
-      }),
-    });
-  });
+  app.post(
+    "/api/partner-admin",
+    { config: { allowedApps: ["banking"] } },
+    async (request, reply) => {
+      return reply.from(env.PARTNER_ADMIN_API_URL, {
+        rewriteRequestHeaders: (_req, headers) => ({
+          ...headers,
+          ...(request.accessToken != null
+            ? { Authorization: `Bearer ${request.accessToken}` }
+            : undefined),
+        }),
+      });
+    },
+  );
 
   /**
    * Starts a new individual onboarding and redirects to the onboarding URL
@@ -502,6 +565,7 @@ export const start = async (config: AppConfig) => {
    */
   app.get<{ Querystring: Record<string, string> }>(
     "/onboarding/individual/start",
+    { config: { allowedApps: ["onboarding"] } },
     async (request, reply) => {
       const accountCountry = parseAccountCountry(request.query.accountCountry);
       const projectId = await getProjectId();
@@ -554,6 +618,7 @@ export const start = async (config: AppConfig) => {
    */
   app.get<{ Querystring: Record<string, string> }>(
     "/onboarding/company/start",
+    { config: { allowedApps: ["onboarding"] } },
     async (request, reply) => {
       const accountCountry = parseAccountCountry(request.query.accountCountry);
       const projectId = await getProjectId();
@@ -599,11 +664,15 @@ export const start = async (config: AppConfig) => {
   app.get<{
     Querystring: Record<string, string>;
     Params: { accountMembershipId: string };
-  }>("/api/invitation/:accountMembershipId", async (request, reply) => {
-    const queryString = new URLSearchParams();
-    queryString.append("accountMembershipId", request.params.accountMembershipId);
-    return reply.redirect(`/auth/login?${queryString.toString()}`);
-  });
+  }>(
+    "/api/invitation/:accountMembershipId",
+    { config: { allowedApps: ["banking"] } },
+    async (request, reply) => {
+      const queryString = new URLSearchParams();
+      queryString.append("accountMembershipId", request.params.accountMembershipId);
+      return reply.redirect(`/auth/login?${queryString.toString()}`);
+    },
+  );
 
   /**
    * Send an account membership invitation
@@ -612,336 +681,235 @@ export const start = async (config: AppConfig) => {
   app.post<{
     Params: { inviteeAccountMembershipId: string };
     Querystring: Record<string, string>;
-  }>("/api/invitation/:inviteeAccountMembershipId/send", async (request, reply) => {
-    const accessToken = request.accessToken;
+  }>(
+    "/api/invitation/:inviteeAccountMembershipId/send",
+    { config: { allowedApps: ["banking"] } },
+    async (request, reply) => {
+      const accessToken = request.accessToken;
 
-    if (accessToken == null) {
-      return reply.status(401).send("Unauthorized");
-    }
-    if (sendAccountMembershipInvitation == null) {
-      return reply.status(400).send("Not implemented");
-    }
+      if (accessToken == null) {
+        return reply.status(401).send("Unauthorized");
+      }
+      if (sendAccountMembershipInvitation == null) {
+        return reply.status(400).send("Not implemented");
+      }
 
-    const { inviterAccountMembershipId, lang = "en" } = request.query;
+      const { inviterAccountMembershipId, lang = "en" } = request.query;
 
-    if (inviterAccountMembershipId == null) {
-      return reply.status(400).send("Missing inviterAccountMembershipId");
-    }
+      if (inviterAccountMembershipId == null) {
+        return reply.status(400).send("Missing inviterAccountMembershipId");
+      }
 
-    try {
-      const result = await sendAccountMembershipInvitation({
-        accessToken,
-        inviteeAccountMembershipId: request.params.inviteeAccountMembershipId,
-        inviterAccountMembershipId,
-        language: lang,
-      });
-      return reply.send({ success: result });
-    } catch (err) {
-      request.log.error(err, "Failed to send account membership invitation");
+      try {
+        const result = await sendAccountMembershipInvitation({
+          accessToken,
+          inviteeAccountMembershipId: request.params.inviteeAccountMembershipId,
+          inviterAccountMembershipId,
+          language: lang,
+        });
+        return reply.send({ success: result });
+      } catch (err) {
+        request.log.error(err, "Failed to send account membership invitation");
 
-      return replyWithError(app, request, reply, {
-        status: 400,
-        requestId: String(request.id),
-      });
-    }
-  });
+        return replyWithError(app, request, reply, {
+          status: 400,
+          requestId: String(request.id),
+        });
+      }
+    },
+  );
 
   /**
    * Builds a OAuth2 auth link and redirects to it.
    */
-  app.get<{ Querystring: Record<string, string> }>("/auth/login", async (request, reply) => {
-    const {
-      redirectTo,
-      scope = "",
-      onboardingId,
-      onboardingV2,
-      accountMembershipId,
-      identificationLevel,
-      projectId,
-      email,
-      phoneNumber,
-      fromDesktopIdentification,
-    } = request.query;
-    if (typeof redirectTo === "string") {
-      const hostUrl = new URL(env.BANKING_URL);
-      const url = new URL(redirectTo, hostUrl);
-      if (url.host !== hostUrl.host) {
-        return reply.status(403).send("Invalid `redirectTo` param");
+  app.get<{ Querystring: Record<string, string> }>(
+    "/auth/login",
+    { config: { allowedApps: ["banking"] } },
+    async (request, reply) => {
+      const {
+        redirectTo,
+        scope = "",
+        onboardingId,
+        onboardingV2,
+        accountMembershipId,
+        identificationLevel,
+        projectId,
+        email,
+        phoneNumber,
+        fromDesktopIdentification,
+      } = request.query;
+      if (typeof redirectTo === "string") {
+        const hostUrl = new URL(env.BANKING_URL);
+        const url = new URL(redirectTo, hostUrl);
+        if (url.host !== hostUrl.host) {
+          return reply.status(403).send("Invalid `redirectTo` param");
+        }
       }
-    }
 
-    const id = randomUUID();
+      const id = randomUUID();
 
-    // If provided with an `onboardingId`, it means that the callback should end up
-    // finalizing the onboarding, otherwise do a simple redirection
-    const state: OAuth2State = match({
-      onboardingId,
-      onboardingV2,
-      accountMembershipId,
-      projectId,
-    })
-      // Internal usage only
-      .with(
-        { onboardingV2: "true", onboardingId: P.string, projectId: P.string },
-        ({ onboardingId, projectId }) => ({
+      // If provided with an `onboardingId`, it means that the callback should end up
+      // finalizing the onboarding, otherwise do a simple redirection
+      const state: OAuth2State = match({
+        onboardingId,
+        onboardingV2,
+        accountMembershipId,
+        projectId,
+      })
+        // Internal usage only
+        .with(
+          { onboardingV2: "true", onboardingId: P.string, projectId: P.string },
+          ({ onboardingId, projectId }) => ({
+            id,
+            type: "Swan__FinalizeOnboardingV2" as const,
+            onboardingId,
+            projectId,
+          }),
+        )
+        .with({ onboardingV2: "true", onboardingId: P.string }, ({ onboardingId }) => ({
           id,
-          type: "Swan__FinalizeOnboardingV2" as const,
+          type: "FinalizeOnboardingV2" as const,
+          onboardingId,
+        }))
+        .with({ onboardingId: P.string, projectId: P.string }, ({ onboardingId, projectId }) => ({
+          id,
+          type: "Swan__FinalizeOnboarding" as const,
           onboardingId,
           projectId,
-        }),
-      )
-      .with({ onboardingV2: "true", onboardingId: P.string }, ({ onboardingId }) => ({
-        id,
-        type: "FinalizeOnboardingV2" as const,
-        onboardingId,
-      }))
-      .with({ onboardingId: P.string, projectId: P.string }, ({ onboardingId, projectId }) => ({
-        id,
-        type: "Swan__FinalizeOnboarding" as const,
-        onboardingId,
-        projectId,
-      }))
-      .with({ onboardingId: P.string }, ({ onboardingId }) => ({
-        id,
-        type: "FinalizeOnboarding" as const,
-        onboardingId,
-      }))
-      // Internal usage only
-      .with(
-        { accountMembershipId: P.string, projectId: P.string },
-        ({ accountMembershipId, projectId }) => ({
+        }))
+        .with({ onboardingId: P.string }, ({ onboardingId }) => ({
           id,
-          type: "Swan__BindAccountMembership" as const,
+          type: "FinalizeOnboarding" as const,
+          onboardingId,
+        }))
+        // Internal usage only
+        .with(
+          { accountMembershipId: P.string, projectId: P.string },
+          ({ accountMembershipId, projectId }) => ({
+            id,
+            type: "Swan__BindAccountMembership" as const,
+            accountMembershipId,
+            projectId,
+          }),
+        )
+        .with({ accountMembershipId: P.string }, ({ accountMembershipId }) => ({
+          id,
+          type: "BindAccountMembership" as const,
           accountMembershipId,
-          projectId,
+        }))
+        .otherwise(() => ({ id, type: "Redirect" as const, redirectTo }));
+
+      request.session.options({
+        maxAge: OAUTH_STATE_COOKIE_MAX_AGE,
+      });
+
+      // store the state ID to compare it with what we receive
+      request.session.set("state", state.id);
+
+      return reply.redirect(
+        createAuthUrl({
+          scope: scope.split(" ").filter(item => item != null && item !== ""),
+          params: {
+            ...(email != null ? { email } : null),
+            ...(phoneNumber != null ? { phoneNumber } : null),
+            ...(onboardingId != null ? { onboardingId } : null),
+            ...(identificationLevel != null ? { identificationLevel } : null),
+            ...(projectId != null ? { projectId } : null),
+            ...(accountMembershipId != null ? { accountMembershipId } : null),
+            ...(fromDesktopIdentification === "true"
+              ? { fromDesktopIdentification: "true" }
+              : null),
+          },
+          redirectUri: `${env.BANKING_URL}/auth/callback`,
+          state: JSON.stringify(state),
         }),
-      )
-      .with({ accountMembershipId: P.string }, ({ accountMembershipId }) => ({
-        id,
-        type: "BindAccountMembership" as const,
-        accountMembershipId,
-      }))
-      .otherwise(() => ({ id, type: "Redirect" as const, redirectTo }));
-
-    request.session.options({
-      maxAge: OAUTH_STATE_COOKIE_MAX_AGE,
-    });
-
-    // store the state ID to compare it with what we receive
-    request.session.set("state", state.id);
-
-    return reply.redirect(
-      createAuthUrl({
-        scope: scope.split(" ").filter(item => item != null && item !== ""),
-        params: {
-          ...(email != null ? { email } : null),
-          ...(phoneNumber != null ? { phoneNumber } : null),
-          ...(onboardingId != null ? { onboardingId } : null),
-          ...(identificationLevel != null ? { identificationLevel } : null),
-          ...(projectId != null ? { projectId } : null),
-          ...(accountMembershipId != null ? { accountMembershipId } : null),
-          ...(fromDesktopIdentification === "true" ? { fromDesktopIdentification: "true" } : null),
-        },
-        redirectUri: `${env.BANKING_URL}/auth/callback`,
-        state: JSON.stringify(state),
-      }),
-    );
-  });
+      );
+    },
+  );
 
   /**
    * OAuth2 Redirection handler
    */
-  app.get<{ Querystring: Record<string, string> }>("/auth/callback", async (request, reply) => {
-    const state = Result.fromExecution<unknown>(() =>
-      JSON.parse(request.query.state ?? "{}"),
-    ).getOr({});
+  app.get<{ Querystring: Record<string, string> }>(
+    "/auth/callback",
+    { config: { allowedApps: ["banking"] } },
+    async (request, reply) => {
+      const state = Result.fromExecution<unknown>(() =>
+        JSON.parse(request.query.state ?? "{}"),
+      ).getOr({});
 
-    const stateId = request.session.get("state") ?? "UNKNOWN";
+      const stateId = request.session.get("state") ?? "UNKNOWN";
 
-    return (
-      match({
-        code: request.query.code,
-        state,
-        error: request.query.error,
-        errorDescription: request.query.error_description,
-      })
-        .returnType<Reply>()
-        // check `state` against the session saved one, to prevent Cross Site Request Forgery attacks
-        .with(
-          { code: P.string, state: getOAuth2StatePattern(stateId) },
-          async ({ code, state }) => {
-            const token = await getTokenFromCode({
-              redirectUri: `${env.BANKING_URL}/auth/callback`,
-              code,
-            });
+      return (
+        match({
+          code: request.query.code,
+          state,
+          error: request.query.error,
+          errorDescription: request.query.error_description,
+        })
+          .returnType<Reply>()
+          // check `state` against the session saved one, to prevent Cross Site Request Forgery attacks
+          .with(
+            { code: P.string, state: getOAuth2StatePattern(stateId) },
+            async ({ code, state }) => {
+              const token = await getTokenFromCode({
+                redirectUri: `${env.BANKING_URL}/auth/callback`,
+                code,
+              });
 
-            return token.match<Reply>({
-              Ok: ({ expiresAt, accessToken, refreshToken }) => {
-                // Store the tokens
-                request.session.options({
-                  maxAge: COOKIE_MAX_AGE,
-                });
+              return token.match<Reply>({
+                Ok: ({ expiresAt, accessToken, refreshToken }) => {
+                  // Store the tokens
+                  request.session.options({
+                    maxAge: COOKIE_MAX_AGE,
+                  });
 
-                request.session.set("expiresAt", expiresAt);
-                request.session.set("accessToken", accessToken);
-                request.session.set("refreshToken", refreshToken);
+                  request.session.set("expiresAt", expiresAt);
+                  request.session.set("accessToken", accessToken);
+                  request.session.set("refreshToken", refreshToken);
 
-                return match(state)
-                  .returnType<Reply>()
-                  .with({ type: "Redirect" }, ({ redirectTo = "/" }) => {
-                    return reply.redirect(redirectTo);
-                  })
-                  .with({ type: "Swan__FinalizeOnboardingV2" }, ({ onboardingId, projectId }) => {
-                    // Finalize the onboarding with the received user token
-                    return swan__finalizeOnboardingV2({
-                      onboardingId,
-                      accessToken,
-                      projectId,
+                  return match(state)
+                    .returnType<Reply>()
+                    .with({ type: "Redirect" }, ({ redirectTo = "/" }) => {
+                      return reply.redirect(redirectTo);
                     })
-                      .toPromise()
-                      .then(result => {
-                        return result.match<Reply>({
-                          Ok: ({ redirectUrl, state, accountMembershipId, oAuthClientId }) => {
-                            if (redirectUrl != null) {
-                              const redirectHost = new URL(redirectUrl).hostname;
+                    .with({ type: "Swan__FinalizeOnboardingV2" }, ({ onboardingId, projectId }) => {
+                      // Finalize the onboarding with the received user token
+                      return swan__finalizeOnboardingV2({
+                        onboardingId,
+                        accessToken,
+                        projectId,
+                      })
+                        .toPromise()
+                        .then(result => {
+                          return result.match<Reply>({
+                            Ok: ({ redirectUrl, state, accountMembershipId, oAuthClientId }) => {
+                              if (redirectUrl != null) {
+                                const redirectHost = new URL(redirectUrl).hostname;
 
-                              // When onboarding from the dashboard, we don't yet have a OAuth2 client,
-                              // so we bypass the second OAuth2 link.
-                              if (
-                                redirectHost ===
-                                URLS.BANKING.hostname.replace("banking.", "dashboard.")
-                              ) {
-                                return reply.redirect(redirectUrl);
-                              }
+                                // When onboarding from the dashboard, we don't yet have a OAuth2 client,
+                                // so we bypass the second OAuth2 link.
+                                if (
+                                  redirectHost ===
+                                  URLS.BANKING.hostname.replace("banking.", "dashboard.")
+                                ) {
+                                  return reply.redirect(redirectUrl);
+                                }
 
-                              // Never fall back to our own OAuth2 client: the partner's
-                              // redirect URI isn't registered on it, so the authorization fails.
-                              if (oAuthClientId == null) {
-                                request.log.error(
-                                  { onboardingId, projectId },
-                                  "Missing project OAuth2 client after onboarding V2 finalization",
-                                );
+                                // Never fall back to our own OAuth2 client: the partner's
+                                // redirect URI isn't registered on it, so the authorization fails.
+                                if (oAuthClientId == null) {
+                                  request.log.error(
+                                    { onboardingId, projectId },
+                                    "Missing project OAuth2 client after onboarding V2 finalization",
+                                  );
 
-                                return replyWithError(app, request, reply, {
-                                  status: 500,
-                                  requestId: String(request.id),
-                                });
-                              }
+                                  return replyWithError(app, request, reply, {
+                                    status: 500,
+                                    requestId: String(request.id),
+                                  });
+                                }
 
-                              const authUri = createAuthUrl({
-                                oAuthClientId,
-                                scope: [],
-                                redirectUri: redirectUrl,
-                                state: state ?? onboardingId,
-                                params: {},
-                              });
-
-                              return reply.redirect(authUri);
-                            }
-
-                            return reply.redirect(
-                              `${env.BANKING_URL}/projects/${projectId}/${accountMembershipId}/activation`,
-                            );
-                          },
-                          Error: error => {
-                            if (error instanceof UserAgeNotEligibleRejectionError) {
-                              request.log.warn(
-                                error,
-                                "User age not eligible to finalize onboarding V2",
-                              );
-
-                              return reply.redirect(
-                                `${env.ONBOARDING_URL}/projects/${projectId}/onboardings/${onboardingId}/age-not-eligible?minimumAge=${error.minimumAge}`,
-                              );
-                            }
-
-                            request.log.error(error, "Failed to finalize onboarding V2");
-
-                            return replyWithError(app, request, reply, {
-                              status: 400,
-                              requestId: String(request.id),
-                            });
-                          },
-                        });
-                      });
-                  })
-                  .with({ type: "FinalizeOnboardingV2" }, ({ onboardingId }) => {
-                    // Finalize the onboarding with the received user token
-                    return finalizeOnboardingV2({
-                      onboardingId,
-                      accessToken,
-                    })
-                      .toPromise()
-                      .then(result => {
-                        return result.match<Reply>({
-                          Ok: ({ redirectUrl, state, accountMembershipId }) => {
-                            if (redirectUrl != null) {
-                              const authUri = createAuthUrl({
-                                scope: [],
-                                redirectUri: redirectUrl,
-                                state: state ?? onboardingId,
-                                params: {},
-                              });
-
-                              return reply.redirect(authUri);
-                            }
-
-                            return reply.redirect(
-                              `${env.BANKING_URL}/${accountMembershipId}/activation`,
-                            );
-                          },
-                          Error: error => {
-                            if (error instanceof UserAgeNotEligibleRejectionError) {
-                              request.log.warn(
-                                error,
-                                "User age not eligible to finalize onboarding V2",
-                              );
-
-                              return reply.redirect(
-                                `${env.ONBOARDING_URL}/onboardings/${onboardingId}/age-not-eligible?minimumAge=${error.minimumAge}`,
-                              );
-                            }
-
-                            request.log.error(error, "Failed to finalize onboarding V2");
-
-                            return replyWithError(app, request, reply, {
-                              status: 400,
-                              requestId: String(request.id),
-                            });
-                          },
-                        });
-                      });
-                  })
-                  .with({ type: "Swan__FinalizeOnboarding" }, ({ onboardingId, projectId }) => {
-                    const onboardingOAuthClientId = getOnboardingOAuthClientId({ onboardingId });
-
-                    // Finalize the onboarding with the received user token
-                    return onboardingOAuthClientId
-                      .flatMapOk(({ onboardingInfo }) =>
-                        swan__finalizeOnboarding({
-                          onboardingId,
-                          accessToken,
-                          projectId,
-                        }).mapOk(payload => ({
-                          ...payload,
-                          oAuthClientId: onboardingInfo?.projectInfo?.oAuthClientId ?? undefined,
-                        })),
-                      )
-                      .toPromise()
-                      .then(result => {
-                        return result.match<Reply>({
-                          Ok: ({ redirectUrl, state, accountMembershipId, oAuthClientId }) => {
-                            if (redirectUrl != null) {
-                              const redirectHost = new URL(redirectUrl).hostname;
-
-                              // When onboarding from the dashboard, we don't yet have a OAuth2 client,
-                              // so we bypass the second OAuth2 link.
-                              if (
-                                redirectHost ===
-                                URLS.BANKING.hostname.replace("banking.", "dashboard.")
-                              ) {
-                                return reply.redirect(redirectUrl);
-                              } else {
                                 const authUri = createAuthUrl({
                                   oAuthClientId,
                                   scope: [],
@@ -952,89 +920,180 @@ export const start = async (config: AppConfig) => {
 
                                 return reply.redirect(authUri);
                               }
-                            }
 
-                            return reply.redirect(
-                              `${env.BANKING_URL}/projects/${projectId}/${accountMembershipId}/activation`,
-                            );
-                          },
-                          Error: error => {
-                            request.log.error(error, "Failed to finalize onboarding");
+                              return reply.redirect(
+                                `${env.BANKING_URL}/projects/${projectId}/${accountMembershipId}/activation`,
+                              );
+                            },
+                            Error: error => {
+                              if (error instanceof UserAgeNotEligibleRejectionError) {
+                                request.log.warn(
+                                  error,
+                                  "User age not eligible to finalize onboarding V2",
+                                );
 
-                            return replyWithError(app, request, reply, {
-                              status: 400,
-                              requestId: String(request.id),
-                            });
-                          },
-                        });
-                      });
-                  })
-                  .with({ type: "FinalizeOnboarding" }, ({ onboardingId }) => {
-                    // Finalize the onboarding with the received user token
-                    return finalizeOnboarding({ onboardingId, accessToken })
-                      .toPromise()
-                      .then(result => {
-                        return result.match<Reply>({
-                          Ok: ({ redirectUrl, state, accountMembershipId }) => {
-                            if (redirectUrl != null) {
-                              const authUri = createAuthUrl({
-                                scope: [],
-                                redirectUri: redirectUrl,
-                                state: state ?? onboardingId,
-                                params: {},
+                                return reply.redirect(
+                                  `${env.ONBOARDING_URL}/projects/${projectId}/onboardings/${onboardingId}/age-not-eligible?minimumAge=${error.minimumAge}`,
+                                );
+                              }
+
+                              request.log.error(error, "Failed to finalize onboarding V2");
+
+                              return replyWithError(app, request, reply, {
+                                status: 400,
+                                requestId: String(request.id),
                               });
-
-                              return reply.redirect(authUri);
-                            }
-
-                            return reply.redirect(
-                              `${env.BANKING_URL}/${accountMembershipId}/activation`,
-                            );
-                          },
-                          Error: error => {
-                            request.log.error(error, "Failed to finalize onboarding");
-
-                            return replyWithError(app, request, reply, {
-                              status: 400,
-                              requestId: String(request.id),
-                            });
-                          },
+                            },
+                          });
                         });
-                      });
-                  })
-                  .with({ type: "BindAccountMembership" }, ({ accountMembershipId }) => {
-                    return bindAccountMembership({
-                      accountMembershipId,
-                      accessToken,
                     })
-                      .toPromise()
-                      .then(result => {
-                        return result.match<Reply>({
-                          Ok: ({ accountMembershipId }) => {
-                            return reply.redirect(`${env.BANKING_URL}/${accountMembershipId}`);
-                          },
-                          Error: error => {
-                            request.log.error(error, "Failed to bind account membership");
-                            return reply.redirect(env.BANKING_URL);
-                          },
+                    .with({ type: "FinalizeOnboardingV2" }, ({ onboardingId }) => {
+                      // Finalize the onboarding with the received user token
+                      return finalizeOnboardingV2({
+                        onboardingId,
+                        accessToken,
+                      })
+                        .toPromise()
+                        .then(result => {
+                          return result.match<Reply>({
+                            Ok: ({ redirectUrl, state, accountMembershipId }) => {
+                              if (redirectUrl != null) {
+                                const authUri = createAuthUrl({
+                                  scope: [],
+                                  redirectUri: redirectUrl,
+                                  state: state ?? onboardingId,
+                                  params: {},
+                                });
+
+                                return reply.redirect(authUri);
+                              }
+
+                              return reply.redirect(
+                                `${env.BANKING_URL}/${accountMembershipId}/activation`,
+                              );
+                            },
+                            Error: error => {
+                              if (error instanceof UserAgeNotEligibleRejectionError) {
+                                request.log.warn(
+                                  error,
+                                  "User age not eligible to finalize onboarding V2",
+                                );
+
+                                return reply.redirect(
+                                  `${env.ONBOARDING_URL}/onboardings/${onboardingId}/age-not-eligible?minimumAge=${error.minimumAge}`,
+                                );
+                              }
+
+                              request.log.error(error, "Failed to finalize onboarding V2");
+
+                              return replyWithError(app, request, reply, {
+                                status: 400,
+                                requestId: String(request.id),
+                              });
+                            },
+                          });
                         });
-                      });
-                  })
-                  .with(
-                    { type: "Swan__BindAccountMembership" },
-                    ({ accountMembershipId, projectId }) => {
-                      return swan__bindAccountMembership({
+                    })
+                    .with({ type: "Swan__FinalizeOnboarding" }, ({ onboardingId, projectId }) => {
+                      const onboardingOAuthClientId = getOnboardingOAuthClientId({ onboardingId });
+
+                      // Finalize the onboarding with the received user token
+                      return onboardingOAuthClientId
+                        .flatMapOk(({ onboardingInfo }) =>
+                          swan__finalizeOnboarding({
+                            onboardingId,
+                            accessToken,
+                            projectId,
+                          }).mapOk(payload => ({
+                            ...payload,
+                            oAuthClientId: onboardingInfo?.projectInfo?.oAuthClientId ?? undefined,
+                          })),
+                        )
+                        .toPromise()
+                        .then(result => {
+                          return result.match<Reply>({
+                            Ok: ({ redirectUrl, state, accountMembershipId, oAuthClientId }) => {
+                              if (redirectUrl != null) {
+                                const redirectHost = new URL(redirectUrl).hostname;
+
+                                // When onboarding from the dashboard, we don't yet have a OAuth2 client,
+                                // so we bypass the second OAuth2 link.
+                                if (
+                                  redirectHost ===
+                                  URLS.BANKING.hostname.replace("banking.", "dashboard.")
+                                ) {
+                                  return reply.redirect(redirectUrl);
+                                } else {
+                                  const authUri = createAuthUrl({
+                                    oAuthClientId,
+                                    scope: [],
+                                    redirectUri: redirectUrl,
+                                    state: state ?? onboardingId,
+                                    params: {},
+                                  });
+
+                                  return reply.redirect(authUri);
+                                }
+                              }
+
+                              return reply.redirect(
+                                `${env.BANKING_URL}/projects/${projectId}/${accountMembershipId}/activation`,
+                              );
+                            },
+                            Error: error => {
+                              request.log.error(error, "Failed to finalize onboarding");
+
+                              return replyWithError(app, request, reply, {
+                                status: 400,
+                                requestId: String(request.id),
+                              });
+                            },
+                          });
+                        });
+                    })
+                    .with({ type: "FinalizeOnboarding" }, ({ onboardingId }) => {
+                      // Finalize the onboarding with the received user token
+                      return finalizeOnboarding({ onboardingId, accessToken })
+                        .toPromise()
+                        .then(result => {
+                          return result.match<Reply>({
+                            Ok: ({ redirectUrl, state, accountMembershipId }) => {
+                              if (redirectUrl != null) {
+                                const authUri = createAuthUrl({
+                                  scope: [],
+                                  redirectUri: redirectUrl,
+                                  state: state ?? onboardingId,
+                                  params: {},
+                                });
+
+                                return reply.redirect(authUri);
+                              }
+
+                              return reply.redirect(
+                                `${env.BANKING_URL}/${accountMembershipId}/activation`,
+                              );
+                            },
+                            Error: error => {
+                              request.log.error(error, "Failed to finalize onboarding");
+
+                              return replyWithError(app, request, reply, {
+                                status: 400,
+                                requestId: String(request.id),
+                              });
+                            },
+                          });
+                        });
+                    })
+                    .with({ type: "BindAccountMembership" }, ({ accountMembershipId }) => {
+                      return bindAccountMembership({
                         accountMembershipId,
                         accessToken,
-                        projectId,
                       })
                         .toPromise()
                         .then(result => {
                           return result.match<Reply>({
                             Ok: ({ accountMembershipId }) => {
-                              return reply.redirect(
-                                `${env.BANKING_URL}/projects/${projectId}/${accountMembershipId}`,
-                              );
+                              return reply.redirect(`${env.BANKING_URL}/${accountMembershipId}`);
                             },
                             Error: error => {
                               request.log.error(error, "Failed to bind account membership");
@@ -1042,72 +1101,74 @@ export const start = async (config: AppConfig) => {
                             },
                           });
                         });
-                    },
-                  )
-                  .otherwise(error => {
-                    request.log.error("Received unknown state type in OAuth callback");
-                    request.log.error(error);
-                    return reply.redirect(env.BANKING_URL);
-                  });
-              },
-              Error: error => {
-                request.log.error(error, "Failed to bind account membership");
+                    })
+                    .with(
+                      { type: "Swan__BindAccountMembership" },
+                      ({ accountMembershipId, projectId }) => {
+                        return swan__bindAccountMembership({
+                          accountMembershipId,
+                          accessToken,
+                          projectId,
+                        })
+                          .toPromise()
+                          .then(result => {
+                            return result.match<Reply>({
+                              Ok: ({ accountMembershipId }) => {
+                                return reply.redirect(
+                                  `${env.BANKING_URL}/projects/${projectId}/${accountMembershipId}`,
+                                );
+                              },
+                              Error: error => {
+                                request.log.error(error, "Failed to bind account membership");
+                                return reply.redirect(env.BANKING_URL);
+                              },
+                            });
+                          });
+                      },
+                    )
+                    .otherwise(error => {
+                      request.log.error("Received unknown state type in OAuth callback");
+                      request.log.error(error);
+                      return reply.redirect(env.BANKING_URL);
+                    });
+                },
+                Error: error => {
+                  request.log.error(error, "Failed to bind account membership");
 
-                return replyWithError(app, request, reply, {
-                  status: 400,
-                  requestId: String(request.id),
-                });
-              },
+                  return replyWithError(app, request, reply, {
+                    status: 400,
+                    requestId: String(request.id),
+                  });
+                },
+              });
+            },
+          )
+          .with({ error: P.string, errorDescription: P.string }, ({ error, errorDescription }) => {
+            return replyWithAuthError(app, request, reply, {
+              status: 400,
+              description: error === "access_denied" ? "Login failed" : errorDescription,
             });
-          },
-        )
-        .with({ error: P.string, errorDescription: P.string }, ({ error, errorDescription }) => {
-          return replyWithAuthError(app, request, reply, {
-            status: 400,
-            description: error === "access_denied" ? "Login failed" : errorDescription,
-          });
-        })
-        .otherwise(() => {
-          return replyWithAuthError(app, request, reply, {
-            status: 400,
-            description: "Could not initiate session",
-          });
-        })
-    );
-  });
+          })
+          .otherwise(() => {
+            return replyWithAuthError(app, request, reply, {
+              status: 400,
+              description: "Could not initiate session",
+            });
+          })
+      );
+    },
+  );
 
   /**
    * Clears the session
    */
-  app.post("/auth/logout", async (request, reply) => {
+  app.post("/auth/logout", { config: { allowedApps: ["banking"] } }, async (request, reply) => {
     if (request.session.get("accessToken") == null) {
       return reply.send({ success: false });
     } else {
       request.session.delete();
       return reply.send({ success: true });
     }
-  });
-
-  /**
-   * Log request issue to mezmo
-   */
-  app.post("/api/errors/report", async (request, reply) => {
-    const success = Option.fromNullable(request.body)
-      .flatMap(body => (typeof body === "string" ? Option.Some(body) : Option.None()))
-      .toResult("Invalid body")
-      .flatMap(body => Result.fromExecution(() => JSON.parse(body) as unknown))
-      .tapOk(body => {
-        request.log.warn(
-          {
-            name: "ClientSideError",
-            contents: body,
-          },
-          "Received client side error report",
-        );
-      })
-      .isOk();
-
-    return reply.send({ success });
   });
 
   app.get("/api/flags", (request, reply) => {

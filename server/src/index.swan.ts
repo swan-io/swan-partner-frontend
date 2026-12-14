@@ -65,6 +65,7 @@ start({
   ({ app, ports }) => {
     app.post<{ Params: { projectId: string } }>(
       "/api/projects/:projectId/partner",
+      { config: { allowedApps: ["banking", "onboarding"] } },
       async (request, reply) => {
         const isLive = env.OAUTH_CLIENT_ID.startsWith("LIVE_");
         if (isLive) {
@@ -176,6 +177,7 @@ start({
 
     app.post<{ Params: { projectId: string } }>(
       "/api/projects/:projectId/partner-admin",
+      { config: { allowedApps: ["banking"] } },
       async (request, reply) => {
         const isLive = env.OAUTH_CLIENT_ID.startsWith("LIVE_");
         if (isLive) {
@@ -220,15 +222,19 @@ start({
     app.get<{
       Querystring: Record<string, string>;
       Params: { accountMembershipId: string; projectId: string };
-    }>("/api/projects/:projectId/invitation/:accountMembershipId", async (request, reply) => {
-      const queryString = new URLSearchParams();
-      queryString.append("accountMembershipId", request.params.accountMembershipId);
-      queryString.append("projectId", request.params.projectId);
-      if (request.query.email != null) {
-        queryString.append("email", request.query.email);
-      }
-      return reply.redirect(`/auth/login?${queryString.toString()}`);
-    });
+    }>(
+      "/api/projects/:projectId/invitation/:accountMembershipId",
+      { config: { allowedApps: ["banking"] } },
+      async (request, reply) => {
+        const queryString = new URLSearchParams();
+        queryString.append("accountMembershipId", request.params.accountMembershipId);
+        queryString.append("projectId", request.params.projectId);
+        if (request.query.email != null) {
+          queryString.append("email", request.query.email);
+        }
+        return reply.redirect(`/auth/login?${queryString.toString()}`);
+      },
+    );
 
     /**
      * Starts a new individual onboarding and redirects to the onboarding URL
@@ -236,6 +242,7 @@ start({
      */
     app.get<{ Params: { projectId: string }; Querystring: Record<string, string> }>(
       "/projects/:projectId/onboarding/individual/start",
+      { config: { allowedApps: ["onboarding"] } },
       async (request, reply) => {
         const accountCountry = parseAccountCountry(request.query.accountCountry);
         const projectId = request.params.projectId;
@@ -293,6 +300,7 @@ start({
      */
     app.get<{ Params: { projectId: string }; Querystring: Record<string, string> }>(
       "/projects/:projectId/onboarding/company/start",
+      { config: { allowedApps: ["onboarding"] } },
       async (request, reply) => {
         const accountCountry = parseAccountCountry(request.query.accountCountry);
         const projectId = request.params.projectId;

@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.56.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.55.0...v1.56.0) (2026-12-15)
+
+
+### Features
+
+* **banking:** open the fraud report from an account link (FRONT-2446) (#112) ([7f21a98](https://github.com/swan-io/swan-partner-frontend/commit/7f21a9853d0c34fc5ce80293631c2d8d3863af85))
+* **onboarding:** use public onboarding supporting document mutations in the documents steps (FRONT-2506) (#114) ([411ede6](https://github.com/swan-io/swan-partner-frontend/commit/411ede637c67a9ce64bc7037355b0cd51589ed5c))
+
+
+### Bug Fixes
+
+* **deps:** resolve [@swan-io](https://github.com/swan-io) packages from the public npm registry (#110) ([022f4a9](https://github.com/swan-io/swan-partner-frontend/commit/022f4a90cb62b48a9d06883d915d78ab40ced9bf))
+* **deps:** upgrade @fastify/middie to fix CVE-2026-133250 and CVE-2026-135205 (FRONT-2593) (#116) ([b6eee30](https://github.com/swan-io/swan-partner-frontend/commit/b6eee300c0642a11d5349d7f5fc14bae48e04a5b))
+
+
+### Miscellaneous Chores
+
+* **i18n:** update translations (#115) ([8c124e1](https://github.com/swan-io/swan-partner-frontend/commit/8c124e184a7fe856f87811e1e17486dfb20c9c5c))
+* **i18n:** update translations (#85) ([b951a55](https://github.com/swan-io/swan-partner-frontend/commit/b951a55c69cd4fc2ff5193c45257dbf5e35b8e47))
+* **i18n:** update translations from localazy ([8c124e1](https://github.com/swan-io/swan-partner-frontend/commit/8c124e184a7fe856f87811e1e17486dfb20c9c5c))
+* **i18n:** update translations from localazy ([b951a55](https://github.com/swan-io/swan-partner-frontend/commit/b951a55c69cd4fc2ff5193c45257dbf5e35b8e47))
+
+
+### Continuous Integration
+
+* repin reusable-workflows to v5.10.1 (#117) (94b95b4)
+
 ## [1.55.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.54.0...v1.55.0) (2026-12-14)
 
 

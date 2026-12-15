@@ -394,8 +394,8 @@ importers:
         specifier: 13.0.1
         version: 13.0.1
       '@fastify/middie':
-        specifier: 9.3.2
-        version: 9.3.2
+        specifier: 9.3.10
+        version: 9.3.10
       '@fastify/otel':
         specifier: 0.19.0
         version: 0.19.0(@opentelemetry/api@1.9.1)
@@ -959,8 +959,8 @@ packages:
   '@fastify/merge-json-schemas@0.2.1':
     resolution: {integrity: sha512-OA3KGBCy6KtIvLf8DINC5880o5iBlDX4SxzLQS8HorJAbqluzLRn80UXU0bxZn7UOFhFgpRJDasfwn9nG4FG4A==, tarball: https://registry.npmjs.org/@fastify/merge-json-schemas/-/merge-json-schemas-0.2.1.tgz}
 
-  '@fastify/middie@9.3.2':
-    resolution: {integrity: sha512-5C3xMHJxpfqoHd+xZSHPBI71fpzkoF6wMsYtgzXRyQUNvsIAxJm2yY4r2fUjF0h3rS9MXlo/aXLaXv3s4TL+JQ==, tarball: https://registry.npmjs.org/@fastify/middie/-/middie-9.3.2.tgz}
+  '@fastify/middie@9.3.10':
+    resolution: {integrity: sha512-+VDtPh5QfVILJGgyEdn1PLDD6KbdtlPajbaOJsouTUFwnuv9LBf+W6Ox3+8sxh9O/4iOs7Llif95eAN95DnEDA==, tarball: https://registry.npmjs.org/@fastify/middie/-/middie-9.3.10.tgz}
 
   '@fastify/otel@0.19.0':
     resolution: {integrity: sha512-gf2S5IhN72Jqi/09wOmWAsKscG/AwXSq9rrESnTVBIkMKl8Y+7FqA7bzf9OEa5/H8oxugc7belJOTURb5tZXuQ==, tarball: https://registry.npmjs.org/@fastify/otel/-/otel-0.19.0.tgz}
@@ -4410,8 +4410,8 @@ packages:
     resolution: {integrity: sha512-3O/iVVsJAPsOnpwWIeD+d6z/7PmqApyQePUtCndjatj/9I5LylHvt5qluFaBT3I5h3r1ejfR056c+FCv+NnNXg==, tarball: https://registry.npmjs.org/path-scurry/-/path-scurry-2.0.2.tgz}
     engines: {node: 18 || 20 || >=22}
 
-  path-to-regexp@8.4.2:
-    resolution: {integrity: sha512-qRcuIdP69NPm4qbACK+aDogI5CBDMi1jKe0ry5rSQJz8JVLsC7jV8XpiJjGRLLol3N+R5ihGYcrPLTno6pAdBA==, tarball: https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-8.4.2.tgz}
+  path-to-regexp@9.0.1:
+    resolution: {integrity: sha512-chr6hUVY0v3a2i2VfLvSNuMYXG31fKOc/eTay7y1JqemLvtnHhCY7l6VoF83Q6OZOHajiEOD+P68nn5myU0R7g==, tarball: https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-9.0.1.tgz}
 
   path-type@4.0.0:
     resolution: {integrity: sha512-gDKb8aZMDeD/tZWs9P6+q0J9Mwkdl6xMV8TjnGP3qJVJ06bdMgkbBlLU8IdfOsIsFz2BW1rNVT3XuNEl8zPAvw==, tarball: https://registry.npmjs.org/path-type/-/path-type-4.0.0.tgz}
@@ -5745,12 +5745,12 @@ snapshots:
     dependencies:
       dequal: 2.0.3
 
-  '@fastify/middie@9.3.2':
+  '@fastify/middie@9.3.10':
     dependencies:
       '@fastify/error': 4.2.0
-      fastify-plugin: 5.1.0
+      fastify-plugin: 6.0.0
       find-my-way: 9.9.0
-      path-to-regexp: 8.4.2
+      path-to-regexp: 9.0.1
       reusify: 1.1.0
 
   '@fastify/otel@0.19.0(@opentelemetry/api@1.9.1)':
@@ -9757,7 +9757,7 @@ snapshots:
       lru-cache: 11.5.2
       minipass: 7.1.3
 
-  path-to-regexp@8.4.2: {}
+  path-to-regexp@9.0.1: {}
 
   path-type@4.0.0: {}
 

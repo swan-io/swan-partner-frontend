@@ -326,6 +326,41 @@ mutation DeleteSupportingDocument($input: DeleteSupportingDocumentInput!) {
   }
 }
 
+mutation GeneratePublicOnboardingSupportingDocumentUploadUrl(
+  $input: GeneratePublicOnboardingSupportingDocumentUploadUrlInput!
+) {
+  generatePublicOnboardingSupportingDocumentUploadUrl(input: $input) {
+    __typename
+    ... on GeneratePublicOnboardingSupportingDocumentUploadUrlSuccessPayload {
+      supportingDocumentId
+      upload {
+        fields {
+          key
+          value
+        }
+        url
+      }
+    }
+    ... on Rejection {
+      message
+    }
+  }
+}
+
+mutation DeletePublicOnboardingSupportingDocument(
+  $input: DeletePublicOnboardingSupportingDocumentInput!
+) {
+  deletePublicOnboardingSupportingDocument(input: $input) {
+    __typename
+    ... on DeletePublicOnboardingSupportingDocumentSuccessPayload {
+      id
+    }
+    ... on Rejection {
+      message
+    }
+  }
+}
+
 fragment AccountAdminChangeInfo on AccountAdminChange {
   id
   reason

@@ -17,20 +17,16 @@ import {
 } from "@swan-io/shared-business/src/components/SupportingDocumentCollection";
 import { showToast } from "@swan-io/shared-business/src/state/toasts";
 import { locale } from "@swan-io/shared-business/src/utils/i18n";
-import { SwanFile } from "@swan-io/shared-business/src/utils/SwanFile";
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { match, P } from "ts-pattern";
 import { OnboardingFooter } from "../../../components/OnboardingFooter";
 import { StepTitle } from "../../../components/StepTitle";
 import {
   IndividualOnboardingFragment,
+  SupportingDocumentPurposeEnum,
   UpdatePublicIndividualAccountHolderOnboardingDocument,
 } from "../../../graphql/partner";
-import {
-  DeleteSupportingDocumentDocument,
-  GenerateSupportingDocumentUploadUrlDocument,
-  SupportingDocumentPurposeEnum,
-} from "../../../graphql/unauthenticated";
+import { usePublicOnboardingSupportingDocuments } from "../../../hooks/usePublicOnboardingSupportingDocuments";
 import { t } from "../../../utils/i18n";
 import { IndividualOnboardingRouteV2, Router } from "../../../utils/routes";
 import { getUpdateOnboardingError } from "../../../utils/templateTranslations";
@@ -61,7 +57,6 @@ export const OnboardingIndividualDocuments = ({
   finalized,
 }: Props) => {
   const onboardingId = onboarding.id;
-  const supportingDocumentCollectionId = supportingDocumentCollection.id;
   const documents = supportingDocumentCollection.supportingDocuments;
   const requiredSupportingDocumentPurposes =
     supportingDocumentCollection.requiredSupportingDocumentPurposes;
@@ -73,10 +68,9 @@ export const OnboardingIndividualDocuments = ({
   const [forceUpdateIndividualOnboarding] = useMutation(
     UpdatePublicIndividualAccountHolderOnboardingDocument,
   );
-  const [generateSupportingDocumentUploadUrl] = useMutation(
-    GenerateSupportingDocumentUploadUrlDocument,
-  );
-  const [deleteSupportingDocument] = useMutation(DeleteSupportingDocumentDocument);
+  const { generateUpload, onRemoveFile } = usePublicOnboardingSupportingDocuments({
+    onboardingId,
+  });
   const supportingDocumentCollectionRef =
     useRef<SupportingDocumentCollectionRef<SupportingDocumentPurposeEnum>>(null);
 
@@ -147,34 +141,6 @@ export const OnboardingIndividualDocuments = ({
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
-
-  const generateUpload = ({
-    fileName,
-    purpose,
-  }: {
-    fileName: string;
-    purpose: SupportingDocumentPurposeEnum;
-  }) => {
-    return generateSupportingDocumentUploadUrl({
-      input: {
-        supportingDocumentCollectionId,
-        supportingDocumentPurpose: purpose,
-        filename: fileName,
-      },
-    })
-      .mapOk(data => data.generateSupportingDocumentUploadUrl)
-      .mapOkToResult(filterRejectionsToResult)
-      .mapOk(({ upload, supportingDocumentId }) => ({ upload, id: supportingDocumentId }));
-  };
-
-  const onRemoveFile = useCallback(
-    (file: SwanFile) => {
-      return deleteSupportingDocument({ input: { id: file.id } })
-        .mapOk(data => data.deleteSupportingDocument)
-        .mapOkToResult(filterRejectionsToResult);
-    },
-    [deleteSupportingDocument],
-  );
 
   const docs = Array.filterMap(documents, document =>
     match(document)

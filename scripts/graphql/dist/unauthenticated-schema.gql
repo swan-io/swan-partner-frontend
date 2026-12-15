@@ -2,7 +2,7 @@ type Query {
   onboardingInfo(id: ID!): OnboardingInfo @deprecated(reason: "Use `publicAccountHolderOnboarding`")
 
   """Returns a supporting document collection from its id."""
-  supportingDocumentCollection(id: ID!): SupportingDocumentCollection
+  supportingDocumentCollection(id: ID!): SupportingDocumentCollection @deprecated(reason: "Use `publicSupportingDocumentCollection` instead.")
   cardInfos(input: CardInfosInput!): CardInfos
   cardPINInfos(input: CardPINInfosInput!): CardPINInfos
   projectInfoById(id: ID!): ProjectInfo!
@@ -15,33 +15,26 @@ type Query {
 }
 
 type Mutation {
-  unauthenticatedOnboardPublicCompanyAccountHolder(input: UnauthenticatedOnboardPublicCompanyAccountHolderInput): UnauthenticatedOnboardPublicCompanyAccountHolderPayload! @deprecated(reason: "Use `createPublicCompanyAccountHolderOnboarding`")
-  unauthenticatedOnboardPublicIndividualAccountHolder(input: UnauthenticatedOnboardPublicIndividualAccountHolderInput): UnauthenticatedOnboardPublicIndividualAccountHolderPayload! @deprecated(reason: "Use `createPublicIndividualAccountHolderOnboarding`")
-  unauthenticatedUpdateCompanyOnboarding(input: UnauthenticatedUpdateCompanyOnboardingInput): UnauthenticatedUpdateCompanyOnboardingPayload! @deprecated(reason: "Use `updatePublicCompanyAccountHolderOnboarding`")
-  unauthenticatedUpdateIndividualOnboarding(input: UnauthenticatedUpdateIndividualOnboardingInput!): UnauthenticatedUpdateIndividualOnboardingPayload! @deprecated(reason: "Use `updatePublicIndividualAccountHolderOnboarding`")
-
   """
   Delete a supporting document, in case uploaded file is not what was wanted. This action can not be undone.
   
   This mutation can only be used on an "Uploaded" supporting document of a "WaitingForDocument" supporting document collection.
-  
-  This mutation is restricted to a [Project access token](https://docs.swan.io/developers/using-api/authentication/).
   """
-  deleteSupportingDocument(input: DeleteSupportingDocumentInput!): DeleteSupportingDocumentPayload!
+  deleteSupportingDocument(input: DeleteSupportingDocumentInput!): DeleteSupportingDocumentPayload! @deprecated(reason: "Use `deletePublicPortalSupportingDocument` or `deletePublicOnboardingSupportingDocument` instead.")
 
   """
   Generate and return a presigned URL to upload a unique file for the supporting document collection
-  
-  This mutation is restricted to a [Project access token](https://docs.swan.io/developers/using-api/authentication/).
   """
-  generateSupportingDocumentUploadUrl(input: GenerateSupportingDocumentUploadUrlInput!): GenerateSupportingDocumentUploadUrlPayload!
+  generateSupportingDocumentUploadUrl(input: GenerateSupportingDocumentUploadUrlInput!): GenerateSupportingDocumentUploadUrlPayload! @deprecated(reason: "Use `generatePublicPortalSupportingDocumentUploadUrl` or `generatePublicOnboardingSupportingDocumentUploadUrl` instead.")
+  unauthenticatedOnboardPublicCompanyAccountHolder(input: UnauthenticatedOnboardPublicCompanyAccountHolderInput): UnauthenticatedOnboardPublicCompanyAccountHolderPayload! @deprecated(reason: "Use `createPublicCompanyAccountHolderOnboarding`")
+  unauthenticatedOnboardPublicIndividualAccountHolder(input: UnauthenticatedOnboardPublicIndividualAccountHolderInput): UnauthenticatedOnboardPublicIndividualAccountHolderPayload! @deprecated(reason: "Use `createPublicIndividualAccountHolderOnboarding`")
 
   """
   Ask for Swan's compliance team to review given supporting document collection.
-  
-  This mutation is restricted to a [Project access token](https://docs.swan.io/developers/using-api/authentication/).
   """
-  requestSupportingDocumentCollectionReview(input: RequestSupportingDocumentCollectionReviewInput): RequestSupportingDocumentCollectionReviewPayload!
+  requestSupportingDocumentCollectionReview(input: RequestSupportingDocumentCollectionReviewInput): RequestSupportingDocumentCollectionReviewPayload! @deprecated(reason: "Use `requestPublicPortalSupportingDocumentCollectionReview` instead.")
+  unauthenticatedUpdateCompanyOnboarding(input: UnauthenticatedUpdateCompanyOnboardingInput): UnauthenticatedUpdateCompanyOnboardingPayload! @deprecated(reason: "Use `updatePublicCompanyAccountHolderOnboarding`")
+  unauthenticatedUpdateIndividualOnboarding(input: UnauthenticatedUpdateIndividualOnboardingInput!): UnauthenticatedUpdateIndividualOnboardingPayload! @deprecated(reason: "Use `updatePublicIndividualAccountHolderOnboarding`")
   unauthenticatedAddCardPaymentMandate(input: AddCardPaymentMandateInput!): AddCardPaymentMandatePayload!
   addSepaDirectDebitPaymentMandateFromPaymentLink(input: AddSepaDirectDebitPaymentMandateFromPaymentLinkInput!): AddSepaDirectDebitPaymentMandateFromPaymentLinkPayload!
   unauthenticatedInitiateMerchantCardPaymentFromPaymentLink(input: UnauthenticatedInitiateMerchantCardPaymentFromPaymentLinkInput!): UnauthenticatedInitiateMerchantCardPaymentFromPaymentLinkPayload!
@@ -1700,6 +1693,11 @@ type LegalForm {
   Localized abbreviation of the legal form (e.g., "SAS" for Société par actions simplifiée in French)
   """
   localAbbreviation: String
+
+  """
+  Company type Swan maps to this legal form (e.g., "Association" for "BEWI" Association déclarée in France)
+  """
+  companyType: CompanyType!
 }
 
 type MultipleAccountsSettings {
@@ -3141,6 +3139,20 @@ type AddressInfo {
   country: CCA3
 }
 
+type DeleteSupportingDocumentSuccessPayload {
+  id: String!
+}
+
+type GenerateSupportingDocumentUploadUrlSuccessPayload {
+  """Id of the supporting document created for this uploadUrl"""
+  supportingDocumentId: String!
+
+  """
+  Info to upload the document : url and fields to add along file in form (POST)
+  """
+  upload: SupportingDocumentUploadInfo!
+}
+
 """
 @deprecated Use `CreatePublicCompanyAccountHolderOnboardingSuccessPayload`
 """
@@ -3153,6 +3165,10 @@ type UnauthenticatedOnboardPublicCompanyAccountHolderSuccessPayload {
 """
 type UnauthenticatedOnboardPublicIndividualAccountHolderSuccessPayload {
   onboarding: OnboardingInfo!
+}
+
+type RequestSupportingDocumentCollectionReviewSuccessPayload {
+  supportingDocumentCollection: SupportingDocumentCollection!
 }
 
 """
@@ -3186,24 +3202,6 @@ type CompanyInfo {
   vatNumber: String
   taxIdentificationNumber: String
   legalRepresentativePersonalAddress: AddressInformation
-}
-
-type DeleteSupportingDocumentSuccessPayload {
-  id: String!
-}
-
-type GenerateSupportingDocumentUploadUrlSuccessPayload {
-  """Id of the supporting document created for this uploadUrl"""
-  supportingDocumentId: String!
-
-  """
-  Info to upload the document : url and fields to add along file in form (POST)
-  """
-  upload: SupportingDocumentUploadInfo!
-}
-
-type RequestSupportingDocumentCollectionReviewSuccessPayload {
-  supportingDocumentCollection: SupportingDocumentCollection!
 }
 
 """
@@ -3453,23 +3451,23 @@ union Representative = IndividualRepresentative | CompanyRepresentative
 
 union SpendingLimitMode = SpendingLimitRollingMode | SpendingLimitCalendarDayMode | SpendingLimitCalendarWeekMode | SpendingLimitCalendarMonthMode
 
+union DeleteSupportingDocumentPayload = DeleteSupportingDocumentSuccessPayload | ForbiddenRejection | InternalErrorRejection | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentCollectionStatusDoesNotAllowDeletionRejection | SupportingDocumentNotFoundRejection | SupportingDocumentStatusDoesNotAllowDeletionRejection | ValidationRejection
+
+union GenerateSupportingDocumentUploadUrlPayload = GenerateSupportingDocumentUploadUrlSuccessPayload | SupportingDocumentCollectionNotFoundRejection | ForbiddenRejection | InternalErrorRejection | SupportingDocumentUploadNotAllowedRejection | ValidationRejection
+
 """@deprecated Use `CreatePublicCompanyAccountHolderOnboardingPayload`"""
 union UnauthenticatedOnboardPublicCompanyAccountHolderPayload = UnauthenticatedOnboardPublicCompanyAccountHolderSuccessPayload | PublicOnboardingDisabledRejection | ValidationRejection
 
 """@deprecated Use `CreatePublicIndividualAccountHolderOnboardingPayload`"""
 union UnauthenticatedOnboardPublicIndividualAccountHolderPayload = UnauthenticatedOnboardPublicIndividualAccountHolderSuccessPayload | PublicOnboardingDisabledRejection | ValidationRejection
 
+union RequestSupportingDocumentCollectionReviewPayload = RequestSupportingDocumentCollectionReviewSuccessPayload | ForbiddenRejection | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentCollectionStatusNotAllowedRejection | ValidationRejection
+
 """@deprecated Use `UpdatePublicCompanyAccountHolderOnboardingPayload`"""
 union UnauthenticatedUpdateCompanyOnboardingPayload = ForbiddenRejection | InternalErrorRejection | UnauthenticatedUpdateCompanyOnboardingSuccessPayload | ValidationRejection
 
 """@deprecated Use `UpdatePublicIndividualAccountHolderOnboardingPayload`"""
 union UnauthenticatedUpdateIndividualOnboardingPayload = ForbiddenRejection | InternalErrorRejection | UnauthenticatedUpdateIndividualOnboardingSuccessPayload | ValidationRejection
-
-union DeleteSupportingDocumentPayload = DeleteSupportingDocumentSuccessPayload | ForbiddenRejection | InternalErrorRejection | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentCollectionStatusDoesNotAllowDeletionRejection | SupportingDocumentNotFoundRejection | SupportingDocumentStatusDoesNotAllowDeletionRejection | ValidationRejection
-
-union GenerateSupportingDocumentUploadUrlPayload = GenerateSupportingDocumentUploadUrlSuccessPayload | SupportingDocumentCollectionNotFoundRejection | ForbiddenRejection | InternalErrorRejection | SupportingDocumentUploadNotAllowedRejection | ValidationRejection
-
-union RequestSupportingDocumentCollectionReviewPayload = RequestSupportingDocumentCollectionReviewSuccessPayload | ForbiddenRejection | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentCollectionStatusNotAllowedRejection | ValidationRejection
 
 enum OrderByDirection {
   Asc
@@ -5756,6 +5754,25 @@ input AccountMembershipsFilterInput {
   accountId: ID
 }
 
+input DeleteSupportingDocumentInput {
+  """Id of the supporting document to delete"""
+  id: ID!
+}
+
+input GenerateSupportingDocumentUploadUrlInput {
+  """Unique identifier of a supporting document collection"""
+  supportingDocumentCollectionId: ID!
+
+  """Type of document"""
+  supportingDocumentType: SupportingDocumentType
+
+  """Name of the document which will be sent"""
+  filename: String!
+
+  """Purpose of document"""
+  supportingDocumentPurpose: SupportingDocumentPurposeEnum
+}
+
 """@deprecated Use `CreatePublicCompanyAccountHolderOnboardingInput`"""
 input UnauthenticatedOnboardPublicCompanyAccountHolderInput {
   """ID of the project."""
@@ -5772,6 +5789,11 @@ input UnauthenticatedOnboardPublicIndividualAccountHolderInput {
 
   """Country of the account created at the end of onboarding."""
   accountCountry: AccountCountry
+}
+
+input RequestSupportingDocumentCollectionReviewInput {
+  """Id of the supporting document collection to review."""
+  supportingDocumentCollectionId: ID!
 }
 
 """@deprecated Use `UpdatePublicCompanyAccountHolderOnboardingInput`"""
@@ -5962,30 +5984,6 @@ input UnauthenticatedUpdateIndividualOnboardingInput {
   Use the `acquisitionChannel` field to specify how the user joined, such as "InboundOrganic", "OutboundSales", etc.
   """
   acquisitionChannel: AcquisitionChannel
-}
-
-input DeleteSupportingDocumentInput {
-  """Id of the supporting document to delete"""
-  id: ID!
-}
-
-input GenerateSupportingDocumentUploadUrlInput {
-  """Unique identifier of a supporting document collection"""
-  supportingDocumentCollectionId: ID!
-
-  """Type of document"""
-  supportingDocumentType: SupportingDocumentType
-
-  """Name of the document which will be sent"""
-  filename: String!
-
-  """Purpose of document"""
-  supportingDocumentPurpose: SupportingDocumentPurposeEnum
-}
-
-input RequestSupportingDocumentCollectionReviewInput {
-  """Id of the supporting document collection to review."""
-  supportingDocumentCollectionId: ID!
 }
 
 """

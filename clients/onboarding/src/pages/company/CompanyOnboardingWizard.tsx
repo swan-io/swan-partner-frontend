@@ -412,7 +412,6 @@ export const OnboardingCompanyWizard = ({ onboarding, onboardingId, holder }: Pr
               Option.fromNullable,
             )}
             requiredDocumentsPurposes={requiredDocumentsPurposes}
-            supportingDocumentCollectionId={onboarding?.supportingDocumentCollection.id}
             supportingDocumentCollectionStatus={
               onboarding?.supportingDocumentCollection.statusInfo.status
             }

@@ -194,6 +194,14 @@ type Query {
   publicCompanyInfoRegistryData(input: PublicCompanyInfoRegistryDataInput!): CompanyInfo
 
   """
+  Returns a supporting document collection from its id, as displayed in the supporting document portal.
+  """
+  publicSupportingDocumentCollection(id: ID!): PublicSupportingDocumentCollection
+
+  """Returns a supporting document collection from its id."""
+  supportingDocumentCollection(id: ID!): SupportingDocumentCollection
+
+  """
   Returns the list of supporting document collections.
   
   Implements the Relay Connection interface, used to paginate lists of elements. ([Learn More](https://docs.swan.io/developers/using-api/pagination))
@@ -230,9 +238,6 @@ type Query {
   This query requires either a [Project or User access token](https://docs.swan.io/developers/using-api/authentication/).
   """
   disputeCase(disputeCaseId: ID!): DisputeCase
-
-  """Returns a supporting document collection from its id."""
-  supportingDocumentCollection(id: ID!): SupportingDocumentCollection
 
   """Returns an account statement by id"""
   accountStatement(id: ID!): Statement!
@@ -674,6 +679,35 @@ type Mutation {
   """
   createPublicIndividualAccountHolderOnboarding(input: CreatePublicIndividualAccountHolderOnboardingInput!): CreatePublicIndividualAccountHolderOnboardingPayload!
 
+  """
+  Delete an uploaded supporting document of an onboarding.
+  The onboarding must not be finalized, and the project must allow updating onboardings with a public link.
+  
+  This mutation can only be used on an "Uploaded" supporting document of a "WaitingForDocument" supporting document collection.
+  
+  This mutation is restricted to unauthenticated access (no token).
+  """
+  deletePublicOnboardingSupportingDocument(input: DeletePublicOnboardingSupportingDocumentInput!): DeletePublicOnboardingSupportingDocumentPayload!
+
+  """
+  Delete an uploaded supporting document of a collection.
+  Only for the collection types filled in through the supporting document portal.
+  
+  This mutation can only be used on an "Uploaded" supporting document of a "WaitingForDocument" supporting document collection.
+  
+  This mutation is restricted to unauthenticated access (no token).
+  """
+  deletePublicPortalSupportingDocument(input: DeletePublicPortalSupportingDocumentInput!): DeletePublicPortalSupportingDocumentPayload!
+
+  """
+  Delete a supporting document, in case uploaded file is not what was wanted. This action can not be undone.
+  
+  This mutation can only be used on an "Uploaded" supporting document of a "WaitingForDocument" supporting document collection.
+  
+  This mutation is restricted to a [Project access token](https://docs.swan.io/developers/using-api/authentication/).
+  """
+  deleteSupportingDocument(input: DeleteSupportingDocumentInput!): DeleteSupportingDocumentPayload!
+
   """Allows to refuse all Sepa Direct Debit received on a Virtual IBAN."""
   denySddVirtualIbanEntry(input: DenySddVirtualIbanEntryInput!): DenySddVirtualIbanEntryPayload!
 
@@ -707,6 +741,29 @@ type Mutation {
   finalizeVerificationRenewal(input: FinalizeVerificationRenewalInput!): FinalizeVerificationRenewalPayload!
 
   """
+  Generate a presigned URL to upload a supporting document for an onboarding.
+  The onboarding must not be finalized, and the project must allow updating onboardings with a public link.
+  
+  This mutation is restricted to unauthenticated access (no token).
+  """
+  generatePublicOnboardingSupportingDocumentUploadUrl(input: GeneratePublicOnboardingSupportingDocumentUploadUrlInput!): GeneratePublicOnboardingSupportingDocumentUploadUrlPayload!
+
+  """
+  Generate a presigned URL to upload a supporting document to a collection.
+  Only for the collection types filled in through the supporting document portal.
+  
+  This mutation is restricted to unauthenticated access (no token).
+  """
+  generatePublicPortalSupportingDocumentUploadUrl(input: GeneratePublicPortalSupportingDocumentUploadUrlInput!): GeneratePublicPortalSupportingDocumentUploadUrlPayload!
+
+  """
+  Generate and return a presigned URL to upload a unique file for the supporting document collection
+  
+  This mutation is restricted to a [Project access token](https://docs.swan.io/developers/using-api/authentication/).
+  """
+  generateSupportingDocumentUploadUrl(input: GenerateSupportingDocumentUploadUrlInput!): GenerateSupportingDocumentUploadUrlPayload!
+
+  """
   Generate and return a presigned URL to upload a file to justify a transaction
   
   This mutation is restricted to a [Project access token](https://docs.swan.io/developers/using-api/authentication/).
@@ -738,6 +795,21 @@ type Mutation {
 
   """Updates an Account Admin Change"""
   publicUpdateAccountAdminChange(input: PublicUpdateAccountAdminChangeInput!): PublicUpdateAccountAdminChangePayload!
+
+  """
+  Ask Swan to review a supporting document collection.
+  Only for the collection types filled in through the supporting document portal.
+  
+  This mutation is restricted to unauthenticated access (no token).
+  """
+  requestPublicPortalSupportingDocumentCollectionReview(input: RequestPublicPortalSupportingDocumentCollectionReviewInput!): RequestPublicPortalSupportingDocumentCollectionReviewPayload!
+
+  """
+  Ask for Swan's compliance team to review given supporting document collection.
+  
+  This mutation is restricted to a [Project access token](https://docs.swan.io/developers/using-api/authentication/).
+  """
+  requestSupportingDocumentCollectionReview(input: RequestSupportingDocumentCollectionReviewInput): RequestSupportingDocumentCollectionReviewPayload!
 
   """
   Resumes an account membership already suspended.
@@ -861,29 +933,6 @@ type Mutation {
   This mutation requires either a [Project or User access token](https://docs.swan.io/developers/using-api/authentication/).
   """
   updateDraftFraudDisputeCase(input: UpdateDraftFraudDisputeCaseInput!): UpdateDraftFraudDisputeCasePayload!
-
-  """
-  Delete a supporting document, in case uploaded file is not what was wanted. This action can not be undone.
-  
-  This mutation can only be used on an "Uploaded" supporting document of a "WaitingForDocument" supporting document collection.
-  
-  This mutation is restricted to a [Project access token](https://docs.swan.io/developers/using-api/authentication/).
-  """
-  deleteSupportingDocument(input: DeleteSupportingDocumentInput!): DeleteSupportingDocumentPayload!
-
-  """
-  Generate and return a presigned URL to upload a unique file for the supporting document collection
-  
-  This mutation is restricted to a [Project access token](https://docs.swan.io/developers/using-api/authentication/).
-  """
-  generateSupportingDocumentUploadUrl(input: GenerateSupportingDocumentUploadUrlInput!): GenerateSupportingDocumentUploadUrlPayload!
-
-  """
-  Ask for Swan's compliance team to review given supporting document collection.
-  
-  This mutation is restricted to a [Project access token](https://docs.swan.io/developers/using-api/authentication/).
-  """
-  requestSupportingDocumentCollectionReview(input: RequestSupportingDocumentCollectionReviewInput): RequestSupportingDocumentCollectionReviewPayload!
 
   """Generate an account statement"""
   generateAccountStatement(input: GenerateAccountStatementInput!): Statement!
@@ -3341,6 +3390,11 @@ type LegalForm {
   Localized abbreviation of the legal form (e.g., "SAS" for Société par actions simplifiée in French)
   """
   localAbbreviation: String
+
+  """
+  Company type Swan maps to this legal form (e.g., "Association" for "BEWI" Association déclarée in France)
+  """
+  companyType: CompanyType!
 }
 
 type MultipleAccountsSettings {
@@ -5108,6 +5162,20 @@ type CreatePublicIndividualAccountHolderOnboardingSuccessPayload {
   onboarding: IndividualAccountHolderOnboarding!
 }
 
+type DeletePublicOnboardingSupportingDocumentSuccessPayload {
+  """Id of the deleted supporting document"""
+  id: ID!
+}
+
+type DeletePublicPortalSupportingDocumentSuccessPayload {
+  """Id of the deleted supporting document"""
+  id: ID!
+}
+
+type DeleteSupportingDocumentSuccessPayload {
+  id: String!
+}
+
 type DenySddVirtualIbanEntrySuccessPayload {
   virtualIbanEntry: VirtualIBANEntry!
 }
@@ -5131,6 +5199,36 @@ type FinalizeOnboardingSuccessPayload {
 
 type FinalizeVerificationRenewalSuccessPayload {
   verificationRenewal: VerificationRenewal!
+}
+
+type GeneratePublicOnboardingSupportingDocumentUploadUrlSuccessPayload {
+  """Id of the supporting document created for this uploadUrl"""
+  supportingDocumentId: ID!
+
+  """
+  Info to upload the document : url and fields to add along file in form (POST)
+  """
+  upload: SupportingDocumentUploadInfo!
+}
+
+type GeneratePublicPortalSupportingDocumentUploadUrlSuccessPayload {
+  """Id of the supporting document created for this uploadUrl"""
+  supportingDocumentId: ID!
+
+  """
+  Info to upload the document : url and fields to add along file in form (POST)
+  """
+  upload: SupportingDocumentUploadInfo!
+}
+
+type GenerateSupportingDocumentUploadUrlSuccessPayload {
+  """Id of the supporting document created for this uploadUrl"""
+  supportingDocumentId: String!
+
+  """
+  Info to upload the document : url and fields to add along file in form (POST)
+  """
+  upload: SupportingDocumentUploadInfo!
 }
 
 type GenerateTransactionSupportingDocumentUploadUrlSuccessPayload {
@@ -5174,6 +5272,14 @@ type PublicFinalizeAccountAdminChangeSuccessPayload {
 type PublicUpdateAccountAdminChangeSuccessPayload {
   """The updated account admin change"""
   accountAdminChange: AccountAdminChange!
+}
+
+type RequestPublicPortalSupportingDocumentCollectionReviewSuccessPayload {
+  supportingDocumentCollection: PublicSupportingDocumentCollection!
+}
+
+type RequestSupportingDocumentCollectionReviewSuccessPayload {
+  supportingDocumentCollection: SupportingDocumentCollection!
 }
 
 type ResumeAccountMembershipSuccessPayload {
@@ -5763,6 +5869,36 @@ type MerchantProfile {
   additionalInformation: [AdditionalInformation!]!
 }
 
+"""
+Supporting document collection as shown in the supporting document portal
+"""
+type PublicSupportingDocumentCollection {
+  """Unique identifier of the supporting document collection"""
+  id: ID!
+
+  """Type of process that triggered this collection"""
+  type: SupportingDocumentCollectionType!
+
+  """Status of the supporting document collection"""
+  statusInfo: SupportingDocumentCollectionStatusInfo!
+
+  """
+  List of required supporting document purposes for this supporting document collection
+  """
+  requiredSupportingDocumentPurposes: [SupportingDocumentPurpose!]!
+
+  """
+  List of supported documents contained in the supporting document collection
+  """
+  supportingDocuments: [SupportingDocument!]!
+
+  """Account holder name, shown in the portal introduction"""
+  accountHolderName: String
+
+  """Project information set in the dashboard"""
+  projectInfo: ProjectInfo!
+}
+
 """Transaction supporting document collection: related to a transaction"""
 type SupportingDocumentCollectionTransactionRelatedInfo implements SupportingDocumentCollectionRelatedInfo {
   type: SupportingDocumentCollectionType!
@@ -6223,22 +6359,13 @@ type ProjectSettingsNotFoundRejection implements Rejection {
   message: String!
 }
 
-type DeleteSupportingDocumentSuccessPayload {
-  id: String!
-}
-
-type GenerateSupportingDocumentUploadUrlSuccessPayload {
-  """Id of the supporting document created for this uploadUrl"""
-  supportingDocumentId: String!
-
-  """
-  Info to upload the document : url and fields to add along file in form (POST)
-  """
-  upload: SupportingDocumentUploadInfo!
-}
-
-type RequestSupportingDocumentCollectionReviewSuccessPayload {
-  supportingDocumentCollection: SupportingDocumentCollection!
+"""
+Rejection returned if a supporting document cannot be deleted because its supporting document collection status is not WaitingForDocument.
+Used by the public onboarding and portal delete mutations.
+"""
+type PublicSupportingDocumentCollectionStatusDoesNotAllowDeletionRejection implements Rejection {
+  message: String!
+  supportingDocumentCollectionStatus: SupportingDocumentCollectionStatus!
 }
 
 """
@@ -6718,6 +6845,12 @@ union CreatePublicCompanyAccountHolderOnboardingPayload = CreatePublicCompanyAcc
 """Payload for creating a public individual account holder onboarding"""
 union CreatePublicIndividualAccountHolderOnboardingPayload = CreatePublicIndividualAccountHolderOnboardingSuccessPayload | PublicOnboardingDisabledRejection
 
+union DeletePublicOnboardingSupportingDocumentPayload = DeletePublicOnboardingSupportingDocumentSuccessPayload | OnboardingNotFoundRejection | OnboardingAlreadyFinalizedRejection | PublicOnboardingDisabledRejection | SupportingDocumentNotFoundRejection | SupportingDocumentStatusDoesNotAllowDeletionRejection | PublicSupportingDocumentCollectionStatusDoesNotAllowDeletionRejection
+
+union DeletePublicPortalSupportingDocumentPayload = DeletePublicPortalSupportingDocumentSuccessPayload | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentNotFoundRejection | SupportingDocumentStatusDoesNotAllowDeletionRejection | PublicSupportingDocumentCollectionStatusDoesNotAllowDeletionRejection
+
+union DeleteSupportingDocumentPayload = DeleteSupportingDocumentSuccessPayload | ForbiddenRejection | InternalErrorRejection | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentCollectionStatusDoesNotAllowDeletionRejection | SupportingDocumentNotFoundRejection | SupportingDocumentStatusDoesNotAllowDeletionRejection | ValidationRejection
+
 union DenySddVirtualIbanEntryPayload = DenySddVirtualIbanEntrySuccessPayload | BadAccountStatusRejection | ValidationRejection
 
 union DenySddPayload = DenySddSuccessPayload | BadAccountStatusRejection | AccountNotFoundRejection | InvalidArgumentRejection | ValidationRejection
@@ -6730,6 +6863,12 @@ union FinalizeAccountHolderOnboardingPayload = FinalizeAccountHolderOnboardingSu
 union FinalizeOnboardingPayload = FinalizeOnboardingSuccessPayload | InternalErrorRejection | ForbiddenRejection | OnboardingNotCompletedRejection | ValidationRejection
 
 union FinalizeVerificationRenewalPayload = FinalizeVerificationRenewalSuccessPayload | ForbiddenRejection | ValidationRejection | VerificationRenewalNotFoundRejection | VerificationRenewalUpdateNotAllowedRejection
+
+union GeneratePublicOnboardingSupportingDocumentUploadUrlPayload = GeneratePublicOnboardingSupportingDocumentUploadUrlSuccessPayload | OnboardingNotFoundRejection | OnboardingAlreadyFinalizedRejection | PublicOnboardingDisabledRejection | SupportingDocumentUploadNotAllowedRejection
+
+union GeneratePublicPortalSupportingDocumentUploadUrlPayload = GeneratePublicPortalSupportingDocumentUploadUrlSuccessPayload | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentUploadNotAllowedRejection
+
+union GenerateSupportingDocumentUploadUrlPayload = GenerateSupportingDocumentUploadUrlSuccessPayload | SupportingDocumentCollectionNotFoundRejection | ForbiddenRejection | InternalErrorRejection | SupportingDocumentUploadNotAllowedRejection | ValidationRejection
 
 union GenerateTransactionSupportingDocumentUploadUrlPayload = GenerateTransactionSupportingDocumentUploadUrlSuccessPayload | AccountNotFoundRejection | ForbiddenRejection | InternalErrorRejection | TransactionNotFoundRejection | ValidationRejection
 
@@ -6746,6 +6885,10 @@ union PublicFinalizeAccountAdminChangePayload = PublicFinalizeAccountAdminChange
 
 """Response payload for the publicUpdateAccountAdminChange mutation"""
 union PublicUpdateAccountAdminChangePayload = PublicUpdateAccountAdminChangeSuccessPayload | AccountAdminChangeNotFoundRejection | AccountAdminChangeStatusNotEligibleRejection | ValidationRejection | ForbiddenRejection | InternalErrorRejection
+
+union RequestPublicPortalSupportingDocumentCollectionReviewPayload = RequestPublicPortalSupportingDocumentCollectionReviewSuccessPayload | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentCollectionStatusNotAllowedRejection
+
+union RequestSupportingDocumentCollectionReviewPayload = RequestSupportingDocumentCollectionReviewSuccessPayload | ForbiddenRejection | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentCollectionStatusNotAllowedRejection | ValidationRejection
 
 union ResumeAccountMembershipPayload = ResumeAccountMembershipSuccessPayload | ForbiddenRejection | UserNotAllowedToManageAccountMembershipRejection | ValidationRejection
 
@@ -6805,12 +6948,6 @@ union SubmitDisputeCasePayload = SubmitDisputeCaseSuccessPayload | DisputeCaseNo
 
 """Payload for updating a draft fraud dispute case"""
 union UpdateDraftFraudDisputeCasePayload = UpdateDraftFraudDisputeCaseSuccessPayload | DisputeCaseNotFoundRejection | DisputeCaseWrongStatusRejection | DisputeCaseTransactionsNotFoundRejection | DisputeCaseTransactionsLimitExceededRejection | DisputeCaseMultipleAccountsRejection | DisputeCaseMultipleCardHoldersRejection | DisputeCaseTransactionsNotReportableRejection | DisputeCaseTransactionsOutsideReportingWindowRejection | DisputeCaseDetailsNotApplicableRejection | AccountMembershipNotFoundRejection
-
-union DeleteSupportingDocumentPayload = DeleteSupportingDocumentSuccessPayload | ForbiddenRejection | InternalErrorRejection | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentCollectionStatusDoesNotAllowDeletionRejection | SupportingDocumentNotFoundRejection | SupportingDocumentStatusDoesNotAllowDeletionRejection | ValidationRejection
-
-union GenerateSupportingDocumentUploadUrlPayload = GenerateSupportingDocumentUploadUrlSuccessPayload | SupportingDocumentCollectionNotFoundRejection | ForbiddenRejection | InternalErrorRejection | SupportingDocumentUploadNotAllowedRejection | ValidationRejection
-
-union RequestSupportingDocumentCollectionReviewPayload = RequestSupportingDocumentCollectionReviewSuccessPayload | ForbiddenRejection | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentCollectionStatusNotAllowedRejection | ValidationRejection
 
 enum OrderByDirection {
   Asc
@@ -9852,6 +9989,27 @@ input PublicIndividualAccountHolderOnboardingAccountAdminInput {
   unitedStatesTaxInfo: UnitedStatesTaxInfoInput
 }
 
+input DeletePublicOnboardingSupportingDocumentInput {
+  """Unique identifier of the onboarding. Format: UUID."""
+  onboardingId: ID!
+
+  """Unique identifier of the supporting document. Format: UUID."""
+  supportingDocumentId: ID!
+}
+
+input DeletePublicPortalSupportingDocumentInput {
+  """Unique identifier of the supporting document collection. Format: UUID."""
+  supportingDocumentCollectionId: ID!
+
+  """Unique identifier of the supporting document. Format: UUID."""
+  supportingDocumentId: ID!
+}
+
+input DeleteSupportingDocumentInput {
+  """Id of the supporting document to delete"""
+  id: ID!
+}
+
 input DenySddVirtualIbanEntryInput {
   ibanEntryId: ID!
 }
@@ -9877,6 +10035,52 @@ input FinalizeOnboardingInput {
 
 input FinalizeVerificationRenewalInput {
   verificationRenewalId: ID!
+}
+
+input GeneratePublicOnboardingSupportingDocumentUploadUrlInput {
+  """Unique identifier of the onboarding. Format: UUID."""
+  onboardingId: ID!
+
+  """Type of document"""
+  supportingDocumentType: SupportingDocumentType
+
+  """
+  Name of the file to upload. Maximum 255 characters, without control characters.
+  """
+  filename: String!
+
+  """Purpose of document"""
+  supportingDocumentPurpose: SupportingDocumentPurposeEnum
+}
+
+input GeneratePublicPortalSupportingDocumentUploadUrlInput {
+  """Unique identifier of the supporting document collection. Format: UUID."""
+  supportingDocumentCollectionId: ID!
+
+  """Type of document"""
+  supportingDocumentType: SupportingDocumentType
+
+  """
+  Name of the file to upload. Maximum 255 characters, without control characters.
+  """
+  filename: String!
+
+  """Purpose of document"""
+  supportingDocumentPurpose: SupportingDocumentPurposeEnum
+}
+
+input GenerateSupportingDocumentUploadUrlInput {
+  """Unique identifier of a supporting document collection"""
+  supportingDocumentCollectionId: ID!
+
+  """Type of document"""
+  supportingDocumentType: SupportingDocumentType
+
+  """Name of the document which will be sent"""
+  filename: String!
+
+  """Purpose of document"""
+  supportingDocumentPurpose: SupportingDocumentPurposeEnum
 }
 
 input GenerateTransactionSupportingDocumentUploadUrlInput {
@@ -10157,6 +10361,16 @@ input PublicAccountAdminChangeRequesterInput {
 
   """Phone number of the requester"""
   phoneNumber: String
+}
+
+input RequestPublicPortalSupportingDocumentCollectionReviewInput {
+  """Unique identifier of the supporting document collection. Format: UUID."""
+  supportingDocumentCollectionId: ID!
+}
+
+input RequestSupportingDocumentCollectionReviewInput {
+  """Id of the supporting document collection to review."""
+  supportingDocumentCollectionId: ID!
 }
 
 input ResumeAccountMembershipInput {
@@ -11046,30 +11260,6 @@ input FraudTransferDetailsInput {
   Whether the end user contacted the beneficiary or the beneficiary's bank
   """
   hasContactedBankOrBeneficiary: Boolean
-}
-
-input DeleteSupportingDocumentInput {
-  """Id of the supporting document to delete"""
-  id: ID!
-}
-
-input GenerateSupportingDocumentUploadUrlInput {
-  """Unique identifier of a supporting document collection"""
-  supportingDocumentCollectionId: ID!
-
-  """Type of document"""
-  supportingDocumentType: SupportingDocumentType
-
-  """Name of the document which will be sent"""
-  filename: String!
-
-  """Purpose of document"""
-  supportingDocumentPurpose: SupportingDocumentPurposeEnum
-}
-
-input RequestSupportingDocumentCollectionReviewInput {
-  """Id of the supporting document collection to review."""
-  supportingDocumentCollectionId: ID!
 }
 
 """A list of balances regarding an account."""
@@ -24430,7 +24620,7 @@ union RequestMerchantProfilePayload = RequestMerchantProfileSuccessPayload | For
 
 union RequestTerminalConnectionTokenPayload = RequestTerminalConnectionTokenSuccessPayload | ForbiddenRejection | NotFoundRejection | InternalErrorRejection
 
-union UpdateMerchantPaymentMethodRollingReservePayload = UpdateMerchantPaymentMethodRollingReserveSuccessPayload | ForbiddenRejection | NotFoundRejection | MerchantPaymentMethodNotCompatibleRejection | BadRequestRejection | ValidationRejection | InternalErrorRejection
+union UpdateMerchantPaymentMethodRollingReservePayload = UpdateMerchantPaymentMethodRollingReserveSuccessPayload | ForbiddenRejection | NotFoundRejection | PaymentMethodNotCompatibleRejection | MerchantPaymentMethodWrongStatusRejection | BadRequestRejection | ValidationRejection | InternalErrorRejection
 
 enum AdditionalInformationType {
   NumberOfEmployees
@@ -25535,7 +25725,7 @@ input RequestTerminalConnectionTokenInput {
 
 input UpdateMerchantPaymentMethodRollingReserveInput {
   """
-  ID of the merchant payment method to update. Must be a SepaDirectDebitCore merchant payment method with a rolling reserve already configured
+  ID of the merchant payment method to update. Must be an enabled SepaDirectDebitCore merchant payment method with a rolling reserve already configured
   """
   merchantPaymentMethodId: ID!
 
@@ -25544,10 +25734,12 @@ input UpdateMerchantPaymentMethodRollingReserveInput {
 }
 
 input MerchantPaymentMethodRollingReserveInput {
-  """Percentage of the funding amount to be reserved"""
+  """Percentage of the funding amount to be reserved, between 0 and 100"""
   percentage: Int!
 
-  """Number of business days the computed amount is reserved"""
+  """
+  Number of business days the computed amount is reserved, between 0 and 100
+  """
   rollingDays: Int!
 }
 

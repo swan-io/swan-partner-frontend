@@ -91,6 +91,7 @@
       "MissingPhoneNumberRestrictionRejection",
       "OnboardingNotReadyForFinalizationRejection",
       "ProjectSettingsNotFoundRejection",
+      "PublicSupportingDocumentCollectionStatusDoesNotAllowDeletionRejection",
       "GenerationNotAllowedRejection",
       "AccountNotEligibleRejection",
       "ProjectAlreadyHasSubscriptionRejection",

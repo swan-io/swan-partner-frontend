@@ -400,8 +400,8 @@ importers:
         specifier: 0.19.0
         version: 0.19.0(@opentelemetry/api@1.9.1)
       '@fastify/reply-from':
-        specifier: 12.6.2
-        version: 12.6.2
+        specifier: 12.9.2
+        version: 12.9.2
       '@fastify/secure-session':
         specifier: 8.2.0
         version: 8.2.0
@@ -970,8 +970,8 @@ packages:
   '@fastify/proxy-addr@5.1.1':
     resolution: {integrity: sha512-zv07Y9GEuDsJPegZoDFd4SDWaZOW8N2pa0GSrYmKpId/tjt1Hgo3BjZBVjdVpfVrHaA+Qv5jawtS2O50J5xM9g==, tarball: https://registry.npmjs.org/@fastify/proxy-addr/-/proxy-addr-5.1.1.tgz}
 
-  '@fastify/reply-from@12.6.2':
-    resolution: {integrity: sha512-FhMvsRJa4HMG0q0/Yi06sgwVFd/Wc8E/+RbHsqB0Q+883C66RPrS6qwZKBPje2mVzsyEb9sjq7wlyvi35zRW0A==, tarball: https://registry.npmjs.org/@fastify/reply-from/-/reply-from-12.6.2.tgz}
+  '@fastify/reply-from@12.9.2':
+    resolution: {integrity: sha512-RlfpVfsjvCbOc2kKPgxflLYKl5SYeiKIoM8n936ufTW3dnQkCXBAF9nhQ98/PR8COmD8psmxEucv54EA6YYaGA==, tarball: https://registry.npmjs.org/@fastify/reply-from/-/reply-from-12.9.2.tgz}
 
   '@fastify/secure-session@8.2.0':
     resolution: {integrity: sha512-E1linEHVV86c0Gt+ohujcuRsCeedhD2M3X5+a2aU9Ln0YDC0bbuA7bE6QQzf/HAacOpt9+CJqV5NqdlQr9ui0A==, tarball: https://registry.npmjs.org/@fastify/secure-session/-/secure-session-8.2.0.tgz}
@@ -3425,8 +3425,8 @@ packages:
   extend@3.0.2:
     resolution: {integrity: sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==, tarball: https://registry.npmjs.org/extend/-/extend-3.0.2.tgz}
 
-  fast-content-type-parse@3.0.0:
-    resolution: {integrity: sha512-ZvLdcY8P+N8mGQJahJV5G4U88CSvT1rP8ApL6uETe88MBXrBHAkZlSEySdUlyztF7ccb+Znos3TFqaepHxdhBg==, tarball: https://registry.npmjs.org/fast-content-type-parse/-/fast-content-type-parse-3.0.0.tgz}
+  fast-content-type-parse@4.0.1:
+    resolution: {integrity: sha512-AAu9Ey/t6KDFqqeCfbwdlASlv7rQBG57gXYf2YU+MXJx1OIJn2q3BEJKmtnZaeGm1y5AYxLzRMmq9VWWXrfRcA==, tarball: https://registry.npmjs.org/fast-content-type-parse/-/fast-content-type-parse-4.0.1.tgz}
 
   fast-copy@4.1.1:
     resolution: {integrity: sha512-A4QTJmuiztpGtr6AMeJts9R4hbj2ZBUwtOaKrG6rw2y7t6+IaJKjz5M3XDs8BUznxDH43FVc6A0y/gWlMl4UtA==, tarball: https://registry.npmjs.org/fast-copy/-/fast-copy-4.1.1.tgz}
@@ -5768,13 +5768,13 @@ snapshots:
       '@fastify/forwarded': 3.0.2
       ipaddr.js: 2.5.0
 
-  '@fastify/reply-from@12.6.2':
+  '@fastify/reply-from@12.9.2':
     dependencies:
       '@fastify/error': 4.2.0
       end-of-stream: 1.4.5
-      fast-content-type-parse: 3.0.0
+      fast-content-type-parse: 4.0.1
       fast-querystring: 1.1.2
-      fastify-plugin: 5.1.0
+      fastify-plugin: 6.0.0
       toad-cache: 3.7.4
       undici: 7.29.1
 
@@ -8546,7 +8546,7 @@ snapshots:
 
   extend@3.0.2: {}
 
-  fast-content-type-parse@3.0.0: {}
+  fast-content-type-parse@4.0.1: {}
 
   fast-copy@4.1.1: {}
 

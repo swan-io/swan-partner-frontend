@@ -10,7 +10,7 @@ export const getErrorFieldLabel = (field: string) =>
     .with(P.when(isTranslationKey), key => t(key))
     .otherwise(() => field);
 
-type UpdateOnboardingError =
+export type OnboardingMutationError =
   | Error
   | ClientError
   | { __typename: "ForbiddenRejection" }
@@ -19,10 +19,14 @@ type UpdateOnboardingError =
   | { __typename: "OnboardingAlreadyFinalizedRejection" }
   | { __typename: "OnboardingNotFoundRejection" }
   | { __typename: "PublicOnboardingDisabledRejection" }
-  | { __typename: "OnboardingNotCompletedRejection" };
+  | { __typename: "OnboardingNotCompletedRejection" }
+  | { __typename: "SupportingDocumentNotFoundRejection" }
+  | { __typename: "SupportingDocumentStatusDoesNotAllowDeletionRejection" }
+  | { __typename: "PublicSupportingDocumentCollectionStatusDoesNotAllowDeletionRejection" }
+  | { __typename: "SupportingDocumentUploadNotAllowedRejection" };
 
 export const getUpdateOnboardingError = (
-  error: UpdateOnboardingError,
+  error: OnboardingMutationError,
 ): { title: string; description: string } => {
   return match(error)
     .with({ __typename: "ValidationRejection" }, () => {

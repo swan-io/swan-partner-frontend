@@ -4123,6 +4123,7 @@ query FraudReportPickerTransactions(
   $first: Int!
   $after: String
   $filters: TransactionsFiltersInput!
+  $direction: OrderByDirection!
   $canQueryCardOnTransaction: Boolean!
 ) {
   account(accountId: $accountId) {
@@ -4131,7 +4132,7 @@ query FraudReportPickerTransactions(
       first: $first
       after: $after
       filters: $filters
-      orderBy: { field: executionDate, direction: Desc }
+      orderBy: { field: executionDate, direction: $direction }
     ) {
       pageInfo {
         endCursor

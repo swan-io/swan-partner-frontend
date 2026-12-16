@@ -88,7 +88,8 @@ type Filters = {
   isBeforeExecutionDate?: string;
 };
 
-// A fake API: applies the filters it gets to the account's transactions, then pages them
+// A fake API: applies the filters it gets to the account's transactions, most recent first, then
+// pages them in the asked order
 const transactions = (nodes: Node[]) => (variables: Record<string, unknown>) => {
   const filters = (variables.filters ?? {}) as Filters;
   const first = Number(variables.first);
@@ -114,7 +115,8 @@ const transactions = (nodes: Node[]) => (variables: Record<string, unknown>) => 
       (filters.isBeforeExecutionDate == null || node.executionDate < filters.isBeforeExecutionDate),
   );
 
-  const page = matching.slice(start, start + first);
+  const ordered = variables.direction === "Asc" ? matching.toReversed() : matching;
+  const page = ordered.slice(start, start + first);
 
   return Result.Ok({
     __typename: "Query",
@@ -498,6 +500,39 @@ describe("useFraudReportTransactions", () => {
     expect(result.current.loading).toBe(false);
     expect(result.current.hasMore).toBe(true);
     expect(ids(result)[0]).toBe("landlord-0");
+  });
+
+  it("loads the list again from the first page in the date order the picker asks for", async () => {
+    const { result } = renderTransactions({
+      FraudReportPickerTransactions: transactions(
+        range(PAGE_SIZE + 1, index =>
+          transfer(`transfer-${index}`, {
+            executionDate: dayjs("2026-11-30T09:00:00.000Z").subtract(index, "hour").toISOString(),
+          }),
+        ),
+      ),
+    });
+
+    await waitForLoaded(result);
+
+    act(() => result.current.onEndReached());
+    await waitFor(() => expect(result.current.rows).toHaveLength(PAGE_SIZE + 1));
+
+    act(() => result.current.onSortChange("Asc"));
+
+    expect(result.current.loading).toBe(true);
+
+    await waitFor(() => expect(ids(result)[0]).toBe(`transfer-${PAGE_SIZE}`));
+    expect(result.current.rows).toHaveLength(PAGE_SIZE);
+    expect(result.current.loading).toBe(false);
+    expect(result.current.hasMore).toBe(true);
+
+    // Sent when the picker closes
+    act(() => result.current.onSortChange("Desc"));
+
+    await waitFor(() => expect(ids(result)[0]).toBe("transfer-0"));
+    expect(result.current.rows).toHaveLength(PAGE_SIZE);
+    expect(result.current.loading).toBe(false);
   });
 
   it("gives no card a membership when the user can't read other members' cards", async () => {

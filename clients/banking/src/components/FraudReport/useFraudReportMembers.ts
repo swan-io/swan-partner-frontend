@@ -23,10 +23,15 @@ export type FraudReportMembers = {
 
 const toFraudReportAccountMembership = (
   accountMembership: FraudReportAccountMembershipFragment,
-): FraudReportAccountMembership => ({
-  id: accountMembership.id,
-  ...getMemberContact(accountMembership),
-});
+): FraudReportAccountMembership => {
+  const { name } = getMemberContact(accountMembership);
+
+  return {
+    id: accountMembership.id,
+    name,
+    email: name === accountMembership.email ? undefined : accountMembership.email,
+  };
+};
 
 // Loads every page: the victim step searches the members it gets, so a partial list would hide some
 export const useFraudReportMembers = ({

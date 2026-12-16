@@ -99,17 +99,17 @@ describe("useFraudReportMembers", () => {
       currentAccountMembership: Option.Some({
         id: "membership-me",
         name: "Ada Lovelace",
-        phoneNumber: "+33612345678",
+        email: "membership-me@example.com",
       }),
       accountMemberships: [
-        { id: "membership-2", name: "Grace Hopper", phoneNumber: "+33698765432" },
-        { id: "membership-suspended", name: "Alan Turing", phoneNumber: undefined },
-        // Disabled before anyone joined: no user, so the email stands in
+        { id: "membership-2", name: "Grace Hopper", email: "membership-2@example.com" },
         {
-          id: "membership-never-joined",
-          name: "membership-never-joined@example.com",
-          phoneNumber: undefined,
+          id: "membership-suspended",
+          name: "Alan Turing",
+          email: "membership-suspended@example.com",
         },
+        // Disabled before anyone joined: no user, so the email stands in for the name, once
+        { id: "membership-never-joined", name: "membership-never-joined@example.com" },
       ] satisfies FraudReportAccountMembership[],
     };
 

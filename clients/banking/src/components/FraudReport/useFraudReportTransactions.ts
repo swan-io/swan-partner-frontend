@@ -6,6 +6,7 @@ import {
   pickerFilterTypes,
   toExecutionDateBounds,
 } from "@swan-io/shared-business/src/utils/fraudReport/pickerFilters";
+import { FraudReportDateSort } from "@swan-io/shared-business/src/utils/fraudReport/transactions";
 import dayjs from "dayjs";
 import { useCallback, useState } from "react";
 import {
@@ -84,6 +85,7 @@ export type FraudReportTransactions = {
   hasMore: boolean;
   onEndReached: () => void;
   onFiltersChange: (filters: FraudReportPickerFilters) => void;
+  onSortChange: (direction: FraudReportDateSort) => void;
   // The picker has no error state: the page decides how to show it. A failed page also
   // empties `rows`: graphql-client drops the pages already loaded
   error: Option<ClientError>;
@@ -98,12 +100,14 @@ export const useFraudReportTransactions = ({
   canQueryCardOnTransaction: boolean;
 }): FraudReportTransactions => {
   const [filters, setFilters] = useState(() => toTransactionsFilters({}));
+  const [direction, setDirection] = useState<FraudReportDateSort>("Desc");
 
   // New variables reload the list from its first page; setVariables adds a page to it
   const [data, { isLoading, setVariables }] = useQuery(FraudReportPickerTransactionsDocument, {
     accountId,
     first: PAGE_SIZE,
     filters,
+    direction,
     canQueryCardOnTransaction,
   });
 
@@ -146,6 +150,7 @@ export const useFraudReportTransactions = ({
     hasMore: nextCursor != null,
     onEndReached,
     onFiltersChange,
+    onSortChange: setDirection,
     error: connection
       .toOption()
       .flatMap(result => result.match({ Ok: () => Option.None(), Error: Option.Some })),

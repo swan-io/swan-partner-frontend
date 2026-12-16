@@ -31,9 +31,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacings[24],
     flexGrow: 1,
   },
-  brandCenter: {
-    alignItems: "center",
-  },
   contents: {
     flexShrink: 1,
     flexGrow: 1,
@@ -81,7 +78,7 @@ export const WizardLayout = ({ children, title, logoUri, onPressClose, headerEnd
               </>
             )}
 
-            <View style={[styles.fill, isNotNullish(logoUri) && styles.brandCenter]}>
+            <View style={styles.fill}>
               {isNotNullish(logoUri) ? (
                 <AutoWidthImage
                   ariaLabel={title}

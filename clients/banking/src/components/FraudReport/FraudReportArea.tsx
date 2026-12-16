@@ -1,14 +1,26 @@
 import { AsyncData, Result } from "@bloodyowl/boxed";
 import { ClientContext } from "@bloodyowl/graphql-client";
+import { AutoWidthImage } from "@swan-io/lake/src/components/AutoWidthImage";
 import { ErrorBoundary } from "@swan-io/lake/src/components/ErrorBoundary";
+import { Fill } from "@swan-io/lake/src/components/Fill";
+import { LakeButton } from "@swan-io/lake/src/components/LakeButton";
+import { LakeHeading } from "@swan-io/lake/src/components/LakeHeading";
 import { LakeSelect } from "@swan-io/lake/src/components/LakeSelect";
 import { LakeText } from "@swan-io/lake/src/components/LakeText";
 import { LoadingView } from "@swan-io/lake/src/components/LoadingView";
+import { ResponsiveContainer } from "@swan-io/lake/src/components/ResponsiveContainer";
+import { ScrollView } from "@swan-io/lake/src/components/ScrollView";
 import { Space } from "@swan-io/lake/src/components/Space";
 import { SwanLogo } from "@swan-io/lake/src/components/SwanLogo";
 import { WithPartnerAccentColor } from "@swan-io/lake/src/components/WithPartnerAccentColor";
 import { commonStyles } from "@swan-io/lake/src/constants/commonStyles";
-import { backgroundColor } from "@swan-io/lake/src/constants/design";
+import {
+  backgroundColor,
+  breakpoints,
+  negativeSpacings,
+  spacings,
+} from "@swan-io/lake/src/constants/design";
+import { isNotNullish } from "@swan-io/lake/src/utils/nullish";
 import { FraudReport } from "@swan-io/shared-business/src/components/FraudReport/FraudReport";
 import { TransactionPicker } from "@swan-io/shared-business/src/components/FraudReport/TransactionPicker";
 import { FraudReportTransactionPickerProps } from "@swan-io/shared-business/src/components/FraudReport/TransactionsStep";
@@ -29,7 +41,6 @@ import { posthogLogger } from "../../utils/logger";
 import { Router } from "../../utils/routes";
 import { logger } from "../../utils/tracing";
 import { ErrorView } from "../ErrorView";
-import { WizardLayout } from "../WizardLayout";
 import { useFraudReportMembers } from "./useFraudReportMembers";
 import { useFraudReportTransactions } from "./useFraudReportTransactions";
 
@@ -37,6 +48,36 @@ const styles = StyleSheet.create({
   container: {
     ...commonStyles.fill,
     backgroundColor: backgroundColor.default,
+  },
+  page: {
+    flexGrow: 1,
+    paddingHorizontal: spacings[24],
+    paddingTop: spacings[12],
+    paddingBottom: spacings[24],
+  },
+  pageDesktop: {
+    paddingHorizontal: spacings[96],
+    paddingTop: spacings[32],
+    paddingBottom: spacings[40],
+  },
+  column: {
+    flexGrow: 1,
+    width: "100%",
+    maxWidth: 912,
+    marginHorizontal: "auto",
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  headerDesktop: {
+    marginLeft: `calc(${negativeSpacings[48]} + ${negativeSpacings[32]})`,
+  },
+  brand: {
+    ...commonStyles.fill,
+  },
+  languages: {
+    marginRight: negativeSpacings[16],
   },
   languagesSelect: {
     alignItems: "flex-end",
@@ -129,62 +170,93 @@ const FraudReportPage = ({
 
   return (
     <WithPartnerAccentColor color={accentColor}>
-      <View style={styles.container}>
-        <WizardLayout
-          title={projectName}
-          logoUri={projectLogo}
-          onPressClose={() => flow.cancel()}
-          // Changing the language reloads the page, which would lose the answers given so far
-          headerEnd={
-            flow.step === "Intro" ? (
-              <LakeSelect
-                value={locale.language}
-                items={languageOptions}
-                hideErrors={true}
-                mode="borderless"
-                style={styles.languagesSelect}
-                onValueChange={setPreferredLanguage}
-              />
-            ) : null
-          }
-        >
-          <ErrorBoundary
-            onError={error => logger.error(error, { source: "FraudReportArea.ErrorBoundary" })}
-            fallback={() => <ErrorView />}
-          >
-            {match(members)
-              .with(AsyncData.P.NotAsked, AsyncData.P.Loading, () => <LoadingView />)
-              .with(AsyncData.P.Done(Result.P.Error(P.select())), error => (
-                <ErrorView error={error} />
-              ))
-              .with(
-                AsyncData.P.Done(Result.P.Ok(P.select())),
-                ({ accountMemberships, currentAccountMembership }) => (
-                  <FraudReport
-                    flow={flow}
-                    api={api}
-                    accountMemberships={accountMemberships}
-                    currentAccountMembership={currentAccountMembership}
-                    renderPicker={props => (
-                      <FraudReportTransactionPicker
-                        {...props}
-                        accountId={accountId}
-                        victimAccountMembershipId={flow.values.victimAccountMembershipId}
-                      />
-                    )}
+      <ResponsiveContainer style={styles.container} breakpoint={breakpoints.medium}>
+        {({ large }) => (
+          <ScrollView contentContainerStyle={[styles.page, large && styles.pageDesktop]}>
+            <View style={styles.column}>
+              <View style={[styles.header, large && styles.headerDesktop]}>
+                <LakeButton
+                  ariaLabel={t("common.closeButton")}
+                  mode="tertiary"
+                  icon="dismiss-regular"
+                  onPress={() => flow.cancel()}
+                />
+
+                <Space width={large ? 32 : 8} />
+
+                <View style={styles.brand}>
+                  {isNotNullish(projectLogo) ? (
+                    <AutoWidthImage
+                      ariaLabel={projectName}
+                      sourceUri={projectLogo}
+                      height={20}
+                      resizeMode="contain"
+                    />
+                  ) : (
+                    <LakeHeading level={2} variant="h3">
+                      {projectName}
+                    </LakeHeading>
+                  )}
+                </View>
+
+                <View style={styles.languages}>
+                  <LakeSelect
+                    value={locale.language}
+                    items={languageOptions}
+                    hideErrors={true}
+                    mode="borderless"
+                    style={styles.languagesSelect}
+                    disabled={flow.saving}
+                    onValueChange={language => {
+                      if (language !== locale.language) {
+                        setPreferredLanguage(language);
+                      }
+                    }}
                   />
-                ),
-              )
-              .exhaustive()}
-          </ErrorBoundary>
+                </View>
+              </View>
 
-          <Space height={32} />
+              <Space height={large ? 48 : 24} />
 
-          <LakeText variant="smallRegular" style={styles.partnership}>
-            {t("login.partnership")} <SwanLogo style={styles.swanPartnershipLogo} />
-          </LakeText>
-        </WizardLayout>
-      </View>
+              <ErrorBoundary
+                onError={error => logger.error(error, { source: "FraudReportArea.ErrorBoundary" })}
+                fallback={() => <ErrorView />}
+              >
+                {match(members)
+                  .with(AsyncData.P.NotAsked, AsyncData.P.Loading, () => <LoadingView />)
+                  .with(AsyncData.P.Done(Result.P.Error(P.select())), error => (
+                    <ErrorView error={error} />
+                  ))
+                  .with(
+                    AsyncData.P.Done(Result.P.Ok(P.select())),
+                    ({ accountMemberships, currentAccountMembership }) => (
+                      <FraudReport
+                        flow={flow}
+                        api={api}
+                        accountMemberships={accountMemberships}
+                        currentAccountMembership={currentAccountMembership}
+                        renderPicker={props => (
+                          <FraudReportTransactionPicker
+                            {...props}
+                            accountId={accountId}
+                            victimAccountMembershipId={flow.values.victimAccountMembershipId}
+                          />
+                        )}
+                      />
+                    ),
+                  )
+                  .exhaustive()}
+              </ErrorBoundary>
+
+              <Fill minHeight={32} />
+
+              <LakeText variant="smallRegular" style={styles.partnership}>
+                {t("login.partnership")} <SwanLogo style={styles.swanPartnershipLogo} />
+              </LakeText>
+            </View>
+          </ScrollView>
+        )}
+      </ResponsiveContainer>
     </WithPartnerAccentColor>
   );
 };

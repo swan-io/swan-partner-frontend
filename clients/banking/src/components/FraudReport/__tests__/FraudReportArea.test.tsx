@@ -14,6 +14,7 @@ import {
   renderWithProviders,
 } from "../../../utils/__tests__/testing";
 import { useFlag } from "../../../utils/flags";
+import { setPreferredLanguage } from "../../../utils/i18n";
 import { posthogLogger } from "../../../utils/logger";
 import { Router } from "../../../utils/routes";
 import { FraudReportArea } from "../FraudReportArea";
@@ -21,6 +22,11 @@ import { FraudReportArea } from "../FraudReportArea";
 vi.mock("../../../utils/flags", async importOriginal => ({
   ...(await importOriginal<typeof import("../../../utils/flags")>()),
   useFlag: vi.fn(),
+}));
+
+vi.mock("../../../utils/i18n", async importOriginal => ({
+  ...(await importOriginal<typeof import("../../../utils/i18n")>()),
+  setPreferredLanguage: vi.fn(),
 }));
 
 vi.mock("../../../utils/logger", async importOriginal => {
@@ -154,6 +160,7 @@ describe("FraudReportArea", () => {
   beforeEach(() => {
     vi.mocked(useFlag).mockReset();
     vi.mocked(posthogLogger.event).mockReset();
+    vi.mocked(setPreferredLanguage).mockReset();
     // jsdom has no CSS global: the member search of the victim step reads CSS.highlights
     vi.stubGlobal("CSS", {});
   });
@@ -230,8 +237,7 @@ describe("FraudReportArea", () => {
     expect(await screen.findByText("English")).toBeDefined();
     await user.click(await screen.findByRole("button", { name: "Start" }));
     expect(await screen.findByText("Confirm who this report is for")).toBeDefined();
-    // Changing the language reloads the page: it's offered on the intro only
-    expect(screen.queryByText("English")).toBeNull();
+    expect(screen.getByText("English")).toBeDefined();
     await user.click(screen.getByRole("button", { name: "Continue" }));
 
     await user.click(await screen.findByRole("button", { name: "Select transactions" }));
@@ -239,6 +245,22 @@ describe("FraudReportArea", () => {
       "[role=dialog]",
     ) as HTMLElement;
     expect(within(picker).queryByText("Merchant grace")).toBeNull();
+  });
+
+  it("changes the language only when another one is picked", async () => {
+    const user = userEvent.setup();
+    openFraudReport({ flag: true, rights: OWN_CARD_ONLY });
+
+    await user.click(await screen.findByRole("button", { name: "Start" }));
+    expect(await screen.findByText("Confirm who this report is for")).toBeDefined();
+
+    await user.click(screen.getByRole("button", { name: "English" }));
+    await user.click(await screen.findByRole("option", { name: "English" }));
+    expect(setPreferredLanguage).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "English" }));
+    await user.click(await screen.findByRole("option", { name: "Français" }));
+    expect(setPreferredLanguage).toHaveBeenCalledWith("fr");
   });
 
   it("goes to the account's home when closed by a member who can't see the transactions", async () => {

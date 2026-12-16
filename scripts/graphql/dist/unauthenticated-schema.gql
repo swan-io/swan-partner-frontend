@@ -5,10 +5,14 @@ type Query {
   supportingDocumentCollection(id: ID!): SupportingDocumentCollection @deprecated(reason: "Use `publicSupportingDocumentCollection` instead.")
   cardInfos(input: CardInfosInput!): CardInfos
   cardPINInfos(input: CardPINInfosInput!): CardPINInfos
+  choosePinDetails(input: ChoosePinDetailsInput!): ChoosePinDetails
   projectInfoById(id: ID!): ProjectInfo!
 
   """Return a merchant payment link by id"""
-  merchantPaymentLink(id: ID!): MerchantPaymentLink
+  merchantPaymentLink(id: ID!): MerchantPaymentLink @deprecated(reason: "Use unauthenticatedMerchantPaymentLink instead")
+
+  """Return a merchant payment link by id with restricted data"""
+  unauthenticatedMerchantPaymentLink(id: ID!): UnauthenticatedMerchantPaymentLink
 
   """Return the list of CCA3 non-EEA countries"""
   nonEEACountries: [CCA3!]!
@@ -6976,6 +6980,11 @@ type CardPINInfos {
   mac: String!
 }
 
+type ChoosePinDetails {
+  token: String!
+  productCode: String!
+}
+
 interface CardInsuranceSubscriptionStatusInfo {
   status: CardInsuranceSubscriptionStatus!
 }
@@ -7476,6 +7485,10 @@ input CardInfosInput {
 input CardPINInfosInput {
   cardId: String!
   requestId: String!
+}
+
+input ChoosePinDetailsInput {
+  token: String!
 }
 
 """A method used to authenticate a user"""
@@ -9177,42 +9190,103 @@ type RollingReserve {
   rollingDays: Int!
 }
 
-type Payment {
-  """unique identifier of a payment"""
+"""
+Restricted Merchant Payment Link for unauthenticated context.
+Excludes customer personal data and billing address.
+"""
+type UnauthenticatedMerchantPaymentLink {
+  """Merchant payment link's unique ID."""
+  id: String!
+
+  """The URL at which the customer can complete the payment."""
+  url: String!
+
+  """The merchant payment link status."""
+  statusInfo: MerchantPaymentLinkStatusInfo!
+
+  """The Merchant Profile to link this Payment Link to"""
+  merchantProfile: UnauthenticatedMerchantProfile!
+
+  """Amount to be paid to successfully complete the payment."""
+  amount: Amount!
+
+  """
+  Merchant Website URL to redirect the user to when the payment is completed.
+  """
+  redirectUrl: String
+
+  """URL to redirect the user to if they cancel their payment"""
+  cancelRedirectUrl: String
+
+  """
+  Controls if the payment mandate created from this payment link is for one-time use or can be reused
+  This is applicable for card and SEPA Direct Debit payment methods only.
+  """
+  sequence: PaymentMandateSequence!
+
+  """
+  A date that reflects the time at which the user asked the transaction to be executed.
+  For card transactions, request execution must occur within 7 days after authorization or the authorization may expire.
+  For SEPA Direct Debit transactions, request execution must occur up to 1 year in the future.
+  
+  Default value means that the execution will be as soon as possible
+  """
+  requestedExecutionAt: DateTime
+
+  """
+  The language used for the payment page.
+  Default is the browser's language, or English if not available.
+  """
+  language: String
+
+  """
+  Label of the concerned payment collection, which will be displayed on Swan bank statement	and on the Swan merchant payment page.
+  """
+  label: String
+
+  """
+  List of payment methods IDs enabled for this payment link.
+  If the array is empty Swan will allow all the payment methods that are enabled for the merchant profile (except for Check and Internal Direct Debit)
+  """
+  paymentMethods: [UnauthenticatedMerchantPaymentMethod!]!
+  createdAt: DateTime!
+}
+
+"""
+Restricted Merchant Payment Method for unauthenticated context.
+Only exposes the fields needed for payment method selection on the payment page.
+"""
+type UnauthenticatedMerchantPaymentMethod {
+  """
+  Unique identifier tied to every version of a given Merchant Payment Method
+  """
   id: ID!
 
-  """status information"""
-  statusInfo: PaymentStatusInfo!
-
-  """created date"""
-  createdAt: DateTime!
-
-  """updated date"""
-  updatedAt: DateTime!
+  """The Merchant Payment Method Type"""
+  type: MerchantPaymentMethodType!
 }
 
-"""Payment status rejected"""
-type PaymentRejected implements PaymentStatusInfo {
-  """status of the payment"""
-  status: PaymentStatus!
+"""
+Restricted Merchant Profile for unauthenticated context.
+Only exposes the fields needed for the payment page display.
+"""
+type UnauthenticatedMerchantProfile {
+  """The Merchant Profile ID"""
+  id: ID!
 
-  """rejected reason"""
-  reason: String!
-}
+  """
+  Your accent color, used in white label interfaces.
+  This color would also be inherited in the Swan Merchant Payment page.
+  """
+  accentColor: String
 
-"""Payment status consent pending"""
-type PaymentConsentPending implements PaymentStatusInfo {
-  """status of the payment"""
-  status: PaymentStatus!
+  """Url of the merchant's logo"""
+  merchantLogoUrl: String
 
-  """The consent required to initiate this payment"""
-  consent: Consent!
-}
-
-"""Payment status initiated"""
-type PaymentInitiated implements PaymentStatusInfo {
-  """status of the payment"""
-  status: PaymentStatus!
+  """
+  Business name of the merchant, i.e. name that will be displayed on debtors' bank statements
+  """
+  merchantName: String!
 }
 
 type AlreadyCompletedPaymentLinkRejection implements Rejection {
@@ -9267,6 +9341,44 @@ type SimulateIncomingOnlineCardAuthorizationSuccessPayload {
   paymentLinkId: ID!
   cardMandateId: ID!
   paymentId: ID!
+}
+
+type Payment {
+  """unique identifier of a payment"""
+  id: ID!
+
+  """status information"""
+  statusInfo: PaymentStatusInfo!
+
+  """created date"""
+  createdAt: DateTime!
+
+  """updated date"""
+  updatedAt: DateTime!
+}
+
+"""Payment status rejected"""
+type PaymentRejected implements PaymentStatusInfo {
+  """status of the payment"""
+  status: PaymentStatus!
+
+  """rejected reason"""
+  reason: String!
+}
+
+"""Payment status consent pending"""
+type PaymentConsentPending implements PaymentStatusInfo {
+  """status of the payment"""
+  status: PaymentStatus!
+
+  """The consent required to initiate this payment"""
+  consent: Consent!
+}
+
+"""Payment status initiated"""
+type PaymentInitiated implements PaymentStatusInfo {
+  """status of the payment"""
+  status: PaymentStatus!
 }
 
 interface MerchantPaymentLinkStatusInfo {
@@ -9755,18 +9867,6 @@ enum RequestMerchantProfileUpdateStatus {
   Canceled
 }
 
-"""Payment status"""
-enum PaymentStatus {
-  """when a consent is pending before initiating the payment"""
-  ConsentPending
-
-  """when the payment has been initiated"""
-  Initiated
-
-  """when the payment has been rejected"""
-  Rejected
-}
-
 enum Language {
   de
   en
@@ -9850,6 +9950,18 @@ enum SimulateIncomingOnlineCardAuthorizationCardType {
 enum SimulationFailedThreeDSReason {
   AuthenticationFailed
   AuthenticationExpired
+}
+
+"""Payment status"""
+enum PaymentStatus {
+  """when a consent is pending before initiating the payment"""
+  ConsentPending
+
+  """when the payment has been initiated"""
+  Initiated
+
+  """when the payment has been rejected"""
+  Rejected
 }
 
 input AdditionalInformationInput {

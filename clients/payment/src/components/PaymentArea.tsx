@@ -82,7 +82,10 @@ export const PaymentArea = ({ paymentLinkId }: Props) => {
               AsyncData.P.Done(
                 Result.P.Ok({
                   nonEEACountries: P.select("nonEEACountries"),
-                  merchantPaymentLink: P.select("merchantPaymentLink", P.nonNullable),
+                  unauthenticatedMerchantPaymentLink: P.select(
+                    "merchantPaymentLink",
+                    P.nonNullable,
+                  ),
                 }),
               ),
               paymentLink => {

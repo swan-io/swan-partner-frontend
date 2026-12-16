@@ -24,7 +24,7 @@ type SupportedMethodType = "Card" | "DirectDebit";
 const orderedSupportedMethodTypes: SupportedMethodType[] = ["DirectDebit", "Card"];
 
 type Props = {
-  paymentLink: NonNullable<GetMerchantPaymentLinkQuery["merchantPaymentLink"]>;
+  paymentLink: NonNullable<GetMerchantPaymentLinkQuery["unauthenticatedMerchantPaymentLink"]>;
   setMandateUrl: (value: string) => void;
   nonEeaCountries: string[];
   merchantPaymentMethods: { type: MerchantPaymentMethodType; id: string }[];

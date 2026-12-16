@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
 });
 
 type Props = {
-  paymentLink: NonNullable<GetMerchantPaymentLinkQuery["merchantPaymentLink"]>;
+  paymentLink: NonNullable<GetMerchantPaymentLinkQuery["unauthenticatedMerchantPaymentLink"]>;
   nonEeaCountries: string[];
   setMandateUrl: (value: string) => void;
   large: boolean;
@@ -63,7 +63,7 @@ const fieldToPathMap = {
 export const SddPayment = ({ paymentLink, nonEeaCountries, setMandateUrl, large }: Props) => {
   const { Field, submitForm, setFieldError, focusField } = useForm<FormState>({
     iban: {
-      initialValue: paymentLink?.customer?.iban ?? "",
+      initialValue: "",
       sanitize: value => value.trim().replace(/ /g, ""),
       validate: combineValidators(validateRequired, validateIban),
     },
@@ -72,12 +72,12 @@ export const SddPayment = ({ paymentLink, nonEeaCountries, setMandateUrl, large 
       validate: validateRequired,
     },
     name: {
-      initialValue: paymentLink.customer?.name ?? "",
+      initialValue: "",
       sanitize: value => value.trim(),
       validate: validateRequired,
     },
     addressLine1: {
-      initialValue: paymentLink.billingAddress?.addressLine1 ?? "",
+      initialValue: "",
       validate: (value, { getFieldValue }) => {
         const country = getFieldValue("country");
         if (nonEeaCountries.includes(country)) {
@@ -87,7 +87,7 @@ export const SddPayment = ({ paymentLink, nonEeaCountries, setMandateUrl, large 
       sanitize: value => value.trim(),
     },
     city: {
-      initialValue: paymentLink.billingAddress?.city ?? "",
+      initialValue: "",
       sanitize: value => value.trim(),
       validate: (value, { getFieldValue }) => {
         const country = getFieldValue("country");
@@ -97,7 +97,7 @@ export const SddPayment = ({ paymentLink, nonEeaCountries, setMandateUrl, large 
       },
     },
     postalCode: {
-      initialValue: paymentLink.billingAddress?.postalCode ?? "",
+      initialValue: "",
       sanitize: value => value.trim(),
       validate: (value, { getFieldValue }) => {
         const country = getFieldValue("country");

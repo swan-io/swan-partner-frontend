@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
 });
 
 type Props = {
-  paymentLink: NonNullable<GetMerchantPaymentLinkQuery["merchantPaymentLink"]>;
+  paymentLink: NonNullable<GetMerchantPaymentLinkQuery["unauthenticatedMerchantPaymentLink"]>;
 };
 
 export const ExpiredPage = ({ paymentLink }: Props) => {

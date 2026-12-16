@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
 type PaymentMethod = "visa" | "maestro" | "mastercard" | "cartes bancaires";
 
 type Props = {
-  paymentLink: NonNullable<GetMerchantPaymentLinkQuery["merchantPaymentLink"]>;
+  paymentLink: NonNullable<GetMerchantPaymentLinkQuery["unauthenticatedMerchantPaymentLink"]>;
   paymentMethodId: string;
   publicKey: string;
   large: boolean;

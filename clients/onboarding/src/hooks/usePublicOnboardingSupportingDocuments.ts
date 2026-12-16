@@ -1,6 +1,5 @@
 import { Client, ClientContext } from "@bloodyowl/graphql-client";
 import { filterRejectionsToResult } from "@swan-io/lake/src/utils/gql";
-import { showToast } from "@swan-io/shared-business/src/state/toasts";
 import { SwanFile } from "@swan-io/shared-business/src/utils/SwanFile";
 import { useCallback, useContext } from "react";
 import {
@@ -8,10 +7,7 @@ import {
   GeneratePublicOnboardingSupportingDocumentUploadUrlDocument,
   SupportingDocumentPurposeEnum,
 } from "../graphql/partner";
-import { getUpdateOnboardingError, OnboardingMutationError } from "../utils/templateTranslations";
-
-const showError = (error: OnboardingMutationError) =>
-  showToast({ variant: "error", error, ...getUpdateOnboardingError(error) });
+import { showOnboardingMutationError } from "../utils/templateTranslations";
 
 // These mutations only exist on the partner API: pass `client` when the screen is rendered under
 // another client
@@ -34,7 +30,7 @@ export const usePublicOnboardingSupportingDocuments = ({
         .mapOk(data => data.generatePublicOnboardingSupportingDocumentUploadUrl)
         .mapOkToResult(filterRejectionsToResult)
         .mapOk(({ upload, supportingDocumentId }) => ({ upload, id: supportingDocumentId }))
-        .tapError(showError),
+        .tapError(showOnboardingMutationError),
     [partnerClient, onboardingId],
   );
 
@@ -46,7 +42,7 @@ export const usePublicOnboardingSupportingDocuments = ({
         })
         .mapOk(data => data.deletePublicOnboardingSupportingDocument)
         .mapOkToResult(filterRejectionsToResult)
-        .tapError(showError),
+        .tapError(showOnboardingMutationError),
     [partnerClient, onboardingId],
   );
 

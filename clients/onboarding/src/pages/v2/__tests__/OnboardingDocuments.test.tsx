@@ -1,64 +1,47 @@
-import { Result } from "@bloodyowl/boxed";
-import { screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { afterEach, assert, beforeEach, describe, expect, test, vi } from "vitest";
+import { screen } from "@testing-library/react";
+import { describe, expect, test } from "vitest";
 import {
   createMockClient,
   MockHandlers,
   renderWithProviders,
 } from "../../../../../banking/src/utils/__tests__/testing";
 import { CompanyOnboardingFragment, IndividualOnboardingFragment } from "../../../graphql/partner";
+import {
+  answer,
+  proofOfIdentity,
+  rejection,
+  removeFile,
+  stubUploadStorage,
+  UploadedDocument,
+  uploadedDocument,
+  uploadFile,
+  uploadUrl,
+} from "../../../utils/__tests__/supportingDocuments";
 import { OnboardingCompanyDocuments } from "../company/OnboardingCompanyDocuments";
 import { OnboardingIndividualDocuments } from "../individual/OnboardingIndividualDocuments";
 
+stubUploadStorage();
+
 const onboardingId = "onboarding-id";
-const uploadUrl = "https://upload.example/";
 
 const UPLOAD = "generatePublicOnboardingSupportingDocumentUploadUrl";
 const DELETE = "deletePublicOnboardingSupportingDocument";
 
-const answer = (field: string, payload: Record<string, unknown>) => Result.Ok({ [field]: payload });
-
-const rejection = (field: string, __typename: string) =>
-  answer(field, { __typename, message: `${__typename} message` });
-
-const uploadedDocument = {
-  __typename: "SupportingDocument",
-  id: "document-id",
-  supportingDocumentPurpose: "ProofOfIdentity",
-  supportingDocumentType: null,
-  createdAt: "2026-12-01T00:00:00.000Z",
-  updatedAt: "2026-12-01T00:00:00.000Z",
-  purpose: { name: "ProofOfIdentity" },
-  statusInfo: {
-    __typename: "SupportingDocumentUploadedStatusInfo",
-    status: "Uploaded",
-    filename: "passport.pdf",
-  },
-};
-
 type Collection = NonNullable<CompanyOnboardingFragment["supportingDocumentCollection"]> &
   NonNullable<IndividualOnboardingFragment["supportingDocumentCollection"]>;
 
-const collection = (supportingDocuments: (typeof uploadedDocument)[]) =>
+const collection = (supportingDocuments: UploadedDocument[]) =>
   ({
     id: "collection-id",
     statusInfo: { status: "WaitingForDocument" },
-    requiredSupportingDocumentPurposes: [
-      {
-        name: "ProofOfIdentity",
-        label: "Proof of identity",
-        description: "Passport or ID card",
-        purposeDetails: null,
-      },
-    ],
+    requiredSupportingDocumentPurposes: [proofOfIdentity],
     supportingDocuments,
   }) as unknown as Collection;
 
 const steps = [
   {
     name: "OnboardingCompanyDocuments",
-    render: (supportingDocuments: (typeof uploadedDocument)[]) => (
+    render: (supportingDocuments: UploadedDocument[]) => (
       <OnboardingCompanyDocuments
         onboarding={{ id: onboardingId } as unknown as NonNullable<CompanyOnboardingFragment>}
         previousStep="Activity"
@@ -70,7 +53,7 @@ const steps = [
   },
   {
     name: "OnboardingIndividualDocuments",
-    render: (supportingDocuments: (typeof uploadedDocument)[]) => (
+    render: (supportingDocuments: UploadedDocument[]) => (
       <OnboardingIndividualDocuments
         onboarding={{ id: onboardingId } as unknown as NonNullable<IndividualOnboardingFragment>}
         previousStep="Activity"
@@ -82,46 +65,9 @@ const steps = [
   },
 ];
 
-// The file itself goes straight to the storage URL returned by the API, outside GraphQL
-beforeEach(() => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn((url: string) =>
-      Promise.resolve(
-        url === uploadUrl
-          ? new Response(null, { status: 204 })
-          : new Response(null, { status: 404 }),
-      ),
-    ),
-  );
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
-const uploadFile = async (name: string) => {
-  const user = userEvent.setup();
-  const input = document.querySelector<HTMLInputElement>('input[type="file"]');
-  assert(input != null);
-  await user.upload(input, new File(["%PDF"], name, { type: "application/pdf" }));
-};
-
-const removeFile = async () => {
-  const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: "Remove" }));
-  const modal = (await screen.findByText("Are you sure you want to delete this document?")).closest(
-    "[role=dialog]",
-  );
-  assert(modal instanceof HTMLElement);
-  await user.click(within(modal).getByRole("button", { name: "Delete" }));
-};
-
 describe.each(steps)("$name", ({ render }) => {
-  const renderStep = (
-    handlers: MockHandlers,
-    supportingDocuments: (typeof uploadedDocument)[] = [],
-  ) => renderWithProviders(render(supportingDocuments), { client: createMockClient(handlers) });
+  const renderStep = (handlers: MockHandlers, supportingDocuments: UploadedDocument[] = []) =>
+    renderWithProviders(render(supportingDocuments), { client: createMockClient(handlers) });
 
   test("uploads a document to the onboarding", async () => {
     renderStep({

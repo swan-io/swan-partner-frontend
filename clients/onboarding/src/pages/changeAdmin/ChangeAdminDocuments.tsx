@@ -1,28 +1,24 @@
 import { Array, Option } from "@bloodyowl/boxed";
-import { useMutation } from "@bloodyowl/graphql-client";
 import { LakeText } from "@swan-io/lake/src/components/LakeText";
 import { ResponsiveContainer } from "@swan-io/lake/src/components/ResponsiveContainer";
 import { Space } from "@swan-io/lake/src/components/Space";
 import { Tile } from "@swan-io/lake/src/components/Tile";
 import { breakpoints } from "@swan-io/lake/src/constants/design";
-import { filterRejectionsToResult } from "@swan-io/lake/src/utils/gql";
 import {
   Document,
   SupportingDocumentCollection,
   toDocumentPurposes,
 } from "@swan-io/shared-business/src/components/SupportingDocumentCollection";
-import { SwanFile } from "@swan-io/shared-business/src/utils/SwanFile";
-import { ReactNode, useCallback, useState } from "react";
+import { ReactNode, useState } from "react";
 import { match, P } from "ts-pattern";
 import { OnboardingFooter } from "../../components/OnboardingFooter";
 import { OnboardingStepContent } from "../../components/OnboardingStepContent";
 import { StepTitle } from "../../components/StepTitle";
 import {
   AccountAdminChangeInfoFragment,
-  DeleteSupportingDocumentDocument,
-  GenerateSupportingDocumentUploadUrlDocument,
   SupportingDocumentPurposeEnum,
 } from "../../graphql/partner";
+import { usePublicPortalSupportingDocuments } from "../../hooks/usePublicPortalSupportingDocuments";
 import { t } from "../../utils/i18n";
 import { ChangeAdminRoute, Router } from "../../utils/routes";
 
@@ -48,10 +44,9 @@ export const ChangeAdminDocuments = ({
   previousStep,
   nextStep,
 }: Props) => {
-  const [generateSupportingDocumentUploadUrl] = useMutation(
-    GenerateSupportingDocumentUploadUrlDocument,
-  );
-  const [deleteSupportingDocument] = useMutation(DeleteSupportingDocumentDocument);
+  const { generateUpload, onRemoveFile } = usePublicPortalSupportingDocuments({
+    supportingDocumentCollectionId: supportingDocumentCollection.id,
+  });
 
   const onPressPrevious = () => {
     Router.push(previousStep, { requestId: changeAdminRequestId });
@@ -60,34 +55,6 @@ export const ChangeAdminDocuments = ({
   const onPressNext = () => {
     Router.push(nextStep, { requestId: changeAdminRequestId });
   };
-
-  const generateUpload = ({
-    fileName,
-    purpose,
-  }: {
-    fileName: string;
-    purpose: SupportingDocumentPurposeEnum;
-  }) => {
-    return generateSupportingDocumentUploadUrl({
-      input: {
-        supportingDocumentCollectionId: supportingDocumentCollection.id,
-        supportingDocumentPurpose: purpose,
-        filename: fileName,
-      },
-    })
-      .mapOk(data => data.generateSupportingDocumentUploadUrl)
-      .mapOkToResult(filterRejectionsToResult)
-      .mapOk(({ upload, supportingDocumentId }) => ({ upload, id: supportingDocumentId }));
-  };
-
-  const onRemoveFile = useCallback(
-    (file: SwanFile) => {
-      return deleteSupportingDocument({ input: { id: file.id } })
-        .mapOk(data => data.deleteSupportingDocument)
-        .mapOkToResult(filterRejectionsToResult);
-    },
-    [deleteSupportingDocument],
-  );
 
   const [docs, setDocs] = useState(() =>
     Array.filterMap(supportingDocumentCollection.supportingDocuments, document =>

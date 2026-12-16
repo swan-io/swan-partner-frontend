@@ -298,10 +298,38 @@ mutation UpdatePublicCompanyAccountHolderOnboarding(
   }
 }
 
-mutation GenerateSupportingDocumentUploadUrl($input: GenerateSupportingDocumentUploadUrlInput!) {
-  generateSupportingDocumentUploadUrl(input: $input) {
+query PublicSupportingDocumentCollection($supportingDocumentCollectionId: ID!) {
+  publicSupportingDocumentCollection(id: $supportingDocumentCollectionId) {
+    id
+    type
+    accountHolderName
+    requiredSupportingDocumentPurposes {
+      name
+      label
+      description
+      purposeDetails
+    }
+    statusInfo {
+      status
+    }
+    supportingDocuments {
+      ...SupportingDocument
+    }
+    projectInfo {
+      id
+      accentColor
+      name
+      logoUri
+    }
+  }
+}
+
+mutation GeneratePublicPortalSupportingDocumentUploadUrl(
+  $input: GeneratePublicPortalSupportingDocumentUploadUrlInput!
+) {
+  generatePublicPortalSupportingDocumentUploadUrl(input: $input) {
     __typename
-    ... on GenerateSupportingDocumentUploadUrlSuccessPayload {
+    ... on GeneratePublicPortalSupportingDocumentUploadUrlSuccessPayload {
       supportingDocumentId
       upload {
         fields {
@@ -311,14 +339,36 @@ mutation GenerateSupportingDocumentUploadUrl($input: GenerateSupportingDocumentU
         url
       }
     }
+    ... on Rejection {
+      message
+    }
   }
 }
 
-mutation DeleteSupportingDocument($input: DeleteSupportingDocumentInput!) {
-  deleteSupportingDocument(input: $input) {
+mutation DeletePublicPortalSupportingDocument($input: DeletePublicPortalSupportingDocumentInput!) {
+  deletePublicPortalSupportingDocument(input: $input) {
     __typename
-    ... on DeleteSupportingDocumentSuccessPayload {
+    ... on DeletePublicPortalSupportingDocumentSuccessPayload {
       id
+    }
+    ... on Rejection {
+      message
+    }
+  }
+}
+
+mutation RequestPublicPortalSupportingDocumentCollectionReview(
+  $input: RequestPublicPortalSupportingDocumentCollectionReviewInput!
+) {
+  requestPublicPortalSupportingDocumentCollectionReview(input: $input) {
+    __typename
+    ... on RequestPublicPortalSupportingDocumentCollectionReviewSuccessPayload {
+      supportingDocumentCollection {
+        id
+        statusInfo {
+          status
+        }
+      }
     }
     ... on Rejection {
       message

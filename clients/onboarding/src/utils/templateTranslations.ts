@@ -1,5 +1,6 @@
 import { ClientError } from "@bloodyowl/graphql-client";
 import { CountryCCA3 } from "@swan-io/shared-business/src/constants/countries";
+import { showToast } from "@swan-io/shared-business/src/state/toasts";
 import { SupportedLanguage, translateError } from "@swan-io/shared-business/src/utils/i18n";
 import { match, P } from "ts-pattern";
 import { CompanyType } from "../graphql/unauthenticated";
@@ -23,6 +24,8 @@ export type OnboardingMutationError =
   | { __typename: "SupportingDocumentNotFoundRejection" }
   | { __typename: "SupportingDocumentStatusDoesNotAllowDeletionRejection" }
   | { __typename: "PublicSupportingDocumentCollectionStatusDoesNotAllowDeletionRejection" }
+  | { __typename: "SupportingDocumentCollectionNotFoundRejection" }
+  | { __typename: "SupportingDocumentCollectionStatusNotAllowedRejection" }
   | { __typename: "SupportingDocumentUploadNotAllowedRejection" };
 
 export const getUpdateOnboardingError = (
@@ -62,6 +65,9 @@ export const getUpdateOnboardingError = (
       };
     });
 };
+
+export const showOnboardingMutationError = (error: OnboardingMutationError) =>
+  showToast({ variant: "error", error, ...getUpdateOnboardingError(error) });
 
 export const getRegistrationNumberName = (
   country: CountryCCA3,

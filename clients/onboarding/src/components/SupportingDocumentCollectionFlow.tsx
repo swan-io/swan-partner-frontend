@@ -17,19 +17,18 @@ import {
   toDocumentPurposes,
 } from "@swan-io/shared-business/src/components/SupportingDocumentCollection";
 import { showToast } from "@swan-io/shared-business/src/state/toasts";
-import { SwanFile } from "@swan-io/shared-business/src/utils/SwanFile";
-import { ReactNode, useCallback, useRef } from "react";
+import { ReactNode, useRef } from "react";
 import { match, P } from "ts-pattern";
 import {
-  DeleteSupportingDocumentDocument,
-  GenerateSupportingDocumentUploadUrlDocument,
-  RequestSupportingDocumentCollectionReviewDocument,
-  SupportingDocumentCollectionDocument,
+  PublicSupportingDocumentCollectionDocument,
+  RequestPublicPortalSupportingDocumentCollectionReviewDocument,
   SupportingDocumentPurposeEnum,
-} from "../graphql/unauthenticated";
+} from "../graphql/partner";
+import { usePublicPortalSupportingDocuments } from "../hooks/usePublicPortalSupportingDocuments";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { locale, t } from "../utils/i18n";
 import { Router } from "../utils/routes";
+import { showOnboardingMutationError } from "../utils/templateTranslations";
 import { ErrorView } from "./ErrorView";
 import { OnboardingFooter } from "./OnboardingFooter";
 import { OnboardingHeader } from "./OnboardingHeader";
@@ -53,47 +52,18 @@ export const SupportingDocumentCollectionFlow = ({ supportingDocumentCollectionI
     "SupportingDocumentCollectionRoot",
     "SupportingDocumentCollectionSuccess",
   ]);
-  const [data] = useQuery(SupportingDocumentCollectionDocument, { supportingDocumentCollectionId });
-
-  const [generateSupportingDocumentUploadUrl] = useMutation(
-    GenerateSupportingDocumentUploadUrlDocument,
+  const [data] = useQuery(PublicSupportingDocumentCollectionDocument, {
+    supportingDocumentCollectionId,
+  });
+  const { generateUpload, onRemoveFile } = usePublicPortalSupportingDocuments({
+    supportingDocumentCollectionId,
+  });
+  const [requestReview, reviewRequest] = useMutation(
+    RequestPublicPortalSupportingDocumentCollectionReviewDocument,
   );
-  const [deleteSupportingDocument] = useMutation(DeleteSupportingDocumentDocument);
-  const [
-    requestSupportingDocumentCollectionReviewDocument,
-    supportingDocumentCollectionReviewDocumentRequest,
-  ] = useMutation(RequestSupportingDocumentCollectionReviewDocument);
 
   const supportingDocumentCollectionRef =
     useRef<SupportingDocumentCollectionRef<SupportingDocumentPurposeEnum>>(null);
-
-  const generateUpload = ({
-    fileName,
-    purpose,
-  }: {
-    fileName: string;
-    purpose: SupportingDocumentPurposeEnum;
-  }) => {
-    return generateSupportingDocumentUploadUrl({
-      input: {
-        supportingDocumentCollectionId,
-        supportingDocumentPurpose: purpose,
-        filename: fileName,
-      },
-    })
-      .mapOk(data => data.generateSupportingDocumentUploadUrl)
-      .mapOkToResult(filterRejectionsToResult)
-      .mapOk(({ upload, supportingDocumentId }) => ({ upload, id: supportingDocumentId }));
-  };
-
-  const onRemoveFile = useCallback(
-    (file: SwanFile) => {
-      return deleteSupportingDocument({ input: { id: file.id } })
-        .mapOk(data => data.deleteSupportingDocument)
-        .mapOkToResult(filterRejectionsToResult);
-    },
-    [deleteSupportingDocument],
-  );
 
   const onPressNext = ({ force } = { force: false }) => {
     const supportingDocumentCollection = supportingDocumentCollectionRef.current;
@@ -101,16 +71,13 @@ export const SupportingDocumentCollectionFlow = ({ supportingDocumentCollectionI
       return;
     }
     if (force || supportingDocumentCollection.areAllRequiredDocumentsFilled()) {
-      requestSupportingDocumentCollectionReviewDocument({
-        input: {
-          supportingDocumentCollectionId,
-        },
-      })
-        .mapOk(data => data.requestSupportingDocumentCollectionReview)
+      requestReview({ input: { supportingDocumentCollectionId } })
+        .mapOk(data => data.requestPublicPortalSupportingDocumentCollectionReview)
         .mapOkToResult(filterRejectionsToResult)
         .tapOk(() => {
           Router.push("SupportingDocumentCollectionSuccess", { supportingDocumentCollectionId });
-        });
+        })
+        .tapError(showOnboardingMutationError);
     } else {
       showToast({
         variant: "error",
@@ -126,7 +93,7 @@ export const SupportingDocumentCollectionFlow = ({ supportingDocumentCollectionI
     .with(
       AsyncData.P.Done(
         Result.P.Ok({
-          supportingDocumentCollection: P.select(P.nonNullable),
+          publicSupportingDocumentCollection: P.select(P.nonNullable),
         }),
       ),
       supportingDocumentCollection => {
@@ -239,19 +206,15 @@ export const SupportingDocumentCollectionFlow = ({ supportingDocumentCollectionI
                                 {
                                   supportingDocumentCollection: {
                                     type: "Onboarding",
-                                    accountHolder: { name: P.nonNullable },
+                                    accountHolderName: P.nonNullable,
                                   },
                                 },
-                                ({
-                                  supportingDocumentCollection: {
-                                    accountHolder: { name },
-                                  },
-                                }) => (
+                                ({ supportingDocumentCollection: { accountHolderName } }) => (
                                   <>
                                     <Space height={small ? 24 : 32} />
                                     <LakeText>
                                       {t("supportingDocumentCollection.onboarding.intro", {
-                                        accountHolderName: name,
+                                        accountHolderName,
                                       })}
                                     </LakeText>
                                   </>
@@ -261,19 +224,15 @@ export const SupportingDocumentCollectionFlow = ({ supportingDocumentCollectionI
                                 {
                                   supportingDocumentCollection: {
                                     type: "Merchant",
-                                    accountHolder: { name: P.nonNullable },
+                                    accountHolderName: P.nonNullable,
                                   },
                                 },
-                                ({
-                                  supportingDocumentCollection: {
-                                    accountHolder: { name },
-                                  },
-                                }) => (
+                                ({ supportingDocumentCollection: { accountHolderName } }) => (
                                   <>
                                     <Space height={small ? 24 : 32} />
                                     <LakeText>
                                       {t("supportingDocumentCollection.merchant.intro", {
-                                        accountHolderName: name,
+                                        accountHolderName,
                                       })}
                                     </LakeText>
                                   </>
@@ -304,7 +263,7 @@ export const SupportingDocumentCollectionFlow = ({ supportingDocumentCollectionI
                     <OnboardingFooter
                       onNext={onPressNext}
                       nextLabel="common.submit"
-                      loading={supportingDocumentCollectionReviewDocumentRequest.isLoading()}
+                      loading={reviewRequest.isLoading()}
                     />
                   </OnboardingStepContent>
                 );

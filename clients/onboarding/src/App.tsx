@@ -364,7 +364,7 @@ const Routing = () => {
         .with(
           { name: "SupportingDocumentCollectionArea" },
           ({ params: { supportingDocumentCollectionId } }) => (
-            <ClientContext.Provider value={client}>
+            <ClientContext.Provider value={partnerClient}>
               <SupportingDocumentCollectionFlow
                 supportingDocumentCollectionId={supportingDocumentCollectionId}
               />

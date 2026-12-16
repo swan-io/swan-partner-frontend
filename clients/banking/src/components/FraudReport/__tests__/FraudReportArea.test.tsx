@@ -279,13 +279,13 @@ describe("FraudReportArea", () => {
 
     await user.click(await screen.findByRole("button", { name: "Start" }));
     await waitFor(() => {
-      expect(posthogLogger.event).toHaveBeenCalledWith("fraudReport.started", {});
+      expect(posthogLogger.event).toHaveBeenCalledWith("fraud_report:report_start", {});
     });
 
     await user.click(await screen.findByText("Yes"));
     await user.click(screen.getByRole("button", { name: "Continue" }));
     await screen.findByRole("button", { name: "Select transactions" });
-    expect(posthogLogger.event).toHaveBeenLastCalledWith("fraudReport.stepDone", {
+    expect(posthogLogger.event).toHaveBeenLastCalledWith("fraud_report:step_complete", {
       step: "Victim",
     });
     expect(posthogLogger.event).toHaveBeenCalledTimes(2);

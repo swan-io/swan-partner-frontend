@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.57.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.56.0...v1.57.0) (2026-12-16)
+
+
+### Features
+
+* **banking:** bump Lake to 18.12.0 and align the fraud report page with the final Figma (FRONT-2598) (#119) ([4afa868](https://github.com/swan-io/swan-partner-frontend/commit/4afa8687ca5de956e1af4f0e61c04190332bc56e))
+* **onboarding:** use the public portal supporting document operations in the portal and account admin change (FRONT-2507) (#122) ([c31c970](https://github.com/swan-io/swan-partner-frontend/commit/c31c97025129f775375fa69c5dd9ad1d07d832b7))
+* **payment:** load the payment page with unauthenticatedMerchantPaymentLink (FRONT-2608) (#121) ([c00d049](https://github.com/swan-io/swan-partner-frontend/commit/c00d04981830bde5e2de84bd79d870d5f1888f7b))
+
+
+### Bug Fixes
+
+* **banking:** follow PostHog's naming convention for fraud report events (#123) ([29edb88](https://github.com/swan-io/swan-partner-frontend/commit/29edb883b4e1a38533e05a2ee1cd9c5db321e937))
+
+
+### Miscellaneous Chores
+
+* **banking:** bump Lake to 18.12.1 for the fraud_report event names ([29edb88](https://github.com/swan-io/swan-partner-frontend/commit/29edb883b4e1a38533e05a2ee1cd9c5db321e937))
+
 ## [1.56.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.55.0...v1.56.0) (2026-12-15)
 
 

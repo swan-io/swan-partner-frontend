@@ -32,6 +32,13 @@ let projectId: Future<
 >;
 let projectIdFailed = false;
 
+const isUnauthenticatedContextError = (error: unknown) =>
+  match(error)
+    .with({ payload: { response: { errors: P.array({ message: P.string }).select() } } }, errors =>
+      errors.some(({ message }) => message.includes("Unauthenticated context forbidden")),
+    )
+    .otherwise(() => false);
+
 export const getProjectId = (log: FastifyBaseLogger) => {
   if (projectId != null && !projectIdFailed) {
     return projectId;
@@ -44,11 +51,14 @@ export const getProjectId = (log: FastifyBaseLogger) => {
     )
     .mapOk(({ projectInfo: { id } }) => id)
     .tapError(error => {
-      // We retry only if the error isn't related with request context
-      if (!error.message.includes("context forbidden")) {
+      // Multi-project (Swan mode) client credentials have no project: the failure is
+      // permanent and expected (`/env.js` reads it as IS_SWAN_MODE), so it is not retried
+      if (isUnauthenticatedContextError(error)) {
+        log.info(error, "No project ID for these client credentials, serving in Swan mode");
+      } else {
         projectIdFailed = true;
+        log.error(error, "Failed to get project ID");
       }
-      log.error(error, "Failed to get project ID");
     });
 
   return projectId;

@@ -1,5 +1,7 @@
 import { Future, Result } from "@bloodyowl/boxed";
 import { fastify } from "fastify";
+import type { GraphQLError } from "graphql";
+import { ClientError } from "graphql-request";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 const { ProjectId } = vi.hoisted(() => ({ ProjectId: vi.fn() }));
@@ -39,6 +41,20 @@ afterEach(() => {
   ProjectId.mockReset();
 });
 
+const graphqlError = (message: string) => {
+  const errors = [{ message, extensions: { code: "Forbidden" } } as unknown as GraphQLError];
+  return new ClientError(
+    {
+      data: null,
+      errors,
+      status: 200,
+      headers: new Headers(),
+      body: JSON.stringify({ data: null, errors }),
+    },
+    { query: "query ProjectId { projectInfo { id } }" },
+  );
+};
+
 const createLogger = () => {
   const lines: string[] = [];
   const { log } = fastify({
@@ -48,7 +64,7 @@ const createLogger = () => {
 };
 
 test("getProjectId logs a failure as one JSON error line through the given logger", async () => {
-  ProjectId.mockRejectedValue(new Error("Execution in Unauthenticated context forbidden"));
+  ProjectId.mockRejectedValue(new Error("socket hang up"));
   const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
   const { getProjectId } = await import("../partner.js");
   const { log, lines } = createLogger();
@@ -67,7 +83,7 @@ test("getProjectId logs a failure as one JSON error line through the given logge
       message: "Server error",
       tag: "ServerError",
       stack: expect.any(String),
-      payload: { message: "Execution in Unauthenticated context forbidden" },
+      payload: { message: "socket hang up" },
     },
   });
 });
@@ -81,4 +97,41 @@ test("getProjectId logs nothing when the project ID is fetched", async () => {
 
   expect(result).toEqual(Result.Ok("project-id"));
   expect(lines).toHaveLength(0);
+});
+
+test("getProjectId caches an unauthenticated context failure and logs it once at info level", async () => {
+  ProjectId.mockRejectedValue(graphqlError("Execution in Unauthenticated context forbidden"));
+  const { getProjectId } = await import("../partner.js");
+  const { log, lines } = createLogger();
+
+  const first = await getProjectId(log);
+  const second = await getProjectId(log);
+
+  expect(first.isError()).toBe(true);
+  expect(second.isError()).toBe(true);
+  expect(ProjectId).toHaveBeenCalledTimes(1);
+  expect(lines).toHaveLength(1);
+  expect(JSON.parse(lines[0] ?? "")).toMatchObject({
+    level: 30,
+    msg: "No project ID for these client credentials, serving in Swan mode",
+  });
+});
+
+test.each([
+  ["another GraphQL error", graphqlError("Internal server error")],
+  ["another context forbidden error", graphqlError("Execution in User context forbidden")],
+  ["a network error", new Error("socket hang up")],
+])("getProjectId retries %s and logs each one as an error", async (_, error) => {
+  ProjectId.mockRejectedValue(error);
+  const { getProjectId } = await import("../partner.js");
+  const { log, lines } = createLogger();
+
+  await getProjectId(log);
+  await getProjectId(log);
+
+  expect(ProjectId).toHaveBeenCalledTimes(2);
+  expect(lines.map(line => JSON.parse(line))).toMatchObject([
+    { level: 50, msg: "Failed to get project ID" },
+    { level: 50, msg: "Failed to get project ID" },
+  ]);
 });

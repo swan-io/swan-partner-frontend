@@ -51,6 +51,7 @@ import { env } from "./env";
 import { replyWithAuthError, replyWithError } from "./error";
 import { isRouteAllowedForApp } from "./utils/allowedApps";
 import { evaluateFlags } from "./utils/flags";
+import { requireJsonBody } from "./utils/jsonBody";
 
 const packageJson = JSON.parse(
   fs.readFileSync(path.join(__dirname, "../package.json"), "utf-8"),
@@ -108,6 +109,10 @@ declare module "fastify" {
      * Apps whose host can call the route. Leave it out to serve the route on every host.
      */
     allowedApps?: readonly AppName[];
+    /**
+     * Answer 415 to a body that isn't JSON. Set it on every route that proxies a GraphQL API.
+     */
+    requireJson?: boolean;
   }
 }
 
@@ -235,6 +240,9 @@ export const start = async (config: AppConfig) => {
       path: "/",
       secure: env.BANKING_URL.startsWith("https"),
       httpOnly: true,
+      // Kept off requests that another site's page starts (form POSTs, iframes, fetch);
+      // still sent on top-level navigations, so the OAuth callback and email links work
+      sameSite: "lax",
       domain: `.${new URL(env.BANKING_URL).hostname}`,
     },
   });
@@ -399,6 +407,12 @@ export const start = async (config: AppConfig) => {
   });
 
   /**
+   * Refuses non-JSON bodies on the routes flagged `requireJson`.
+   * Runs before the session hooks so a refused request doesn't refresh tokens.
+   */
+  app.addHook("onRequest", requireJsonBody);
+
+  /**
    * Try to refresh the tokens if expired or expiring soon
    */
   app.addHook("onRequest", (request, reply, done) => {
@@ -517,7 +531,7 @@ export const start = async (config: AppConfig) => {
    */
   app.post(
     "/api/unauthenticated",
-    { config: { allowedApps: ["banking", "payment"] } },
+    { config: { requireJson: true, allowedApps: ["banking", "payment"] } },
     async (_request, reply) => {
       return reply.from(env.UNAUTHENTICATED_API_URL);
     },
@@ -528,7 +542,7 @@ export const start = async (config: AppConfig) => {
    */
   app.post(
     "/api/partner",
-    { config: { allowedApps: ["banking", "onboarding"] } },
+    { config: { requireJson: true, allowedApps: ["banking", "onboarding"] } },
     async (request, reply) => {
       return reply.from(env.PARTNER_API_URL, {
         rewriteRequestHeaders: (_req, headers) => ({
@@ -546,7 +560,7 @@ export const start = async (config: AppConfig) => {
    */
   app.post(
     "/api/partner-admin",
-    { config: { allowedApps: ["banking"] } },
+    { config: { requireJson: true, allowedApps: ["banking"] } },
     async (request, reply) => {
       return reply.from(env.PARTNER_ADMIN_API_URL, {
         rewriteRequestHeaders: (_req, headers) => ({

@@ -65,7 +65,7 @@ start({
   ({ app, ports }) => {
     app.post<{ Params: { projectId: string } }>(
       "/api/projects/:projectId/partner",
-      { config: { allowedApps: ["banking", "onboarding"] } },
+      { config: { requireJson: true, allowedApps: ["banking", "onboarding"] } },
       async (request, reply) => {
         const isLive = env.OAUTH_CLIENT_ID.startsWith("LIVE_");
         if (isLive) {
@@ -177,7 +177,7 @@ start({
 
     app.post<{ Params: { projectId: string } }>(
       "/api/projects/:projectId/partner-admin",
-      { config: { allowedApps: ["banking"] } },
+      { config: { requireJson: true, allowedApps: ["banking"] } },
       async (request, reply) => {
         const isLive = env.OAUTH_CLIENT_ID.startsWith("LIVE_");
         if (isLive) {

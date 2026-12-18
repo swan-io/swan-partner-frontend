@@ -68,8 +68,11 @@ const startApp = async () => {
   return app;
 };
 
+// POSTs send JSON, as the apps do: the GraphQL proxies refuse any other body
+const JSON_HEADERS = { "content-type": "application/json" };
+
 const call = (app: FastifyInstance, method: "GET" | "POST", url: string, host: string) =>
-  app.inject({ method, url, headers: { host } });
+  app.inject({ method, url, headers: { host, ...(method === "POST" ? JSON_HEADERS : {}) } });
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -137,7 +140,7 @@ describe("with one hostname per app", () => {
     const refused = await app.inject({
       method: "POST",
       url: "/api/partner",
-      headers: { host: HOSTS.payment, cookie },
+      headers: { host: HOSTS.payment, cookie, ...JSON_HEADERS },
     });
     expect(refused.statusCode).toBe(404);
     expect(refreshAccessToken).not.toHaveBeenCalled();
@@ -146,7 +149,7 @@ describe("with one hostname per app", () => {
     const allowed = await app.inject({
       method: "POST",
       url: "/api/partner",
-      headers: { host: HOSTS.banking, cookie },
+      headers: { host: HOSTS.banking, cookie, ...JSON_HEADERS },
     });
     expect(allowed.statusCode).toBe(REACHED);
     expect(refreshAccessToken).toHaveBeenCalledOnce();

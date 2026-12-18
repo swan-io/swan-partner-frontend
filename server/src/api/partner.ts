@@ -1,4 +1,5 @@
 import { Future, Result } from "@bloodyowl/boxed";
+import type { FastifyBaseLogger } from "fastify";
 import { GraphQLClient } from "graphql-request";
 import { match, P } from "ts-pattern";
 import { env } from "../env";
@@ -31,7 +32,7 @@ let projectId: Future<
 >;
 let projectIdFailed = false;
 
-export const getProjectId = () => {
+export const getProjectId = (log: FastifyBaseLogger) => {
   if (projectId != null && !projectIdFailed) {
     return projectId;
   }
@@ -47,7 +48,7 @@ export const getProjectId = () => {
       if (!error.message.includes("context forbidden")) {
         projectIdFailed = true;
       }
-      console.error("Failed to get project ID", error);
+      log.error(error, "Failed to get project ID");
     });
 
   return projectId;

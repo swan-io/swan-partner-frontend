@@ -568,7 +568,7 @@ export const start = async (config: AppConfig) => {
     { config: { allowedApps: ["onboarding"] } },
     async (request, reply) => {
       const accountCountry = parseAccountCountry(request.query.accountCountry);
-      const projectId = await getProjectId();
+      const projectId = await getProjectId(request.log);
       const isOnboardingV2 = request.query.v2 === "true";
 
       return Future.value(Result.allFromDict({ accountCountry, projectId }))
@@ -621,7 +621,7 @@ export const start = async (config: AppConfig) => {
     { config: { allowedApps: ["onboarding"] } },
     async (request, reply) => {
       const accountCountry = parseAccountCountry(request.query.accountCountry);
-      const projectId = await getProjectId();
+      const projectId = await getProjectId(request.log);
       const isOnboardingV2 = request.query.v2 === "true";
 
       return Future.value(Result.allFromDict({ accountCountry, projectId }))
@@ -1180,8 +1180,8 @@ export const start = async (config: AppConfig) => {
    * Exposes environement variables to the client apps at runtime.
    * The client simply has to load `<script src="/env.js"></script>`
    */
-  app.get("/env.js", async (_request, reply) => {
-    const projectId = await getProjectId();
+  app.get("/env.js", async (request, reply) => {
+    const projectId = await getProjectId(request.log);
     const data = {
       VERSION: packageJson.version,
       SWAN_ENVIRONMENT:

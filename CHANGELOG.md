@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.57.1](https://github.com/swan-io/swan-partner-frontend/compare/v1.57.0...v1.57.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **server:** cache the expected Swan mode project ID failure instead of retrying it (FRONT-2591) (#128) ([6a2911b](https://github.com/swan-io/swan-partner-frontend/commit/6a2911bb9093c2761ddc2e7c0321a46bce3117e1))
+* **server:** log getProjectId failures through the request logger (FRONT-2617) (#126) ([a58b168](https://github.com/swan-io/swan-partner-frontend/commit/a58b1687a98e68c685188d5921f8339f2657798f))
+
+
+### Continuous Integration
+
+* repin reusable-workflows to v5.10.2 (#124) (2bec6d9)
+
 ## [1.57.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.56.0...v1.57.0) (2026-12-16)
 
 

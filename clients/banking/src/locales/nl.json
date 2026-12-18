@@ -615,7 +615,7 @@
   "error.noAccount": "Je hebt geen rekening.",
   "error.pageNotFound": "Pagina niet gevonden",
   "form.optional": "optioneel",
-  "fraudReport.profile.description": "Als je een transactie niet hebt goedgekeurd, meld deze dan. Na het verzenden neemt ons team contact op met de persoon die de melding heeft gedaan.",
+  "fraudReport.profile.description": "Als je een transactie niet hebt geautoriseerd, meld dit dan. Zodra de melding is ingediend, neemt ons team contact op met de melder.",
   "fraudReport.profile.report": "Fraude melden",
   "fraudReport.profile.title": "Transacties melden",
   "fraudReport.transaction.report": "Deze transactie melden",

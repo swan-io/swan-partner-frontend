@@ -615,7 +615,7 @@
   "error.noAccount": "Sinulla ei ole tiliä.",
   "error.pageNotFound": "Sivua ei löydy",
   "form.optional": "valinnainen",
-  "fraudReport.profile.description": "Jos et hyväksynyt tapahtumaa, ilmoita siitä. Kun ilmoitus on lähetetty, tiimimme ottaa yhteyttä ilmoituksen tehneeseen henkilöön.",
+  "fraudReport.profile.description": "Jos et hyväksynyt tapahtumaa, ilmoita siitä. Kun ilmoitus on lähetetty, tiimimme ottaa yhteyttä ilmoituksen tehneeseen.",
   "fraudReport.profile.report": "Ilmoita petoksesta",
   "fraudReport.profile.title": "Ilmoita tapahtumista",
   "fraudReport.transaction.report": "Ilmoita tästä tapahtumasta",

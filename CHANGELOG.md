@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.57.2](https://github.com/swan-io/swan-partner-frontend/compare/v1.57.1...v1.57.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **server:** set SameSite on the session cookie and require JSON on GraphQL proxies (FRONT-2623) (#129) ([31ccce8](https://github.com/swan-io/swan-partner-frontend/commit/31ccce809a1f925a5b740ffd26ffa8ea1b042d5b))
+
+
+### Miscellaneous Chores
+
+* **i18n:** update translations (#125) ([1ea85c1](https://github.com/swan-io/swan-partner-frontend/commit/1ea85c19d69966b6bd83155d326ddddd1404a185))
+* **i18n:** update translations from localazy ([1ea85c1](https://github.com/swan-io/swan-partner-frontend/commit/1ea85c19d69966b6bd83155d326ddddd1404a185))
+
 ## [1.57.1](https://github.com/swan-io/swan-partner-frontend/compare/v1.57.0...v1.57.1) (2026-12-18)
 
 

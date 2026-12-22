@@ -537,6 +537,10 @@ export const AccountArea = ({
                                                 );
                                                 params.set("identificationLevel", "Auto");
                                                 params.set("email", email);
+                                                params.set(
+                                                  "identificationAccountMembershipId",
+                                                  accountMembershipId,
+                                                );
 
                                                 match(
                                                   projectConfiguration.map(
@@ -615,6 +619,10 @@ export const AccountArea = ({
                                                   Router.AccountRoot({ accountMembershipId }),
                                                 );
                                                 params.set("identificationLevel", "Auto");
+                                                params.set(
+                                                  "identificationAccountMembershipId",
+                                                  accountMembershipId,
+                                                );
                                                 if (statusInfo.emailVerifiedMatchError) {
                                                   params.set("email", email);
                                                 }

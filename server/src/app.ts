@@ -746,6 +746,7 @@ export const start = async (config: AppConfig) => {
         onboardingId,
         onboardingV2,
         accountMembershipId,
+        identificationAccountMembershipId,
         identificationLevel,
         projectId,
         email,
@@ -813,6 +814,10 @@ export const start = async (config: AppConfig) => {
         }))
         .otherwise(() => ({ id, type: "Redirect" as const, redirectTo }));
 
+      // `identificationAccountMembershipId` only gives the sign-up its membership context:
+      // unlike `accountMembershipId`, it doesn't bind the membership in the callback
+      const forwardedAccountMembershipId = accountMembershipId ?? identificationAccountMembershipId;
+
       request.session.options({
         maxAge: OAUTH_STATE_COOKIE_MAX_AGE,
       });
@@ -829,7 +834,9 @@ export const start = async (config: AppConfig) => {
             ...(onboardingId != null ? { onboardingId } : null),
             ...(identificationLevel != null ? { identificationLevel } : null),
             ...(projectId != null ? { projectId } : null),
-            ...(accountMembershipId != null ? { accountMembershipId } : null),
+            ...(forwardedAccountMembershipId != null
+              ? { accountMembershipId: forwardedAccountMembershipId }
+              : null),
             ...(fromDesktopIdentification === "true"
               ? { fromDesktopIdentification: "true" }
               : null),

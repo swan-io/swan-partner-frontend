@@ -41,6 +41,9 @@ const config = {
           // Please change this to your repo.
           editUrl: "https://github.com/swan-io/swan-partner-frontend/edit/main/docs/",
         },
+        // The docs have no blog. Its feed is also the only user of cheerio, which is incompatible with
+        // the domutils 4 override in package.json: check cheerio before enabling it.
+        blog: false,
         theme: {
           customCss: "./src/css/custom.css",
         },

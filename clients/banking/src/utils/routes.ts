@@ -29,10 +29,13 @@ const routes = {
     Area: "/*",
     Root: "/",
     Profile: "/profile",
-    // One route for the whole flow: the step lives in useFraudReportFlow, not in the URL
+    // `…/fraud-report/<case ID>/<step>`, read and written by shared-business's fraud report
+    // routing. The intro has no segment, and the case ID comes with the first save
     ...createGroup("FraudReport", "/fraud-report", {
       Area: "/*",
       Root: "/",
+      Segment: "/:segment",
+      CaseStep: "/:disputeCaseId/:step",
     }),
     ...createGroup("Activation", "/activation", {
       Area: "/*",
@@ -202,6 +205,12 @@ export const accountRoutes = [
   "AccountMembersArea",
   "AccountMerchantsArea",
   "AccountFraudReportArea",
+] as const satisfies RouteName[];
+
+export const fraudReportRoutes = [
+  "AccountFraudReportRoot",
+  "AccountFraudReportSegment",
+  "AccountFraudReportCaseStep",
 ] as const satisfies RouteName[];
 
 export const paymentRoutes = [

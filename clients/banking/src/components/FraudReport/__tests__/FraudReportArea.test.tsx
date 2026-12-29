@@ -1,10 +1,12 @@
 import { Option, Result } from "@bloodyowl/boxed";
 import { screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import userEvent, { UserEvent } from "@testing-library/user-event";
+import { replaceUnsafe } from "@zoontek/chicane";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PermissionProvider } from "../../../hooks/usePermissions";
 import {
   createMockClient,
+  goThroughHistory,
   ME,
   MEMBER_MANAGER,
   NO_FRAUD_REPORT_RIGHTS,
@@ -138,7 +140,6 @@ const createBackend = () =>
 
 const openFraudReport = ({ flag, rights = MEMBER_MANAGER }: { flag: boolean; rights?: Rights }) => {
   vi.mocked(useFlag).mockImplementation(name => name === "fraudReporting" && flag);
-  Router.replace("AccountFraudReportRoot", { accountMembershipId: ME });
 
   renderWithProviders(
     <PermissionProvider
@@ -156,8 +157,33 @@ const openFraudReport = ({ flag, rights = MEMBER_MANAGER }: { flag: boolean; rig
   );
 };
 
+const reportForGrace = async (user: UserEvent) => {
+  await user.click(await screen.findByRole("button", { name: "Start" }));
+  await user.click(await screen.findByText("No"));
+  await user.click(await screen.findByRole("button", { name: /Who are you reporting for/ }));
+  await user.click(await screen.findByText("Grace Hopper"));
+  await user.click(screen.getByRole("button", { name: "Continue" }));
+};
+
+const openPicker = async (user: UserEvent) => {
+  await user.click(await screen.findByRole("button", { name: "Select transactions" }));
+  return (await screen.findByText("Merchant grace")).closest<HTMLElement>(
+    "[role=dialog]",
+  ) as HTMLElement;
+};
+
+const saveCase = async (user: UserEvent, picker: HTMLElement) => {
+  await user.click(within(picker).getByRole("checkbox", { name: /Merchant grace/ }));
+  await user.click(within(picker).getByRole("button", { name: "Confirm selection" }));
+  await user.click(screen.getByRole("button", { name: "Continue" }));
+};
+
+const reportPath = Router.AccountFraudReportRoot({ accountMembershipId: ME });
+const path = () => window.location.pathname;
+
 describe("FraudReportArea", () => {
   beforeEach(() => {
+    Router.replace("AccountFraudReportRoot", { accountMembershipId: ME });
     vi.mocked(useFlag).mockReset();
     vi.mocked(posthogLogger.event).mockReset();
     vi.mocked(setPreferredLanguage).mockReset();
@@ -204,21 +230,12 @@ describe("FraudReportArea", () => {
     const user = userEvent.setup();
     openFraudReport({ flag: true });
 
-    await user.click(await screen.findByRole("button", { name: "Start" }));
-    await user.click(await screen.findByText("No"));
-    await user.click(await screen.findByRole("button", { name: /Who are you reporting for/ }));
-    await user.click(await screen.findByText("Grace Hopper"));
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await reportForGrace(user);
 
-    await user.click(await screen.findByRole("button", { name: "Select transactions" }));
-    const picker = (await screen.findByText("Merchant grace")).closest<HTMLElement>(
-      "[role=dialog]",
-    ) as HTMLElement;
+    const picker = await openPicker(user);
     expect(within(picker).queryByText("Merchant ada")).toBeNull();
 
-    await user.click(within(picker).getByRole("checkbox", { name: /Merchant grace/ }));
-    await user.click(within(picker).getByRole("button", { name: "Confirm selection" }));
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await saveCase(user, picker);
 
     expect(await screen.findByText("Describe what happened")).toBeDefined();
 
@@ -295,13 +312,76 @@ describe("FraudReportArea", () => {
     const user = userEvent.setup();
     openFraudReport({ flag: true, rights: { ...MEMBER_MANAGER, canManageCards: false } });
 
-    await user.click(await screen.findByRole("button", { name: "Start" }));
-    await user.click(await screen.findByText("No"));
-    await user.click(await screen.findByRole("button", { name: /Who are you reporting for/ }));
-    await user.click(await screen.findByText("Grace Hopper"));
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await reportForGrace(user);
 
     await user.click(await screen.findByRole("button", { name: "Select transactions" }));
     expect(await screen.findByText("Merchant grace")).toBeDefined();
+  });
+
+  // The flows that save a case take several seconds on a slow runner
+  describe("step URLs", { timeout: 15_000 }, () => {
+    it("gives each step its URL, and Back and Forward move between them with their answers", async () => {
+      const user = userEvent.setup();
+      openFraudReport({ flag: true });
+
+      await reportForGrace(user);
+      await screen.findByRole("button", { name: "Select transactions" });
+      expect(path()).toBe(`${reportPath}/transactions`);
+
+      await goThroughHistory("back");
+
+      const victim = await screen.findByRole("button", { name: /Who are you reporting for/ });
+      expect(within(victim).getByText("Grace Hopper")).toBeDefined();
+      expect(path()).toBe(`${reportPath}/victim`);
+
+      await goThroughHistory("forward");
+
+      expect(await screen.findByRole("button", { name: "Select transactions" })).toBeDefined();
+      expect(path()).toBe(`${reportPath}/transactions`);
+    });
+
+    it("adds the case ID to the URL once the case is saved, on earlier steps too", async () => {
+      const user = userEvent.setup();
+      openFraudReport({ flag: true });
+
+      await reportForGrace(user);
+      await saveCase(user, await openPicker(user));
+      await waitFor(() => expect(path()).toBe(`${reportPath}/case-1/incident`));
+      const length = window.history.length;
+
+      await goThroughHistory("back");
+      await waitFor(() => expect(path()).toBe(`${reportPath}/case-1/transactions`));
+      await goThroughHistory("forward");
+      await waitFor(() => expect(path()).toBe(`${reportPath}/case-1/incident`));
+      expect(window.history.length).toBe(length);
+    });
+
+    it.each([
+      ["a later step's", "review"],
+      ["an unknown", "unknown"],
+      ["a case's", "case-1/incident"],
+    ])("opens the intro on %s URL, as a reload can't reopen a report yet", async (_, segments) => {
+      replaceUnsafe(`${reportPath}/${segments}`);
+      openFraudReport({ flag: true });
+
+      expect(await screen.findByRole("button", { name: "Start" })).toBeDefined();
+      await waitFor(() => expect(path()).toBe(reportPath));
+    });
+
+    it("leaves the report from a later step without entries that Back would reopen", async () => {
+      const user = userEvent.setup();
+      Router.push("AccountProfile", { accountMembershipId: ME });
+      Router.push("AccountFraudReportRoot", { accountMembershipId: ME });
+      openFraudReport({ flag: true });
+
+      await reportForGrace(user);
+      await waitFor(() => expect(path()).toBe(`${reportPath}/transactions`));
+      await user.click(screen.getByRole("button", { name: "Close" }));
+      await waitFor(() => expect(path()).toBe("/membership-me/transactions"));
+
+      await goThroughHistory("back");
+
+      await waitFor(() => expect(path()).toBe("/membership-me/profile"));
+    });
   });
 });

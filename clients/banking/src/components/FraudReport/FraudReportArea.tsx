@@ -21,12 +21,16 @@ import {
   spacings,
 } from "@swan-io/lake/src/constants/design";
 import { isNotNullish } from "@swan-io/lake/src/utils/nullish";
-import { FraudReport } from "@swan-io/shared-business/src/components/FraudReport/FraudReport";
+import {
+  FraudReport,
+  FraudReportStepUrl,
+} from "@swan-io/shared-business/src/components/FraudReport/FraudReport";
 import { TransactionPicker } from "@swan-io/shared-business/src/components/FraudReport/TransactionPicker";
 import { FraudReportTransactionPickerProps } from "@swan-io/shared-business/src/components/FraudReport/TransactionsStep";
 import { useFraudReportFlow } from "@swan-io/shared-business/src/hooks/useFraudReportFlow";
 import { showToast } from "@swan-io/shared-business/src/state/toasts";
 import { toFraudReportAnalyticsEvent } from "@swan-io/shared-business/src/utils/fraudReport/analytics";
+import { parseFraudReportUrlPath } from "@swan-io/shared-business/src/utils/fraudReport/routing";
 import { translateError } from "@swan-io/shared-business/src/utils/i18n";
 import { useContext, useEffect, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
@@ -38,7 +42,7 @@ import { hasFraudReportPermission } from "../../utils/fraudReport";
 import { createFraudReportApi } from "../../utils/fraudReportApi";
 import { languages, locale, setPreferredLanguage, t } from "../../utils/i18n";
 import { posthogLogger } from "../../utils/logger";
-import { Router } from "../../utils/routes";
+import { fraudReportRoutes, Router } from "../../utils/routes";
 import { logger } from "../../utils/tracing";
 import { ErrorView } from "../ErrorView";
 import { useFraudReportMembers } from "./useFraudReportMembers";
@@ -153,20 +157,48 @@ const FraudReportPage = ({
   const api = useMemo(() => createFraudReportApi(client), [client]);
   const { canReportFraudForOtherMember, canReadTransaction } = usePermissions();
   const members = useFraudReportMembers({ accountId, accountMembershipId });
+  const route = Router.useRoute(fraudReportRoutes);
 
   const flow = useFraudReportFlow({
     api,
     canReportForOthers: canReportFraudForOtherMember,
+    // When Back leaves the report, the URL has already moved: a push would let a second Back reopen it
     onExit: () =>
       canReadTransaction
-        ? Router.push("AccountTransactionsListRoot", { accountMembershipId })
-        : Router.push("AccountRoot", { accountMembershipId }),
+        ? Router.replace("AccountTransactionsListRoot", { accountMembershipId })
+        : Router.replace("AccountRoot", { accountMembershipId }),
     // Product analytics only: these events aren't needed in Faro, so not through logger.event
     onEvent: event => {
       const { name, properties } = toFraudReportAnalyticsEvent(event);
       posthogLogger.event(name, properties);
     },
   });
+
+  // The case ID is in the URL, but a reload doesn't reopen its report yet: it starts over
+  const stepUrl: FraudReportStepUrl = {
+    ...parseFraudReportUrlPath(
+      match(route)
+        .with({ name: "AccountFraudReportSegment" }, ({ params }) => [params.segment])
+        .with({ name: "AccountFraudReportCaseStep" }, ({ params }) => [
+          params.disputeCaseId,
+          params.step,
+        ])
+        .otherwise(() => []),
+    ),
+    getStepUrl: (step, disputeCaseId) =>
+      match({ step, disputeCaseId })
+        .with({ step: P.string, disputeCaseId: P.string }, ({ step, disputeCaseId }) =>
+          Router.AccountFraudReportCaseStep({ accountMembershipId, disputeCaseId, step }),
+        )
+        .with({ step: P.string }, ({ step }) =>
+          Router.AccountFraudReportSegment({ accountMembershipId, segment: step }),
+        )
+        // Lake reads a lone segment that names no step as a case ID
+        .with({ disputeCaseId: P.string }, ({ disputeCaseId }) =>
+          Router.AccountFraudReportSegment({ accountMembershipId, segment: disputeCaseId }),
+        )
+        .otherwise(() => Router.AccountFraudReportRoot({ accountMembershipId })),
+  };
 
   return (
     <WithPartnerAccentColor color={accentColor}>
@@ -235,6 +267,7 @@ const FraudReportPage = ({
                         api={api}
                         accountMemberships={accountMemberships}
                         currentAccountMembership={currentAccountMembership}
+                        stepUrl={stepUrl}
                         renderPicker={props => (
                           <FraudReportTransactionPicker
                             {...props}
@@ -263,12 +296,10 @@ const FraudReportPage = ({
 
 export const FraudReportArea = (props: Props) => {
   const isFraudReportingActive = useFlag("fraudReporting");
-  const route = Router.useRoute(["AccountFraudReportRoot"]);
+  const route = Router.useRoute(fraudReportRoutes);
   const permissions = usePermissions();
 
-  return isFraudReportingActive &&
-    hasFraudReportPermission(permissions) &&
-    route?.name === "AccountFraudReportRoot" ? (
+  return isFraudReportingActive && hasFraudReportPermission(permissions) && route != null ? (
     <FraudReportPage {...props} />
   ) : (
     <NotFoundPage />

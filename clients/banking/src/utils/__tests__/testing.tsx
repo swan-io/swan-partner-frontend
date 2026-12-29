@@ -2,7 +2,7 @@ import { Future, Result } from "@bloodyowl/boxed";
 import { Client, ClientContext, ClientError } from "@bloodyowl/graphql-client";
 import { ToastStack } from "@swan-io/shared-business/src/components/ToastStack";
 import { hideToast, useToasts } from "@swan-io/shared-business/src/state/toasts";
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { GraphQLError } from "graphql";
 import { ReactElement } from "react";
 import { afterEach } from "vitest";
@@ -82,6 +82,21 @@ export const renderWithProviders = (ui: ReactElement, { client }: Options) =>
       <Toasts />
     </ClientContext.Provider>,
   );
+
+// jsdom moves through history asynchronously: waiting for the move inside `act` lets the page
+// follow the new URL before the test reads it, however slow the machine
+export const goThroughHistory = (move: "back" | "forward") =>
+  act(async () => {
+    const moved = new Promise(resolve =>
+      window.addEventListener("popstate", resolve, { once: true }),
+    );
+    if (move === "back") {
+      window.history.back();
+    } else {
+      window.history.forward();
+    }
+    await moved;
+  });
 
 export const ME = "membership-me";
 

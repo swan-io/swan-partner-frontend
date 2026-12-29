@@ -1,53 +1,3 @@
-type Query {
-  onboardingInfo(id: ID!): OnboardingInfo @deprecated(reason: "Use `publicAccountHolderOnboarding`")
-
-  """Returns a supporting document collection from its id."""
-  supportingDocumentCollection(id: ID!): SupportingDocumentCollection @deprecated(reason: "Use `publicSupportingDocumentCollection` instead.")
-  cardInfos(input: CardInfosInput!): CardInfos
-  cardPINInfos(input: CardPINInfosInput!): CardPINInfos
-  choosePinDetails(input: ChoosePinDetailsInput!): ChoosePinDetails
-  projectInfoById(id: ID!): ProjectInfo!
-
-  """Return a merchant payment link by id"""
-  merchantPaymentLink(id: ID!): MerchantPaymentLink @deprecated(reason: "Use unauthenticatedMerchantPaymentLink instead")
-
-  """Return a merchant payment link by id with restricted data"""
-  unauthenticatedMerchantPaymentLink(id: ID!): UnauthenticatedMerchantPaymentLink
-
-  """Return the list of CCA3 non-EEA countries"""
-  nonEEACountries: [CCA3!]!
-}
-
-type Mutation {
-  """
-  Delete a supporting document, in case uploaded file is not what was wanted. This action can not be undone.
-  
-  This mutation can only be used on an "Uploaded" supporting document of a "WaitingForDocument" supporting document collection.
-  """
-  deleteSupportingDocument(input: DeleteSupportingDocumentInput!): DeleteSupportingDocumentPayload! @deprecated(reason: "Use `deletePublicPortalSupportingDocument` or `deletePublicOnboardingSupportingDocument` instead.")
-
-  """
-  Generate and return a presigned URL to upload a unique file for the supporting document collection
-  """
-  generateSupportingDocumentUploadUrl(input: GenerateSupportingDocumentUploadUrlInput!): GenerateSupportingDocumentUploadUrlPayload! @deprecated(reason: "Use `generatePublicPortalSupportingDocumentUploadUrl` or `generatePublicOnboardingSupportingDocumentUploadUrl` instead.")
-  unauthenticatedOnboardPublicCompanyAccountHolder(input: UnauthenticatedOnboardPublicCompanyAccountHolderInput): UnauthenticatedOnboardPublicCompanyAccountHolderPayload! @deprecated(reason: "Use `createPublicCompanyAccountHolderOnboarding`")
-  unauthenticatedOnboardPublicIndividualAccountHolder(input: UnauthenticatedOnboardPublicIndividualAccountHolderInput): UnauthenticatedOnboardPublicIndividualAccountHolderPayload! @deprecated(reason: "Use `createPublicIndividualAccountHolderOnboarding`")
-
-  """
-  Ask for Swan's compliance team to review given supporting document collection.
-  """
-  requestSupportingDocumentCollectionReview(input: RequestSupportingDocumentCollectionReviewInput): RequestSupportingDocumentCollectionReviewPayload! @deprecated(reason: "Use `requestPublicPortalSupportingDocumentCollectionReview` instead.")
-  unauthenticatedUpdateCompanyOnboarding(input: UnauthenticatedUpdateCompanyOnboardingInput): UnauthenticatedUpdateCompanyOnboardingPayload! @deprecated(reason: "Use `updatePublicCompanyAccountHolderOnboarding`")
-  unauthenticatedUpdateIndividualOnboarding(input: UnauthenticatedUpdateIndividualOnboardingInput!): UnauthenticatedUpdateIndividualOnboardingPayload! @deprecated(reason: "Use `updatePublicIndividualAccountHolderOnboarding`")
-  unauthenticatedAddCardPaymentMandate(input: AddCardPaymentMandateInput!): AddCardPaymentMandatePayload!
-  addSepaDirectDebitPaymentMandateFromPaymentLink(input: AddSepaDirectDebitPaymentMandateFromPaymentLinkInput!): AddSepaDirectDebitPaymentMandateFromPaymentLinkPayload!
-  unauthenticatedInitiateMerchantCardPaymentFromPaymentLink(input: UnauthenticatedInitiateMerchantCardPaymentFromPaymentLinkInput!): UnauthenticatedInitiateMerchantCardPaymentFromPaymentLinkPayload!
-  unauthenticatedInitiateMerchantSddPaymentCollectionFromPaymentLink(input: UnauthenticatedInitiateMerchantSddPaymentCollectionFromPaymentLinkInput!): UnauthenticatedInitiateMerchantSddPaymentCollectionFromPaymentLinkPayload!
-
-  """Simulate the authorization of a card merchant payment"""
-  simulateIncomingOnlineCardAuthorization(input: SimulateIncomingOnlineCardAuthorizationInput!): SimulateIncomingOnlineCardAuthorizationPayload!
-}
-
 """Swan account number"""
 scalar AccountNumber
 
@@ -3143,6 +3093,36 @@ type AddressInfo {
   country: CCA3
 }
 
+type Mutation {
+  """
+  Delete a supporting document, in case uploaded file is not what was wanted. This action can not be undone.
+  
+  This mutation can only be used on an "Uploaded" supporting document of a "WaitingForDocument" supporting document collection.
+  """
+  deleteSupportingDocument(input: DeleteSupportingDocumentInput!): DeleteSupportingDocumentPayload! @deprecated(reason: "Use `deletePublicPortalSupportingDocument` or `deletePublicOnboardingSupportingDocument` instead.")
+
+  """
+  Generate and return a presigned URL to upload a unique file for the supporting document collection
+  """
+  generateSupportingDocumentUploadUrl(input: GenerateSupportingDocumentUploadUrlInput!): GenerateSupportingDocumentUploadUrlPayload! @deprecated(reason: "Use `generatePublicPortalSupportingDocumentUploadUrl` or `generatePublicOnboardingSupportingDocumentUploadUrl` instead.")
+  unauthenticatedOnboardPublicCompanyAccountHolder(input: UnauthenticatedOnboardPublicCompanyAccountHolderInput): UnauthenticatedOnboardPublicCompanyAccountHolderPayload! @deprecated(reason: "Use `createPublicCompanyAccountHolderOnboarding`")
+  unauthenticatedOnboardPublicIndividualAccountHolder(input: UnauthenticatedOnboardPublicIndividualAccountHolderInput): UnauthenticatedOnboardPublicIndividualAccountHolderPayload! @deprecated(reason: "Use `createPublicIndividualAccountHolderOnboarding`")
+
+  """
+  Ask for Swan's compliance team to review given supporting document collection.
+  """
+  requestSupportingDocumentCollectionReview(input: RequestSupportingDocumentCollectionReviewInput): RequestSupportingDocumentCollectionReviewPayload! @deprecated(reason: "Use `requestPublicPortalSupportingDocumentCollectionReview` instead.")
+  unauthenticatedUpdateCompanyOnboarding(input: UnauthenticatedUpdateCompanyOnboardingInput): UnauthenticatedUpdateCompanyOnboardingPayload! @deprecated(reason: "Use `updatePublicCompanyAccountHolderOnboarding`")
+  unauthenticatedUpdateIndividualOnboarding(input: UnauthenticatedUpdateIndividualOnboardingInput!): UnauthenticatedUpdateIndividualOnboardingPayload! @deprecated(reason: "Use `updatePublicIndividualAccountHolderOnboarding`")
+  unauthenticatedAddCardPaymentMandate(input: AddCardPaymentMandateInput!): AddCardPaymentMandatePayload!
+  addSepaDirectDebitPaymentMandateFromPaymentLink(input: AddSepaDirectDebitPaymentMandateFromPaymentLinkInput!): AddSepaDirectDebitPaymentMandateFromPaymentLinkPayload!
+  unauthenticatedInitiateMerchantCardPaymentFromPaymentLink(input: UnauthenticatedInitiateMerchantCardPaymentFromPaymentLinkInput!): UnauthenticatedInitiateMerchantCardPaymentFromPaymentLinkPayload!
+  unauthenticatedInitiateMerchantSddPaymentCollectionFromPaymentLink(input: UnauthenticatedInitiateMerchantSddPaymentCollectionFromPaymentLinkInput!): UnauthenticatedInitiateMerchantSddPaymentCollectionFromPaymentLinkPayload!
+
+  """Simulate the authorization of a card merchant payment"""
+  simulateIncomingOnlineCardAuthorization(input: SimulateIncomingOnlineCardAuthorizationInput!): SimulateIncomingOnlineCardAuthorizationPayload!
+}
+
 type DeleteSupportingDocumentSuccessPayload {
   id: String!
 }
@@ -3189,6 +3169,23 @@ type UnauthenticatedUpdateIndividualOnboardingSuccessPayload {
   onboarding: OnboardingInfo!
 }
 
+type Query {
+  onboardingInfo(id: ID!): OnboardingInfo @deprecated(reason: "Use `publicAccountHolderOnboarding`")
+
+  """Returns a supporting document collection from its id."""
+  supportingDocumentCollection(id: ID!): SupportingDocumentCollection @deprecated(reason: "Use `publicSupportingDocumentCollection` instead.")
+  cardInfos(input: CardInfosInput!): CardInfos
+  cardPINInfos(input: CardPINInfosInput!): CardPINInfos
+  choosePinDetails(input: ChoosePinDetailsInput!): ChoosePinDetails
+  projectInfoById(id: ID!): ProjectInfo!
+
+  """Return a merchant payment link by id with restricted data"""
+  unauthenticatedMerchantPaymentLink(id: ID!): UnauthenticatedMerchantPaymentLink
+
+  """Return the list of CCA3 non-EEA countries"""
+  nonEEACountries: [CCA3!]!
+}
+
 type Headquarters {
   town: String!
   zipCode: String!
@@ -3206,2788 +3203,6 @@ type CompanyInfo {
   vatNumber: String
   taxIdentificationNumber: String
   legalRepresentativePersonalAddress: AddressInformation
-}
-
-"""
-Relay Connection type, used to paginate list of element ([Learn More](https://docs.swan.io/api/pagination))
-"""
-interface Connection {
-  """Total number of element in the list"""
-  totalCount: Int!
-
-  """Information about the current, the previous and the next page"""
-  pageInfo: PageInfo!
-
-  """Edge list"""
-  edges: [Edge!]!
-}
-
-"""
-Edge type containing the node and cursor. The node is not defined in the interface because generic is not supported by GraphQL
-but all implementation contains its own node property according to the paginated type.
-"""
-interface Edge {
-  """Opaque identifier pointing to this node in the pagination mechanism"""
-  cursor: String!
-}
-
-interface Rejection {
-  message: String!
-}
-
-"""Base interface for account admin changes"""
-interface AccountAdminChangeBase {
-  """Unique identifier of the account admin change"""
-  id: ID!
-
-  """Account admin change status"""
-  status: AccountAdminChangeStatus!
-}
-
-"""Base interface for account holder onboarding"""
-interface AccountHolderOnboardingBase {
-  """Unique identifier of an onboarding"""
-  id: ID!
-
-  """Status (valid/invalid/finalized) and details of errors on fields"""
-  statusInfo: OnboardingStatusInfo!
-
-  """Supporting document collection related to onboarding"""
-  supportingDocumentCollection: SupportingDocumentCollection
-
-  """Creation timestamp of the onboarding"""
-  createdAt: DateTime!
-
-  """Last update timestamp of the onboarding"""
-  updatedAt: DateTime!
-
-  """Project information set in the dashboard"""
-  projectInfo: ProjectInfo!
-
-  """
-  OAuth parameters provided in order to redirect the user at the end of the flow
-  """
-  oAuthRedirectParameters: OAuthRedirectParameters
-
-  """
-  Redirect the legal representative of a new account holder to this URL to start the onboarding process
-  """
-  onboardingUrl: String
-
-  """Account opened after the onboarding is finalized"""
-  account: Account
-
-  """Swan Terms and Conditions URL"""
-  termsAndConditionsUrl: String!
-
-  """
-  Type of participation of this onboarding in a Capital Deposit case, `null` when the onboarding is not part of one
-  """
-  capitalDepositType: OnboardingCapitalDepositType
-}
-
-"""Account holder types."""
-interface AccountHolderInfo {
-  """Account holder type"""
-  type: AccountHolderType!
-
-  """Account holder name"""
-  name: String!
-}
-
-"""Account Holder Status Information"""
-interface AccountHolderStatusInfo {
-  """Status of the account holder."""
-  status: AccountHolderStatus!
-}
-
-"""Account Holder Verification Status Information"""
-interface AccountHolderVerificationStatusInfo {
-  """Verification Status of the account holder."""
-  status: VerificationStatus!
-}
-
-"""Status information for an account membership"""
-interface AccountMembershipStatusInfo {
-  """AccountMembership status"""
-  status: AccountMembershipStatus!
-}
-
-interface AccountStatusInfo {
-  """Account status"""
-  status: AccountStatus!
-}
-
-"""Partnership Status information"""
-interface PartnershipStatusInfo {
-  """Status of the partnership for this account"""
-  status: PartnershipStatus!
-}
-
-"""Define a reason with a message"""
-interface Reason {
-  message: String
-}
-
-"""Define the type of the UBO"""
-interface IndividualUltimateBeneficialOwnerInfo {
-  """Individual type"""
-  type: IndividualUltimateBeneficialOwnerTypeEnum!
-}
-
-"""The onboarding could be for an Individual or a company"""
-interface OnboardingAccountHolderInfo {
-  """Account holder type"""
-  type: AccountHolderType!
-}
-
-"""
-Object containing details about onboarding status (valid/invalid and why it is invalid/already finalized)
-"""
-interface OnboardingStatusInfo {
-  """
-  Current onboarding status. Onboarding can only be finalized if status is "valid"
-  """
-  status: OnboardingStatus!
-
-  """Version of the validation rules used for this onboarding"""
-  validationVersion: OnboardingValidationVersion!
-}
-
-"""Interface for common fields across all related individual types"""
-interface CompanyRelatedIndividualInfo {
-  """Type of the related individual"""
-  type: RelatedIndividualType!
-
-  """
-  First name of the individual
-  
-  - Must be between 1 and 100 characters
-  """
-  firstName: String
-
-  """
-  Preferred first name of the individual
-  
-  - Maximum 100 characters
-  """
-  preferredFirstName: String
-
-  """
-  Last name of the individual
-  
-  - Must be between 1 and 100 characters
-  """
-  lastName: String
-
-  """Sex of the individual"""
-  sex: Sex
-
-  """Email of the individual"""
-  email: String
-
-  """Birth information of the individual"""
-  birthInfo: BirthInfo
-
-  """Residency address of the individual"""
-  address: AddressInfo
-
-  """Nationality of the individual"""
-  nationality: CCA3
-
-  """
-  Tax identification number of the individual, if applicable
-  
-  - Maximum 16 characters
-  """
-  taxIdentificationNumber: String
-
-  """
-  Tax information related to US persons as defined by FATCA, if applicable
-  """
-  unitedStatesTaxInfo: UnitedStatesTaxInfo
-}
-
-interface SupportingDocumentCollectionStatusInfo {
-  """Status of the supporting document collection"""
-  status: SupportingDocumentCollectionStatus!
-}
-
-interface SupportingDocumentStatusInfo {
-  """Status of the supporting document"""
-  status: SupportingDocumentStatus!
-}
-
-"""
-The Ultimate Beneficial Owner could be for an Individual or a Company and these can Direct or Indirect
-"""
-type UltimateBeneficialOwnerInfo {
-  """Ultimate Beneficial Owner Unique Identifier ."""
-  id: ID!
-
-  """Ultimate beneficial owner type."""
-  type: UltimateBeneficialOwnerType!
-
-  """
-  Shares ratio of the parent company. Example: 50 if the share ratio is 50%.
-  """
-  parentCompanyShareRatio: Float!
-}
-
-"""
-Union type for account holder onboarding - returned by accountHolderOnboarding query
-"""
-union AccountHolderOnboarding = IndividualAccountHolderOnboarding | CompanyAccountHolderOnboarding
-
-"""SuspendAccountStatusReason"""
-union SuspendAccountStatusReason = SuspendAccountReason
-
-"""
-Union between PartnerCloseAccountReasonType and InternalCloseAccountReason
-"""
-union CloseAccountStatusReason = CloseAccountReason
-
-"""Union of all possible related individual types (output)"""
-union CompanyRelatedIndividual = CompanyLegalRepresentative | CompanyUltimateBeneficialOwner | CompanyLegalRepresentativeAndUltimateBeneficialOwner
-
-"""A company representative, either an individual or a legal entity"""
-union Representative = IndividualRepresentative | CompanyRepresentative
-
-union SpendingLimitMode = SpendingLimitRollingMode | SpendingLimitCalendarDayMode | SpendingLimitCalendarWeekMode | SpendingLimitCalendarMonthMode
-
-union DeleteSupportingDocumentPayload = DeleteSupportingDocumentSuccessPayload | ForbiddenRejection | InternalErrorRejection | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentCollectionStatusDoesNotAllowDeletionRejection | SupportingDocumentNotFoundRejection | SupportingDocumentStatusDoesNotAllowDeletionRejection | ValidationRejection
-
-union GenerateSupportingDocumentUploadUrlPayload = GenerateSupportingDocumentUploadUrlSuccessPayload | SupportingDocumentCollectionNotFoundRejection | ForbiddenRejection | InternalErrorRejection | SupportingDocumentUploadNotAllowedRejection | ValidationRejection
-
-"""@deprecated Use `CreatePublicCompanyAccountHolderOnboardingPayload`"""
-union UnauthenticatedOnboardPublicCompanyAccountHolderPayload = UnauthenticatedOnboardPublicCompanyAccountHolderSuccessPayload | PublicOnboardingDisabledRejection | ValidationRejection
-
-"""@deprecated Use `CreatePublicIndividualAccountHolderOnboardingPayload`"""
-union UnauthenticatedOnboardPublicIndividualAccountHolderPayload = UnauthenticatedOnboardPublicIndividualAccountHolderSuccessPayload | PublicOnboardingDisabledRejection | ValidationRejection
-
-union RequestSupportingDocumentCollectionReviewPayload = RequestSupportingDocumentCollectionReviewSuccessPayload | ForbiddenRejection | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentCollectionStatusNotAllowedRejection | ValidationRejection
-
-"""@deprecated Use `UpdatePublicCompanyAccountHolderOnboardingPayload`"""
-union UnauthenticatedUpdateCompanyOnboardingPayload = ForbiddenRejection | InternalErrorRejection | UnauthenticatedUpdateCompanyOnboardingSuccessPayload | ValidationRejection
-
-"""@deprecated Use `UpdatePublicIndividualAccountHolderOnboardingPayload`"""
-union UnauthenticatedUpdateIndividualOnboardingPayload = ForbiddenRejection | InternalErrorRejection | UnauthenticatedUpdateIndividualOnboardingSuccessPayload | ValidationRejection
-
-enum OrderByDirection {
-  Asc
-  Desc
-}
-
-enum InvalidArgumentRejectionCode {
-  INVALID_INPUT
-}
-
-enum ValidationFieldErrorCode {
-  InvalidString
-  InvalidType
-  TooLong
-  TooShort
-  UnrecognizedKeys
-}
-
-"""Status of the account administrator change"""
-enum AccountAdminChangeStatus {
-  """The request has not been submitted"""
-  Ongoing
-
-  """The request has expired"""
-  Expired
-
-  """The request is being reviewed"""
-  Pending
-
-  """The user must supply additional information"""
-  WaitingForInformation
-
-  """The new administrator has been invited to the account"""
-  InvitationSent
-
-  """The new administrator has accepted the invitation on every account"""
-  Accepted
-
-  """The account administrator change has been completed"""
-  Verified
-
-  """The account administrator change has been refused"""
-  Refused
-}
-
-"""Reason for the account administrator change"""
-enum AccountAdminChangeReason {
-  """The current administrator has left the company"""
-  CurrentAdministratorLeft
-
-  """The change is due to an internal reorganization"""
-  InternalReorganization
-
-  """The new administrator was appointed by general assembly"""
-  AppointedByGeneralAssembly
-
-  """The new administrator was appointed by board decision"""
-  AppointedByBoardDecision
-
-  """Other reason for the administrator change"""
-  Other
-}
-
-"""
-Refers to the country of the account. It will determine the country code of the local IBAN of the account.
-
-Available Account Country: CCA3
-"""
-enum AccountCountry {
-  """French account with a French IBAN, starting with FR."""
-  FRA
-
-  """German account with a German IBAN, starting with DE."""
-  DEU
-
-  """Spanish account with a Spanish IBAN, starting with ES."""
-  ESP
-
-  """Dutch account with a Dutch IBAN, starting with NL."""
-  NLD
-
-  """Italian account with an Italian IBAN, starting with IT."""
-  ITA
-
-  """
-  Belgian account with an Belgian IBAN, starting with BE (Coming Soon, not supported yet).
-  """
-  BEL
-}
-
-"""
-The type of role an onboarding has within a Capital Deposit case.
-Null when the onboarding is not part of a Capital Deposit.
-"""
-enum OnboardingCapitalDepositType {
-  """
-  This onboarding belongs to the main company being incorporated in the Capital Deposit case.
-  """
-  MainCompanyAccount
-
-  """
-  This onboarding belongs to a shareholder participating in the Capital Deposit case.
-  """
-  ShareholderAccount
-}
-
-"""Employment status."""
-enum EmploymentStatus {
-  Craftsman
-  Employee
-  Entrepreneur
-  Farmer
-  Manager
-  Practitioner
-  Retiree
-  ShopOwner
-  Student
-  Unemployed
-}
-
-"""Language: ISO 639-1 language code"""
-enum AccountLanguage {
-  de
-  en
-  fr
-  it
-  nl
-  es
-  pt
-  fi
-}
-
-"""Monthly income."""
-enum MonthlyIncome {
-  """less than 500"""
-  LessThan500
-
-  """between 500 and 1500"""
-  Between500And1500
-
-  """between 1500 and 3000"""
-  Between1500And3000
-
-  """between 3000 and 4500"""
-  Between3000And4500
-
-  """more than 4500"""
-  MoreThan4500
-}
-
-enum IndividualAccountSourceOfFunds {
-  BusinessActivity
-  CapitalGains
-  FamilyContributions
-  InheritanceOrGift
-  Other
-  PersonalWealth
-  RealEstateIncome
-  Salary
-  SaleOfAssets
-  SelfEmployment
-}
-
-"""
-Role of the person performing the onboarding on behalf of the account holder
-"""
-enum TypeOfRepresentation {
-  """The account holder is the legal representative"""
-  LegalRepresentative
-
-  """The account holder has a power of attorney"""
-  PowerOfAttorney
-}
-
-"""The acquisition channel indicates how the account holder was acquired."""
-enum AcquisitionChannel {
-  """Account holders who signed up directly, such as through your website."""
-  InboundOrganic
-
-  """
-  Account holders acquired through referrals from existing users or partners.
-  """
-  InboundReferral
-
-  """Account holders acquired through direct sales efforts."""
-  OutboundSales
-
-  """Account holders acquired through accounting firm partnerships."""
-  OutboundAccountingFirm
-}
-
-"""Business activity category"""
-enum BusinessActivityCategory {
-  AccommodationAndFoodService
-  AdministrativeAndSupportServiceActivities
-  AgricultureForestryAndFishing
-  ArtsSportsAndRecreation
-  Construction
-  Education
-  ElectricityGasSteamAndAirConditioningSupply
-  ExtraterritorialOrganisationsAndBodies
-  FinancialAndInsuranceActivities
-  HouseholdEmployerAndOwnUseActivities
-  HumanHealthAndSocialWork
-  Manufacturing
-  MiningAndQuarrying
-  OtherServiceActivities
-  ProfessionalScientificAndTechnicalActivities
-  PublicAdministrationAndDefenceSocialSecurity
-  PublishingBroadcastingAndContentProductionAndDistribution
-  RealEstateActivities
-  TelecommunicationItAndInformationServices
-  TransportationAndStorage
-  WaterSupplySewerageWasteManagementAndRemediation
-  WholesaleAndRetailTrade
-}
-
-enum ForecastYearlyIncome {
-  From0To500000
-  From500001To1000000
-  From1000001To5000000
-  MoreThan5000000
-}
-
-"""Monthly payment volume."""
-enum MonthlyPaymentVolume {
-  Between10000And50000
-  Between50000And100000
-  LessThan10000
-  MoreThan100000
-}
-
-enum CompanyHeadcount {
-  Between1And10
-  Between11And50
-  Between51And250
-  MoreThan250
-}
-
-enum RegulatoryClassification {
-  NonFinancialActive
-  NonFinancialPassive
-  FinancialInstitution
-}
-
-enum VerificationRequirementType {
-  """Swan is requesting for a 1st transfer"""
-  FirstTransferRequired
-
-  """Swan is requesting some Supporting Documents"""
-  SupportingDocumentsRequired
-
-  """Swan is requesting some clarification on the UBO"""
-  UboDetailsRequired
-
-  """
-  Swan is requesting some clarification on the legal representative or on the account member with legal representative permissions
-  """
-  LegalRepresentativeDetailsRequired
-
-  """Swan is requesting some clarification on the organization"""
-  OrganizationDetailsRequired
-
-  """Swan is requesting some tax identifier"""
-  TaxIdRequired
-
-  """Swan is requesting more information on the account holders"""
-  Other
-}
-
-"""Account holder type"""
-enum AccountHolderType {
-  """Individual (Natural person)"""
-  Individual
-
-  """Company (Legal person)"""
-  Company
-}
-
-"""Type of company."""
-enum CompanyType {
-  Association
-  Company
-  HomeOwnerAssociation
-  Other
-  SelfEmployed
-}
-
-"""Business activity."""
-enum BusinessActivity {
-  AdministrativeServices
-  Agriculture
-  Arts
-  BusinessAndRetail
-  Construction
-  Education
-  ElectricalDistributionAndWaterSupply
-  FinancialAndInsuranceOperations
-  Health
-  Housekeeping
-  InformationAndCommunication
-  LodgingAndFoodServices
-  ManufacturingAndMining
-  Other
-  PublicAdministration
-  RealEstate
-  ScientificActivities
-  Transportation
-}
-
-"""Account holder status."""
-enum AccountHolderStatus {
-  """When the account holder is enabled."""
-  Enabled
-
-  """When the account holder is suspended."""
-  Suspended
-
-  """When the account holder is canceled."""
-  Canceled
-}
-
-"""Verification status of an account holder"""
-enum VerificationStatus {
-  """
-  When the account holder has not started to answer the verification process.
-  """
-  NotStarted
-
-  """
-  When Swan is waiting for information about the account holder to continue the verification process.
-  """
-  WaitingForInformation
-
-  """When the verification process is pending."""
-  Pending
-
-  """When the account holder is verified."""
-  Verified
-
-  """When the account holder is refused."""
-  Refused
-}
-
-"""Fields that can be used when ordering account holders"""
-enum AccountHolderOrderByFieldInput {
-  createdAt
-  updatedAt
-}
-
-"""Possible statuses for an account membership"""
-enum AccountMembershipStatus {
-  """when the consent to invite the account membership is pending"""
-  ConsentPending
-
-  """when the account membership is invited"""
-  InvitationSent
-
-  """when the user bound with errors to the account membership"""
-  BindingUserError
-
-  """when the account membership is enabled"""
-  Enabled
-
-  """when the account membership is suspended"""
-  Suspended
-
-  """when the account membership is disabled"""
-  Disabled
-}
-
-"""Possible value for the field IdentificationLevel"""
-enum IdentificationLevel {
-  """Human identity verification"""
-  Expert
-
-  """Identity verification with Qualified Electronic Signature"""
-  QES
-
-  """Identity verification with PVID"""
-  PVID
-}
-
-"""Fields that can be used when ordering account memberships"""
-enum AccountMembershipOrderByFieldInput {
-  createdAt
-  updatedAt
-}
-
-"""Virtual IBAN Status"""
-enum IBANStatus {
-  """When the virtual IBAN accepts incoming SEPA payments"""
-  Enabled
-
-  """When the virtual IBAN permanently refuses incoming SEPA payments"""
-  Canceled
-
-  """When the virtual IBAN temporarily refuses incoming SEPA payments"""
-  Suspended
-}
-
-"""Cash account type (Always Current)"""
-enum CashAccountType {
-  """When the account is a current account."""
-  Current
-  CashPayment
-  Charges
-  CashIncome
-  Commission
-  ClearingParticipantSettlementAccount
-  LimitedLiquiditySavingsAccount
-  Loan
-  MarginalLending
-  MoneyMarket
-  NonResidentExternal
-  Overdraft
-  OverNightDeposit
-  OtherAccount
-  Settlement
-  Salary
-  Savings
-  Tax
-  TransactingAccount
-  CashTrading
-}
-
-enum AccountStatus {
-  """When the account is opened"""
-  Opened
-
-  """When the account is suspended"""
-  Suspended
-
-  """When the account is currently closing"""
-  Closing
-
-  """When the account is closed"""
-  Closed
-}
-
-enum PartnershipStatus {
-  """
-  When the partnership is accepted by the account holder for this account
-  """
-  Accepted
-
-  """When you decide to stop the partnership, you have 2 months notice"""
-  Canceling
-
-  """When the partnership was canceled by you or the account holder"""
-  Canceled
-}
-
-enum PaymentAccountType {
-  """When the account holder hasn't met KYC requirements"""
-  EMoney
-
-  """When all KYC requirements are met"""
-  PaymentService
-}
-
-"""Payment Level of the account"""
-enum PaymentLevel {
-  """When the account is limited to 0€ within 30 days and with no IBAN"""
-  Limited
-
-  """
-  When the account holder is fully verified and then the account is unlimited with an IBAN
-  """
-  Unlimited
-}
-
-"""Fields that can be used when ordering accounts"""
-enum AccountOrderByFieldInput {
-  createdAt
-  updatedAt
-}
-
-enum AmlRiskLevel {
-  Low
-  Medium
-  High
-  TooHigh
-}
-
-"""Specific type for closing account action"""
-enum CloseAccountReasonType {
-  """The company is inactive or isn't registered."""
-  BusinessInactiveOrNotRegistered
-
-  """The capital deposit has been withdrawn."""
-  CapitalDepositWithdrawn
-
-  """
-  Standard closure of a Shareholder account after the capital deposit case is completed.
-  """
-  CapitalDepositCompleted
-
-  """The notary refused the capital deposit case."""
-  CapitalDepositRefusedByNotary
-
-  """Generic closure reason related to capital deposit operations."""
-  CapitalDepositReason
-
-  """Closure required for compliance reasons not covered by other values."""
-  ComplianceReason
-
-  """Account holder is deceased."""
-  DeathClosure
-
-  """The ultimate beneficial owner or resident is in a high-risk country."""
-  DeniedCountryResidency
-
-  """
-  Prolonged inactivity according to local regulatory definitions or internal policy.
-  """
-  DormantAccount @deprecated(reason: "use `Inactivity` instead")
-
-  """A duplicate account was created by mistake."""
-  DuplicateOnboarding
-
-  """The account holder operates in a prohibited business sector."""
-  ForbiddenActivity
-
-  """
-  Prolonged inactivity according to local regulatory definitions or internal policy.
-  """
-  Inactivity
-
-  """Required documents are missing, incorrect, or unanswered."""
-  KYCIssue
-
-  """Reason not covered by other values."""
-  Other
-
-  """The Partner is no longer working with Swan."""
-  PartnerChurn
-
-  """Generic closure reason initiated by the partner."""
-  PartnerReason
-
-  """
-  The company registration country isn't supported, or isn't available per the country allowlist.
-  """
-  CompanyRegistrationCountryNotSupported
-
-  """
-  The account holder was assigned the wrong IBAN country, or the IBAN country isn't available per the country allowlist.
-  """
-  RefusedIbanCountry
-
-  """Closure required by a regulatory obligation."""
-  RegulatoryRequirement
-
-  """The account holder didn't reply to a re-KYC request."""
-  ReKYCNoReply
-
-  """Closure following a Partner remediation plan."""
-  RemediationPlan
-
-  """The end user initiated the closure."""
-  RequestedByHolder
-
-  """Closure requested by the Partner for any reason."""
-  RequestedByPartner
-
-  """The account holder violated the terms and conditions."""
-  TCViolation
-
-  """Swan doesn't support this legal form."""
-  UnsupportedLegalForm
-
-  """Legacy: Use CapitalDepositWithdrawn instead."""
-  CapitalDepositCanceled @deprecated(reason: "Use CapitalDepositWithdrawn")
-}
-
-enum FieldValidationError {
-  """When the associated field's value is missing"""
-  Missing
-
-  """When the associated field's value is invalid"""
-  Invalid
-}
-
-enum Gender {
-  Male
-  Female
-  Unknown
-}
-
-enum UltimateBeneficialOwnerControlType {
-  """The ultimate beneficial owner exerts control via voting rights"""
-  VotingRights
-
-  """
-  The ultimate beneficial owner exerts control via trust or similar arrangements
-  """
-  ControlViaTrustOrSimilar
-
-  """
-  The ultimate beneficial owner exerts control via appointment or removal of board members
-  """
-  RightToAppointOrRemoveBoard
-
-  """
-  The ultimate beneficial owner exerts control via shareholder agreements or contracts
-  """
-  ShareholderAgreementOrContract
-
-  """The ultimate beneficial owner exerts strategic or managerial influence"""
-  StrategicOrManagerialInfluence
-}
-
-enum UBOIdentityDocumentType {
-  Passport
-  IdCard
-}
-
-"""Individual Ultimate beneficial owner nature"""
-enum IndividualUltimateBeneficialOwnerTypeEnum {
-  """The beneficial owner is the company's legal representative"""
-  LegalRepresentative
-
-  """The beneficial owner holds shares in the company"""
-  HasCapital
-
-  """Other"""
-  Other
-}
-
-"""Version of the validation rules used for this onboarding"""
-enum OnboardingValidationVersion {
-  V1
-  V2
-}
-
-"""Possible values for onboarding status"""
-enum OnboardingStatus {
-  """When the onboarding is finalized"""
-  Finalized
-
-  """when the onboarding is invalid. Final status"""
-  Invalid
-
-  """When the onboarding is valid. Final status"""
-  Valid
-}
-
-"""
-Field we can use when ordering that can be applied when listing onboardings
-"""
-enum OnboardingOrderByFieldInput {
-  createdAt
-  updatedAt
-  finalizedAt
-}
-
-"""Specific type for closing account action"""
-enum PartnerCloseAccountReasonType {
-  """Simple closing request"""
-  ClosingRequested
-}
-
-"""Specific reason for suspending an account"""
-enum AccountSuspensionReasonType {
-  """Compliance review required"""
-  ComplianceReview
-
-  """KYC review required"""
-  KYCReview
-
-  """Suspension required by a regulatory obligation"""
-  RegulatoryRequirement
-
-  """Reason not covered by other values"""
-  Other
-}
-
-"""Type of individual related to the company"""
-enum RelatedIndividualType {
-  """Individual is only a Ultimate Beneficial Owner"""
-  UltimateBeneficialOwner
-
-  """Individual is only a Legal Representative"""
-  LegalRepresentative
-
-  """
-  Individual is both a Ultimate Beneficial Owner and a Legal Representative
-  """
-  LegalRepresentativeAndUltimateBeneficialOwner
-}
-
-enum Sex {
-  Male
-  Female
-  Unknown
-}
-
-enum UltimateBeneficialOwnerQualificationType {
-  """Ownership: the ultimate beneficial owner holds ownership rights"""
-  Ownership
-
-  """
-  Control: the ultimate beneficial owner exerts some form of control over the company (management, strategic decisions, etc)
-  """
-  Control
-
-  """
-  Legal Representative: the ultimate beneficial owner is the company's legal representative
-  """
-  LegalRepresentative
-}
-
-"""Type of representative associated with a company"""
-enum RepresentativeType {
-  """The representative is a natural person"""
-  Individual
-
-  """The representative is a legal entity (company)"""
-  Company
-}
-
-"""Available period to compute spending limits"""
-enum SpendingLimitPeriodInput {
-  Monthly
-  Weekly
-  Daily
-  Always
-}
-
-enum DayEnum {
-  Monday
-  Tuesday
-  Wednesday
-  Thursday
-  Friday
-  Saturday
-  Sunday
-}
-
-"""Available type of spending limits"""
-enum SpendingLimitType {
-  """for the account holder - defined by the partner"""
-  AccountHolder
-
-  """for the partner - defined by Swan"""
-  Partner
-}
-
-"""Available period to compute spending limits"""
-enum SpendingLimitPeriod {
-  Monthly
-  Weekly
-  Daily
-  Always
-}
-
-"""Verification status of a supporting document collection"""
-enum SupportingDocumentCollectionStatus {
-  """When the supporting document collection is created and ongoing"""
-  WaitingForDocument
-
-  """
-  When the supporting document collection is completed and in compliance review
-  """
-  PendingReview
-
-  """When the supporting document collection is approved. Final status"""
-  Approved
-
-  """When the supporting document collection is canceled. Final status"""
-  Canceled
-
-  """When the supporting document collection is rejected. Final status"""
-  Rejected
-}
-
-"""Type of process that triggered the supporting document collection"""
-enum SupportingDocumentCollectionType {
-  """Collection created during the account holder onboarding process"""
-  Onboarding
-
-  """Collection created for an account admin change request"""
-  AccountAdminChange
-
-  """Collection created for an account holder verification renewal"""
-  AccountHolderVerificationRenewal
-
-  """Collection created in the context of a transaction review"""
-  Transaction
-
-  """Collection created for a merchant profile review"""
-  Merchant
-
-  """Collection created for a dispute case"""
-  DisputeCase
-}
-
-enum SupportingDocumentCollectMode {
-  API
-  EndCustomer
-  EndCustomerCcPartner
-  Partner
-}
-
-enum SupportingDocumentCommunicationLanguageSettings {
-  en
-  fr
-}
-
-"""Verification status of a document"""
-enum SupportingDocumentStatus {
-  """Document is not uploaded yet."""
-  WaitingForUpload
-
-  """Document has been uploaded but not verified by Swan yet."""
-  Uploaded
-
-  """Document has been uploaded and verified by Swan."""
-  Validated
-
-  """Document has been refused by Swan."""
-  Refused
-
-  """Document has not been uploaded on time."""
-  NotUploaded
-}
-
-"""Specific type for document"""
-enum SupportingDocumentType {
-  """Selfie"""
-  Selfie
-
-  """Passport"""
-  Passport
-
-  """NationalIdCard"""
-  NationalIdCard
-
-  """Resident permit"""
-  ResidentPermit
-
-  """Driving license"""
-  DrivingLicense
-
-  """Water, Electricity or Gas Bill issued within the last 3 months"""
-  UtilityBill
-
-  """Telephone Bill issued within the last 3 months"""
-  PhoneBill
-
-  """Rental Receipt issued within the last 3 months"""
-  RentReceipt
-
-  """Home Insurance contract"""
-  HomeInsurance
-
-  """
-  Income Tax return or tax-exemption certificate dating less than 2 years
-  """
-  IncomeTaxReturn
-
-  """A pay slip dating less than 3 months"""
-  PaySlip
-
-  """Commercial registry extract issued within the last 3 months"""
-  RegisterExtract
-
-  """Legal document required for company’s formation"""
-  ArticlesOfIncorporation
-
-  """Share Deposit Certificate"""
-  CapitalShareDepositCertificate
-
-  """Ultimate Beneficial Owner Declaration"""
-  UBODeclaration
-
-  """Association registration proof for french association"""
-  JOAFFEExtract
-
-  """
-  Lease agreement in the name of the business or Proof of Individual Address if the company is hosted by one of the legal representative
-  """
-  CompanyLeaseAgreement
-
-  """Bank Statement"""
-  BankStatement
-
-  """
-  Document with details such as bank name, address, account number and account holder
-  """
-  BankAccountDetails
-
-  """Signed power of attorney document to give the power to act on behalf"""
-  PowerOfAttorney
-
-  """
-  Document submitted to your tax bureau at the end of the last business period
-  """
-  CorporateIncomeTaxReturn
-
-  """Other"""
-  Other
-
-  """By Laws"""
-  ByLaws
-
-  """Account statement"""
-  AccountStatement
-
-  """Deed of donation"""
-  DeedOfDonation
-
-  """Deed of sale"""
-  DeedOfSale
-
-  """Deed of succession"""
-  DeedOfSuccession
-
-  """Loan contract"""
-  LoanContract
-
-  """Notarial deed"""
-  NotarialDeed
-
-  """Sworn statement"""
-  SwornStatement
-
-  """Meeting's minutes"""
-  MeetingMinutes
-
-  """NIF Accreditation Card"""
-  NIFAccreditationCard
-
-  """Decision of appointment"""
-  DecisionOfAppointment
-
-  """Financial Statements"""
-  FinancialStatements
-
-  """Winnings Certificate"""
-  WinningsCertificate
-
-  """Invoice"""
-  Invoice
-
-  """Politically exposed person declaration"""
-  PepDeclaration
-
-  """
-  IRS form used to confirm a U.S. person's taxpayer identification number and tax status
-  """
-  W9
-
-  """
-  IRS form used by non-U.S. persons to certify their foreign status and claim tax treaty benefits
-  """
-  W8
-
-  """
-  Official document confirming that an individual has voluntarily renounced their citizenship
-  """
-  CertificateOfLossOfNationality
-}
-
-"""Supporting document purpose"""
-enum SupportingDocumentPurposeEnum {
-  """Proof of association registration"""
-  AssociationRegistration
-
-  """Banking"""
-  Banking
-
-  """Proof of company registration"""
-  CompanyRegistration
-
-  """Minutes Of The General Assembly"""
-  GeneralAssemblyMinutes
-
-  """Other"""
-  Other
-
-  """
-  Receipt of a police complaint.
-  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
-  """
-  PoliceReport
-
-  """
-  Evidence of fraud, such as messages, emails, screenshots or call logs.
-  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
-  """
-  FraudEvidence
-
-  """
-  Correspondence with the merchant, the beneficiary or the beneficiary's bank about the disputed transactions.
-  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
-  """
-  DisputeCorrespondence
-
-  """Signed power of attorney document to give the power to act on behalf."""
-  PowerOfAttorney
-
-  """
-  Document demonstrating that the company is actively conducting business (e.g., invoices, contracts)
-  """
-  ProofOfBusinessActivity
-
-  """Proof of company address"""
-  ProofOfCompanyAddress
-
-  """Proof of company income"""
-  ProofOfCompanyIncome
-
-  """Proof of identity"""
-  ProofOfIdentity
-
-  """Proof of individual address"""
-  ProofOfIndividualAddress
-
-  """Proof of individual income"""
-  ProofOfIndividualIncome
-
-  """Proof of origin of funds"""
-  ProofOfOriginOfFunds
-
-  """Signed status"""
-  SignedStatus
-
-  """UBO Declaration"""
-  UBODeclaration
-
-  """
-  Declaration form used to confirm whether an individual qualifies as a U.S. person
-  """
-  USPersonStatusDeclaration
-
-  """Sworn statement"""
-  SwornStatement
-
-  """Proof of identity of the legal representative"""
-  LegalRepresentativeProofOfIdentity
-
-  """Proof of identity of the Ultimate Beneficial Owner"""
-  UltimateBeneficialOwnerProofOfIdentity
-
-  """NIF Accreditation Card"""
-  NIFAccreditationCard
-
-  """Decision of appointment of the President"""
-  PresidentDecisionOfAppointment
-
-  """Decision of appointment of Administrator"""
-  AdministratorDecisionOfAppointment
-
-  """Financial Statements"""
-  FinancialStatements
-
-  """Proof of address of the Ultimate Beneficial Owner"""
-  UltimateBeneficialOwnerProofOfAddress
-
-  """Personal Income"""
-  PersonalIncome
-
-  """Personal Savings"""
-  PersonalSavings
-
-  """Investment"""
-  Investment
-
-  """Donation"""
-  Donation
-
-  """Inheritance"""
-  Inheritance
-
-  """Real Estate Income"""
-  RealEstateIncome
-
-  """Gambling Prize Winnings"""
-  GamblingPrizeWinnings
-
-  """Trade"""
-  Trade
-
-  """Company Treasury"""
-  CompanyTreasury
-
-  """Company Obligations"""
-  CompanyObligations
-
-  """Politically exposed person declaration"""
-  PepDeclaration
-
-  """Proof of the company creation process"""
-  CompanyFormationRegistration
-}
-
-"""Refused supporting document reason code"""
-enum SupportingDocumentReasonCode {
-  """The company name in document doesn’t match our records."""
-  CompanyNameMismatch
-
-  """The document is too old, please provide the latest version available."""
-  ExpiredDocument
-
-  """The address in document doesn’t match our records."""
-  InvalidAddress
-
-  """The document is not valid."""
-  InvalidDocument
-
-  """
-  The shareholder name is not clearly visible or some fields are not duly completed.
-  """
-  InvalidOrMissingData
-
-  """Document cannot be accepted for the requested document type."""
-  UnacceptableDocument
-
-  """The document must be in color."""
-  ProviderColorIdDocumentRequired
-
-  """Documents are not signed or dated."""
-  MissingSignature
-
-  """The quality of the document is really low."""
-  BadDocumentQuality
-
-  """Full Document required."""
-  FullDocumentRequired
-
-  """
-  The document provided is missing essential details required to comprehend the transaction's nature. Please submit an additional supporting document to supplement the initial one.
-  """
-  MissingDescription
-
-  """
-  The document appears to be inconsistent with the specified transaction.
-  """
-  InvalidTransaction
-
-  """
-  The issuer or beneficiary name on the document we received does not match the information requested for the transaction.
-  """
-  TransactionNameMismatch
-
-  """
-  The date on the document we received does not match the information requested for the transaction.
-  """
-  TransactionDateMismatch
-
-  """
-  The amount on the document we received does not match the information requested for the transaction.
-  """
-  TransactionAmountMismatch
-
-  """
-  The beneficiary IBAN on the document we received does not match the information requested for the transaction.
-  """
-  IbanMismatch
-
-  """Other"""
-  Other
-}
-
-"""Specific type for suspend account action"""
-enum SuspendAccountReasonType {
-  """Simple suspend request"""
-  SuspendRequested
-}
-
-enum UltimateBeneficialOwnerIdentityDocumentType {
-  Passport
-  IdCard
-}
-
-enum UltimateBeneficialOwnerOwnershipType {
-  """The ultimate beneficial owner holds direct ownership/shares"""
-  Direct
-
-  """
-  The ultimate beneficial owner holds indirect ownership, for example through another company
-  """
-  Indirect
-
-  """The ultimate beneficial owner holds both direct and indirect ownership"""
-  DirectAndIndirect
-}
-
-"""
-Fields that can be used when ordering the account memberships of a user
-"""
-enum UserAccountMembershipOrderByFieldInput {
-  createdAt
-  updatedAt
-
-  """
-  Name of the account bound to the account membership.
-  
-  Memberships not yet bound to an account are ordered first when ascending.
-  """
-  accountName
-}
-
-"""The condition the onboarding does not meet"""
-enum OnboardingNotRefusableRule {
-  CapitalDepositOnboarding
-  MissingAccount
-  MissingAccountHolder
-  PaymentAccountNotLimited
-  VerificationStatusNotEligible
-}
-
-"""Ultimate Beneficial Owner type."""
-enum UltimateBeneficialOwnerType {
-  """Direct Individual Owner (Natural person) ."""
-  DirectIndividual
-
-  """Direct Company Owner (Legal person)."""
-  DirectCompany
-
-  """Indirect Individual Owner (Natural person)."""
-  IndirectIndividual
-
-  """Indirect Company Owner (Legal person)."""
-  IndirectCompany
-}
-
-"""Address Information"""
-input AddressInput {
-  """address line 1 (max 100 characters)"""
-  addressLine1: String
-
-  """address line 2 (max 100 characters)"""
-  addressLine2: String
-
-  """city (max 100 characters)"""
-  city: String
-
-  """postal code (max 10 characters)"""
-  postalCode: String
-
-  """state (max 100 characters)"""
-  state: String
-
-  """country code"""
-  country: CCA3!
-}
-
-"""Complete Address Information"""
-input CompleteAddressInput {
-  """address line 1 (max 38 characters)"""
-  addressLine1: String!
-
-  """address line 2 (max 38 characters)"""
-  addressLine2: String
-
-  """city (max 30 characters) `^\p{L}+(\p{L}|[0-9]|-|'|\s)*(\p{L}|[0-9])+$`"""
-  city: String!
-
-  """postal code (max 10 characters) `^[0-9A-Z- ]{1,10}$`"""
-  postalCode: String!
-
-  """state (max 30 characters) `^\p{L}+(\p{L}|-|'|\s)*\p{L}+`"""
-  state: String
-
-  """country code"""
-  country: CCA3!
-}
-
-"""Complete Address Information with a contact"""
-input CompleteAddressWithContactInput {
-  """address line 1 (max 38 characters)"""
-  addressLine1: String!
-
-  """address line 2 (max 38 characters)"""
-  addressLine2: String
-
-  """city (max 30 characters) `^\p{L}+(\p{L}|[0-9]|-|'|\s)*(\p{L}|[0-9])+$`"""
-  city: String!
-
-  """postal code (max 10 characters) `^[0-9A-Z- ]{1,10}$`"""
-  postalCode: String!
-
-  """state (max 30 characters) `^\p{L}+(\p{L}|-|'|\s)*\p{L}+`"""
-  state: String
-
-  """country code"""
-  country: CCA3!
-
-  """contact first name"""
-  firstName: String!
-
-  """contact last name"""
-  lastName: String!
-
-  """contact phone number"""
-  phoneNumber: PhoneNumber!
-
-  """contact company name (max 38 characters)"""
-  companyName: String
-}
-
-"""Amount with its currency"""
-input AmountInput {
-  """value of the amount"""
-  value: AmountValue!
-
-  """currency"""
-  currency: Currency!
-}
-
-"""Input for company account information during onboarding"""
-input CompanyAccountHolderOnboardingAccountInput {
-  """
-  Name for the account
-  
-  - Maximum 255 characters
-  - No special characters like HTML tags
-  """
-  name: String
-
-  """
-  Country of the account that will be created at the end of the onboarding process
-  """
-  country: AccountCountry!
-}
-
-"""Input for company account admin information during onboarding"""
-input CompanyAccountHolderOnboardingAccountAdminInput {
-  """Birth information of the account administrator"""
-  birthInfo: BirthInfoInput
-
-  """
-  Email of the account administrator
-  
-  - Must be a valid email format
-  - Maximum 255 characters
-  - Following this pattern: `/^[\w+'.-]*[\w'+-]@([A-Z0-9]([A-Z0-9-]*[A-Z0-9])?\.)+[A-Z]{2,}$/i`
-  - Disposable email domains are not allowed
-  """
-  email: String
-
-  """
-  First name of the account administrator
-  
-  - Between 1 and 100 characters
-  - Letters from any script, with their accents and marks
-  - Between words: spaces, hyphens and dashes, apostrophes, dots and the word separators of other scripts (for example `・`, `·`, `׳`); at most two in a row
-  - Must contain at least one letter; must not start or end with a hyphen or dash
-  - Rejected: digits, emoji, symbols (modifier symbols such as `´` or `¨` are accepted), characters used in code or markup (`< > & " ? ( ) [ ] { } ; : / \ @ = % + ! # * _ ^`) including their full-width forms, other invisible characters, tabs and line breaks
-  - Before the check: zero-width spaces, direction marks and byte order marks are removed, as are invisible joiners and variation selectors next to Latin, Greek or Cyrillic letters and joiners that are not between two letters; commas and repeated spaces become one space; surrounding spaces are removed; accented letters are stored in one standard form. The cleaned name is what is stored.
-  """
-  firstName: String
-
-  """
-  Preferred language of the account admin. Will be used to localize the onboarding process and interface
-  """
-  preferredLanguage: AccountLanguage
-
-  """
-  Last name of the account administrator
-  
-  - Between 1 and 100 characters
-  - Letters from any script, with their accents and marks
-  - Between words: spaces, hyphens and dashes, apostrophes, dots and the word separators of other scripts (for example `・`, `·`, `׳`); at most two in a row
-  - Must contain at least one letter; must not start or end with a hyphen or dash
-  - Rejected: digits, emoji, symbols (modifier symbols such as `´` or `¨` are accepted), characters used in code or markup (`< > & " ? ( ) [ ] { } ; : / \ @ = % + ! # * _ ^`) including their full-width forms, other invisible characters, tabs and line breaks
-  - Before the check: zero-width spaces, direction marks and byte order marks are removed, as are invisible joiners and variation selectors next to Latin, Greek or Cyrillic letters and joiners that are not between two letters; commas and repeated spaces become one space; surrounding spaces are removed; accented letters are stored in one standard form. The cleaned name is what is stored.
-  """
-  lastName: String
-
-  """Nationality of the account administrator"""
-  nationality: CCA3
-
-  """Residency address of the account administrator"""
-  address: ResidencyAddressInput
-
-  """
-  Tax identification number of the account administrator
-  
-  - Maximum 16 characters
-  """
-  taxIdentificationNumber: String
-
-  """Type of representation for the account administrator"""
-  typeOfRepresentation: TypeOfRepresentation
-
-  """Tax information related to US persons as defined by FATCA"""
-  unitedStatesTaxInfo: UnitedStatesTaxInfoInput
-
-  """User device information for security and fraud detection"""
-  userDeviceInfo: UserDeviceInfoInput
-}
-
-"""Input for company information during onboarding"""
-input CompanyInfoInput {
-  """Acquisition Channel to specify how the user joined"""
-  acquisitionChannel: AcquisitionChannel
-
-  """The date at which the user joined"""
-  signupDate: Date
-
-  """Business activity category"""
-  businessActivity: BusinessActivityCategory
-
-  """
-  Business activity description
-  
-  - Maximum 10000 characters
-  """
-  businessActivityDescription: String
-
-  """Business classification code (example: NAF code for France)"""
-  businessActivityCode: String
-
-  """Forecast yearly income range"""
-  forecastYearlyIncome: ForecastYearlyIncome
-
-  """Legal form of the company"""
-  legalFormCode: String
-
-  """Expected monthly payment volume range"""
-  monthlyPaymentVolume: MonthlyPaymentVolume
-
-  """
-  Company legal name
-  
-  - Minimum 1 character
-  - Maximum 255 characters
-  - Allowed characters: letters (including international characters), numbers, punctuation, and special symbols (¿, ¡, @, [, ], |, ', ', ?, =)
-  """
-  name: String
-
-  """
-  Trade name (if different from legal name)
-  
-  - Minimum 1 character
-  - Maximum 255 characters
-  - Same character restrictions as company name
-  """
-  tradeName: String
-
-  """Current company headcount"""
-  headcount: CompanyHeadcount
-
-  """
-  Company registration date
-  
-  - Format: YYYY-MM-DD (e.g., 2020-01-15)
-  - Must be a date in the past or today (not in the future)
-  """
-  registrationDate: Date
-
-  """
-  Registration number (e.g., SIREN for France)
-  
-  - Maximum 50 characters
-  """
-  registrationNumber: String
-
-  """Regulatory classification of the company"""
-  regulatoryClassification: RegulatoryClassification
-
-  """Company headquarters address"""
-  address: ResidencyAddressInput
-
-  """
-  Tax identification number of the company
-  
-  - Maximum 16 characters
-  """
-  taxIdentificationNumber: String
-
-  """
-  List of individuals related to the company (Ultimate beneficial owners and/or legal representatives)
-  """
-  relatedIndividuals: [RelatedIndividualInput!]
-
-  """
-  List of companies related to the account holder company (company legal representatives)
-  """
-  relatedCompanies: [RelatedCompanyInput!]
-
-  """
-  VAT identification number
-  
-  - Must follow EU VAT number format
-  - Country-specific patterns (e.g., FR: 2 alphanumeric + 9 digits, DE: 9 digits, IT: 11 digits)
-  - Supported countries: AT, BE, BG, CY, CZ, DE, DK, EE, EL/GR, ES, FI, FR, GB, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK
-  - Country prefix is optional (e.g., both "FR12345678901" and "12345678901" are accepted for France)
-  """
-  vatNumber: String
-
-  """
-  Company website(s), online presence URLs, social media profiles or handles
-  
-  - Between 1 and 5000 characters each
-  """
-  websites: [String!]
-}
-
-"""Filters that can be applied when listing account holders"""
-input AccountHolderFilterInput {
-  """Filter by birth date"""
-  birthDate: String
-
-  """
-  Filter by registration number of the company
-  (for example, Système d'Identification du Répertoire des ENtreprises [SIREN] in France, ...).
-  
-  - Length must be from 0 to 50 characters.
-  """
-  registrationNumber: String
-
-  """Filter by status"""
-  status: [AccountHolderStatus!]
-
-  """Filter by type"""
-  types: [AccountHolderType!]
-
-  """Filter by verification status"""
-  verificationStatus: [VerificationStatus!]
-
-  """Filter by verification requirement type"""
-  verificationRequirements: [VerificationRequirementType!]
-
-  """
-  Search string to look for
-  
-  Search will be performed in following fields:
-   - First name
-   - Last name
-   - Company name
-   - ID
-  """
-  search: String
-
-  """
-  Search by first name
-  
-  @deprecated(reason: "use `search` instead")
-  """
-  firstName: String
-
-  """
-  Search by last name
-  
-  @deprecated(reason: "use `search` instead")
-  """
-  lastName: String
-}
-
-"""Order that can be applied when listing account holders"""
-input AccountHolderOrderByInput {
-  field: AccountHolderOrderByFieldInput
-  direction: OrderByDirection
-}
-
-"""Order that can be applied when listing account memberships"""
-input AccountMembershipOrderByInput {
-  field: AccountMembershipOrderByFieldInput
-  direction: OrderByDirection
-}
-
-"""Filters that can be applied when listing virtual iban entries"""
-input VirtualIbanEntriesFilterInput {
-  """unique identifiers of the virtual IBAN entries to fetch"""
-  ids: [ID!]
-
-  """status of the Iban Entry"""
-  status: [IBANStatus!]
-}
-
-"""Filters that can be applied when listing account memberships"""
-input MembershipsFilterInput {
-  """
-  `true` if this account membership can manage cards for himself or to the memberships he manages
-  """
-  canManageCards: Boolean
-
-  """Can the user initiate payments on this account"""
-  canInitiatePayments: Boolean
-
-  """Can the user manage account membership"""
-  canManageAccountMembership: Boolean
-
-  """Can the user manage beneficiaries"""
-  canManageBeneficiaries: Boolean
-
-  """Can the user view account"""
-  canViewAccount: Boolean
-
-  """Account memberships status/statuses we're looking for"""
-  status: [AccountMembershipStatus!]
-
-  """
-  Search by email
-  
-  @deprecated(reason: "use `search` instead")
-  """
-  email: String
-
-  """
-  Search by first name
-  
-  @deprecated(reason: "use `search` instead")
-  """
-  firstName: String
-
-  """
-  Search by last name
-  
-  @deprecated(reason: "use `search` instead")
-  """
-  lastName: String
-
-  """
-  Search string to look for
-  
-  Search will be performed in following fields:
-  - First name
-  - Last name
-  - Email
-  - ID
-  """
-  search: String
-}
-
-"""Order that can be applied when listing accounts"""
-input AccountOrderByInput {
-  field: AccountOrderByFieldInput
-  direction: OrderByDirection
-}
-
-"""Address"""
-input AddressInformationInput {
-  """Address"""
-  addressLine1: String
-
-  """Address"""
-  addressLine2: String
-
-  """City"""
-  city: String
-
-  """Country"""
-  country: CCA3!
-
-  """Postal code"""
-  postalCode: String
-
-  """State"""
-  state: String
-}
-
-input BirthInfoInput {
-  """
-  Birth city
-  
-  - Maximum 100 characters
-  """
-  city: String
-
-  """Birth country (ISO 3166-1 alpha-3)"""
-  country: CCA3
-
-  """
-  Birth date, in ISO 8601 format (YYYY-MM-DD)
-  
-  - UBO: any age
-  - Legal representative and account admin: 18 or older
-  - Cannot be in the future nor more than 150 years ago
-  """
-  birthDate: Date
-
-  """
-  Birth postal code
-  
-  - Maximum 50 characters
-  """
-  postalCode: String
-}
-
-input IndividualUltimateBeneficialOwnerInput {
-  """
-  Individual beneficial owner first name. Length must be from 0 to 100 characters
-  """
-  firstName: String
-
-  """
-  Individual beneficial owner last name. Length must be from 0 to 100 characters
-  """
-  lastName: String
-
-  """Gender"""
-  gender: Gender
-
-  """Individual birth date. Must be a valid date in the YYYY/MM/DD format"""
-  birthDate: String
-
-  """Individual birth city. Length must be from 0 to 100 characters"""
-  birthCity: String
-
-  """
-  Individual birth city postal code. Length must be from 0 to 50 characters
-  """
-  birthCityPostalCode: String
-
-  """Individual birth country code"""
-  birthCountryCode: CCA3
-
-  """Indicates whether the UBO holds indirect ownership"""
-  indirect: Boolean
-
-  """Indicates whether the UBO holds direct ownership"""
-  direct: Boolean
-
-  """
-  Total of capital (in percentage, ex: 50 = 50%). Must be between 1 and 100.
-  """
-  totalCapitalPercentage: Float
-
-  """Indicates whether the UBO is a legal representative of the company"""
-  type: IndividualUltimateBeneficialOwnerTypeEnum
-
-  """Individual beneficial owner Tax or Identification Number"""
-  taxIdentificationNumber: String
-
-  """Individual beneficial owner residency address"""
-  residencyAddress: ResidencyAddressInput
-
-  """Ultimate beneficial owner's identity document details"""
-  identityDocumentDetails: UBOIdentityDocumentDetailsInput
-}
-
-input UBOIdentityDocumentDetailsInput {
-  """Type of identity document"""
-  type: UBOIdentityDocumentType
-
-  """Issue date of the identity document"""
-  issueDate: String
-
-  """Expiry date of the identity document"""
-  expiryDate: String
-
-  """Number of the identity document"""
-  number: String
-
-  """Issuing authority of the identity document"""
-  issuingAuthority: String
-}
-
-input OAuthRedirectParametersInput {
-  """
-  Custom state provided by partner to prevent XSRF attack, will be filled by onboardingId in case of nullity.
-  - Length must be from 0 to 255 characters
-  """
-  state: String
-
-  """
-  URL used to redirect the user at the end of the onboarding process. If empty or not set, the user is redirected to the white label web banking.
-  - Length must be from 0 to 255 characters
-  """
-  redirectUrl: String
-}
-
-"""Filters that can be applied when listing onboardings"""
-input OnboardingFiltersInput {
-  """Filter by email"""
-  email: String
-
-  """
-  Search string to look for
-  
-  Search will be performed in following fields:
-   - Account holder's first name
-   - Account holder's last name
-   - Account holder's company name
-   - Account holder's ID
-   - Email
-   - ID
-  """
-  search: String
-
-  """Filter by status"""
-  status: [OnboardingStatus!]
-
-  """Filter by type"""
-  types: [AccountHolderType!]
-}
-
-"""Order that can be applied when listing onboardings"""
-input OnboardingOrderByInput {
-  field: OnboardingOrderByFieldInput
-  direction: OrderByDirection
-}
-
-"""Input version"""
-input PartnerCloseAccountReasonInput {
-  type: PartnerCloseAccountReasonType!
-  message: String
-}
-
-"""Input version"""
-input ReasonInput {
-  message: String
-}
-
-"""
-Input for a company related to the account holder company (company legal representative)
-"""
-input RelatedCompanyInput {
-  """Legal name of the company"""
-  entityName: String
-
-  """Registration number of the company"""
-  registrationNumber: String
-
-  """Country where the company is registered"""
-  registrationCountry: CCA3
-
-  """Roles of the company within the account holder company"""
-  roles: [String!]!
-}
-
-"""
-Input for an individual related to the company (UBO and/or legal representative)
-"""
-input RelatedIndividualInput {
-  """
-  Type discriminator - determines which role-specific fields are required
-  """
-  type: RelatedIndividualType!
-
-  """
-  First name of the individual
-  
-  - Between 1 and 100 characters
-  - Letters from any script, with their accents and marks
-  - Between words: spaces, hyphens and dashes, apostrophes, dots and the word separators of other scripts (for example `・`, `·`, `׳`); at most two in a row
-  - Must contain at least one letter; must not start or end with a hyphen or dash
-  - Rejected: digits, emoji, symbols (modifier symbols such as `´` or `¨` are accepted), characters used in code or markup (`< > & " ? ( ) [ ] { } ; : / \ @ = % + ! # * _ ^`) including their full-width forms, other invisible characters, tabs and line breaks
-  - Before the check: zero-width spaces, direction marks and byte order marks are removed, as are invisible joiners and variation selectors next to Latin, Greek or Cyrillic letters and joiners that are not between two letters; commas and repeated spaces become one space; surrounding spaces are removed; accented letters are stored in one standard form. The cleaned name is what is stored.
-  """
-  firstName: String
-
-  """
-  Preferred first name of the individual
-  
-  - Between 1 and 100 characters
-  - Letters from any script, with their accents and marks
-  - Between words: spaces, hyphens and dashes, apostrophes, dots and the word separators of other scripts (for example `・`, `·`, `׳`); at most two in a row
-  - Must contain at least one letter; must not start or end with a hyphen or dash
-  - Rejected: digits, emoji, symbols (modifier symbols such as `´` or `¨` are accepted), characters used in code or markup (`< > & " ? ( ) [ ] { } ; : / \ @ = % + ! # * _ ^`) including their full-width forms, other invisible characters, tabs and line breaks
-  - Before the check: zero-width spaces, direction marks and byte order marks are removed, as are invisible joiners and variation selectors next to Latin, Greek or Cyrillic letters and joiners that are not between two letters; commas and repeated spaces become one space; surrounding spaces are removed; accented letters are stored in one standard form. The cleaned name is what is stored.
-  """
-  preferredFirstName: String
-
-  """
-  Last name of the individual
-  
-  - Between 1 and 100 characters
-  - Letters from any script, with their accents and marks
-  - Between words: spaces, hyphens and dashes, apostrophes, dots and the word separators of other scripts (for example `・`, `·`, `׳`); at most two in a row
-  - Must contain at least one letter; must not start or end with a hyphen or dash
-  - Rejected: digits, emoji, symbols (modifier symbols such as `´` or `¨` are accepted), characters used in code or markup (`< > & " ? ( ) [ ] { } ; : / \ @ = % + ! # * _ ^`) including their full-width forms, other invisible characters, tabs and line breaks
-  - Before the check: zero-width spaces, direction marks and byte order marks are removed, as are invisible joiners and variation selectors next to Latin, Greek or Cyrillic letters and joiners that are not between two letters; commas and repeated spaces become one space; surrounding spaces are removed; accented letters are stored in one standard form. The cleaned name is what is stored.
-  """
-  lastName: String
-
-  """Sex of the individual"""
-  sex: Sex
-
-  """
-  Email of the individual
-  
-  - Must be a valid email format
-  - Maximum 255 characters
-  - Following this pattern: `/^[\w+'.-]*[\w'+-]@([A-Z0-9]([A-Z0-9-]*[A-Z0-9])?\.)+[A-Z]{2,}$/i`
-  - Disposable email domains are not allowed
-  """
-  email: String
-
-  """Birth information of the individual"""
-  birthInfo: BirthInfoInput
-
-  """Residency address of the individual"""
-  address: ResidencyAddressInput
-
-  """Nationality of the individual"""
-  nationality: CCA3
-
-  """
-  Tax identification number of the individual, if applicable
-  
-  - Maximum 16 characters
-  """
-  taxIdentificationNumber: String
-
-  """
-  Tax information related to US persons as defined by FATCA, if applicable
-  """
-  unitedStatesTaxInfo: UnitedStatesTaxInfoInput
-
-  """
-  Ultimate beneficial owner specific information
-  Required when type is UltimateBeneficialOwner or LegalRepresentativeAndUltimateBeneficialOwner
-  """
-  ultimateBeneficialOwner: RelatedIndividualUltimateBeneficialOwnerInput
-
-  """
-  Legal representative specific information
-  Required when type is LegalRepresentative or LegalRepresentativeAndUltimateBeneficialOwner
-  """
-  legalRepresentative: RelatedIndividualLegalRepresentativeInput
-}
-
-"""Ultimate beneficial owner specific information for related individual"""
-input RelatedIndividualUltimateBeneficialOwnerInput {
-  """
-  Ultimate beneficial owner qualification type. If a ultimate beneficial owner has multiple qualification types, then priority is Ownership, then Control, then Legal Representative
-  """
-  qualificationType: UltimateBeneficialOwnerQualificationType!
-
-  """
-  Ultimate beneficial owner ownership information. Only applicable if qualificationType is Ownership
-  """
-  ownership: UltimateBeneficialOwnerOwnershipInput
-
-  """
-  Ultimate beneficial owner control types. Only applicable if qualificationType is Control
-  """
-  controlTypes: [UltimateBeneficialOwnerControlType!]
-
-  """Ultimate beneficial owner identity document information"""
-  identityDocumentInfo: UltimateBeneficialOwnerIdentityDocumentInfoInput
-}
-
-"""Legal representative specific information for related individual"""
-input RelatedIndividualLegalRepresentativeInput {
-  """
-  Roles of the legal representative within the company
-  
-  - Each role: Maximum 100 characters
-  """
-  roles: [String!]
-}
-
-input RepresentativeInput {
-  """Type of representative (Individual or Company)."""
-  type: RepresentativeType!
-
-  """List of representative roles."""
-  roles: [String!]
-
-  """Gender of the representative (Male, Female, or Unknown)."""
-  gender: Gender
-
-  """First name of the representative."""
-  firstName: String
-
-  """Last name of the representative."""
-  lastName: String
-
-  """Preferred first name of the representative."""
-  preferredFirstName: String
-
-  """Email of the representative."""
-  email: String
-
-  """
-  Birth date of the representative. Must be a valid date in the YYYY/MM/DD format.
-  """
-  birthDate: String
-
-  """
-  Birth city of the representative. Length must be between 0 and 100 characters.
-  """
-  birthCity: String
-
-  """
-  Postal code of the birth city. Length must be between 0 and 50 characters.
-  """
-  birthCityPostalCode: String
-
-  """
-  Birth country code of the representative. Must be a valid alpha-3 country code (ISO 3166).
-  """
-  birthCountryCode: CCA3
-
-  """
-  Nationality of the representative. Must be a valid alpha-3 country code (ISO 3166).
-  """
-  nationality: CCA3
-
-  """Legal entity name of the representative (for Company type)."""
-  entityName: String
-
-  """Registration number of the representative’s legal entity."""
-  registrationNumber: String
-
-  """Legal form of the representative's legal entity."""
-  legalForm: String
-
-  """Residency address of the representative."""
-  residencyAddress: ResidencyAddressInput
-}
-
-input ResidencyAddressInput {
-  """Address line 1. Length must be from 0 to 255 characters"""
-  addressLine1: String
-
-  """AddressLine2. Length must be from 0 to 255 characters"""
-  addressLine2: String
-
-  """City. Length must be from 0 to 100 characters"""
-  city: String
-
-  """Postal code. Length must be from 0 to 50 characters"""
-  postalCode: String
-
-  """State of residency. Length must be from 0 to 100 characters"""
-  state: String
-
-  """Country"""
-  country: CCA3
-}
-
-"""Inputs when editing spending limit configuration"""
-input SpendingLimitInput {
-  """period concerned"""
-  period: SpendingLimitPeriodInput!
-
-  """sum of amount of spending authorized during the period"""
-  amount: AmountInput!
-
-  """
-  spending limit mode : either rolling or calendar. Default is a rolling period with a rolling value of 1.
-  """
-  mode: SpendingLimitModeInput
-}
-
-input SpendingLimitModeInput {
-  """a rolling period, defining a period of x days/weeks/months."""
-  rolling: SpendingLimitRollingModeInput
-
-  """
-  a fixed calendar period starting either at a given hour of day, a given hour and day in week/month
-  """
-  calendar: SpendingLimitCalendarModeInput
-}
-
-input SpendingLimitRollingModeInput {
-  """
-  a rolling value for a spending limit. For a monthly period, only 1 is valid.
-  """
-  rollingValue: Int!
-}
-
-input SpendingLimitCalendarModeInput {
-  """a daily based calendar spending limit."""
-  daily: SpendingLimitCalendarDayModeInput
-
-  """a weekly based calendar spending limit."""
-  weekly: SpendingLimitCalendarWeekModeInput
-
-  """a monthly based calendar spending limit."""
-  monthly: SpendingLimitCalendarMonthModeInput
-}
-
-input SpendingLimitCalendarDayModeInput {
-  """a starting hour for the spending limit (0 to 23)."""
-  startHour: Int! = 0
-}
-
-input SpendingLimitCalendarWeekModeInput {
-  """a starting hour for the spending limit (0 to 23)."""
-  startHour: Int! = 0
-
-  """a day of week enum."""
-  startDay: DayEnum! = Monday
-}
-
-input SpendingLimitCalendarMonthModeInput {
-  """a starting hour for the spending limit (0 to 23)."""
-  startHour: Int! = 0
-
-  """a day in month for the spending limit (1 to 31)."""
-  startDay: Int! = 1
-}
-
-"""
-Filters that can be applied when listing supporting document collections
-"""
-input SupportingDocumentCollectionFilterInput {
-  """Supporting document collection type/types we're looking for"""
-  type: [SupportingDocumentCollectionType!]
-
-  """Supporting document collection status we're looking for"""
-  status: [SupportingDocumentCollectionStatus!]
-}
-
-input VerificationRenewalUltimateBeneficialOwnerInput {
-  """Ultimate beneficial owner birth information"""
-  birthInfo: BirthInfoInput
-
-  """
-  Ultimate beneficial owner qualification type. If a ultimate beneficial owner has multiple qualification types, then priority is Ownership, then Control, then Legal Representative
-  """
-  qualificationType: UltimateBeneficialOwnerQualificationType
-
-  """
-  Ultimate beneficial owner first name
-  
-  - Must be between 1 and 100 characters
-  """
-  firstName: String
-
-  """Ultimate beneficial owner sex"""
-  sex: Sex
-
-  """
-  Ultimate beneficial owner last name
-  
-  - Must be between 1 and 100 characters
-  """
-  lastName: String
-
-  """
-  Ultimate beneficial owner ownership information. Only applicable if qualificationType is Ownership
-  """
-  ownership: UltimateBeneficialOwnerOwnershipInput
-
-  """Ultimate beneficial owner residency address information"""
-  address: ResidencyAddressInput
-
-  """
-  Ultimate beneficial owner tax identification number, if applicable
-  
-  - Maximum 16 characters
-  """
-  taxIdentificationNumber: String
-}
-
-input UltimateBeneficialOwnerIdentityDocumentInfoInput {
-  """Type of identity document"""
-  type: UltimateBeneficialOwnerIdentityDocumentType
-
-  """
-  Identity document number
-  
-  - Maximum 50 characters
-  """
-  number: String
-
-  """Identity document expiry date"""
-  expiryDate: Date
-
-  """Identity document issue date"""
-  issueDate: Date
-
-  """
-  Issuing authority of the identity document
-  
-  - Maximum 100 characters
-  """
-  issuingAuthority: String
-}
-
-input UltimateBeneficialOwnerOwnershipInput {
-  """Total ownership percentage held by the ultimate beneficial owner"""
-  totalPercentage: Float
-
-  """Ownership type held by the ultimate beneficial owner"""
-  type: UltimateBeneficialOwnerOwnershipType!
-}
-
-input UnitedStatesTaxInfoInput {
-  """
-  Is the ultimate beneficial owner a US person as defined by the Foreign Account Tax Compliance Act (FATCA)
-  """
-  isUnitedStatesPerson: Boolean!
-
-  """
-  United States Tax Identification Number of the ultimate beneficial owner, if applicable
-  
-  - Maximum 20 characters
-  """
-  unitedStatesTaxIdentificationNumber: String
-}
-
-input UserDeviceInfoInput {
-  """Device coordinates, if available"""
-  geoloc: GeolocInput
-
-  """
-  Device IP address, if available
-  
-  - Must be a valid IPv4 or IPv6 address
-  """
-  ip: String
-
-  """Device user agent string, if available"""
-  userAgent: String
-}
-
-input GeolocInput {
-  """
-  Latitude, in decimal degrees
-  
-  - Must be between -90 and 90
-  """
-  lat: Float!
-
-  """
-  Longitude, in decimal degrees
-  
-  - Must be between -180 and 180
-  """
-  lng: Float!
-}
-
-"""
-Order that can be applied when listing the account memberships of a user
-"""
-input UserAccountMembershipOrderByInput {
-  field: UserAccountMembershipOrderByFieldInput
-  direction: OrderByDirection
-}
-
-"""Filters that can be applied when listing account memberships"""
-input AccountMembershipsFilterInput {
-  """
-  `true` if this account membership can manage cards for himself or to the memberships he manages
-  """
-  canManageCards: Boolean
-
-  """Can the user initiate payments on this account"""
-  canInitiatePayments: Boolean
-
-  """Can the user manage account membership"""
-  canManageAccountMembership: Boolean
-
-  """Can the user manage beneficiaries"""
-  canManageBeneficiaries: Boolean
-
-  """Can the user view account"""
-  canViewAccount: Boolean
-
-  """Account memberships status/statuses we're looking for"""
-  status: [AccountMembershipStatus!]
-
-  """Filter by email"""
-  email: String
-
-  """
-  Search by first name
-  
-  @deprecated(reason: "use `search` instead")
-  """
-  firstName: String
-
-  """
-  Search by last name
-  
-  @deprecated(reason: "use `search` instead")
-  """
-  lastName: String
-
-  """
-  Search string to look for
-  
-  Search will be performed in following fields:
-  - First name
-  - Last name
-  - Email
-  - ID
-  """
-  search: String
-
-  """Filter by account"""
-  accountId: ID
-}
-
-input DeleteSupportingDocumentInput {
-  """Id of the supporting document to delete"""
-  id: ID!
-}
-
-input GenerateSupportingDocumentUploadUrlInput {
-  """Unique identifier of a supporting document collection"""
-  supportingDocumentCollectionId: ID!
-
-  """Type of document"""
-  supportingDocumentType: SupportingDocumentType
-
-  """Name of the document which will be sent"""
-  filename: String!
-
-  """Purpose of document"""
-  supportingDocumentPurpose: SupportingDocumentPurposeEnum
-}
-
-"""@deprecated Use `CreatePublicCompanyAccountHolderOnboardingInput`"""
-input UnauthenticatedOnboardPublicCompanyAccountHolderInput {
-  """ID of the project."""
-  projectId: ID!
-
-  """Country of the account created at the end of onboarding."""
-  accountCountry: AccountCountry
-}
-
-"""@deprecated Use `CreatePublicIndividualAccountHolderOnboardingInput`"""
-input UnauthenticatedOnboardPublicIndividualAccountHolderInput {
-  """ID of the project."""
-  projectId: ID!
-
-  """Country of the account created at the end of onboarding."""
-  accountCountry: AccountCountry
-}
-
-input RequestSupportingDocumentCollectionReviewInput {
-  """Id of the supporting document collection to review."""
-  supportingDocumentCollectionId: ID!
-}
-
-"""@deprecated Use `UpdatePublicCompanyAccountHolderOnboardingInput`"""
-input UnauthenticatedUpdateCompanyOnboardingInput {
-  """
-  Account name of the company account holder.
-  - Length must be from 0 to 100 characters.
-  """
-  accountName: String
-
-  """Business activity."""
-  businessActivity: BusinessActivity
-
-  """
-  Description of the business activity.
-  - Length must be from 0 to 10000 characters.
-  """
-  businessActivityDescription: String
-
-  """Country of the account created at the end of onboarding."""
-  accountCountry: AccountCountry
-
-  """Type of the company (Association ...)."""
-  companyType: CompanyType
-
-  """
-  Email of the legal representative.
-  - Length must be from 0 to 255 characters.
-  - Valid format (regex):
-    ```
-    /^[\w+'.-]*[\w'+-]@([A-Z0-9]([A-Z0-9-]*[A-Z0-9])?\.)+[A-Z]{2,}$/i
-    ```
-  - Some email providers are not accepted by our system.
-  """
-  email: String
-
-  """
-  The ultimate beneficial owner is defined as the natural person (s) who own or control, directly and/or indirectly, the reporting company.
-  
-  The ultimate beneficial owner is :
-  - either the natural person (s) who hold, directly or indirectly, more than 25% of the capital or the rights of vote of the reporting company;
-  - either the natural person (s) who exercise, by other means, a power of control of the company;
-  """
-  individualUltimateBeneficialOwners: [IndividualUltimateBeneficialOwnerInput!]
-
-  """
-  Is the company registered with their country's national register (for example, Registre du Commerce et des Sociétés [RCS] in France).
-  """
-  isRegistered: Boolean
-
-  """
-  Language of the onboarding process.
-  - Accepted languages: `["en", "fr", "nl", "de", "it", "es", "pt", "fi"]`
-  """
-  language: String
-
-  """Estimated monthly payment volume (euro)."""
-  monthlyPaymentVolume: MonthlyPaymentVolume
-
-  """
-  Company name.
-  - Length must be from 0 to 100 characters.
-  - Valid format (regex):
-    ```
-    /^(?:(?<!http(s)*:\/\/|www\.|&lt;|&gt;)[!-.\/-;A-Z[-`a-zÀ-ÖÙ-öº-ƿǄ-ʯʹ-ʽΈ-ΊΎ-ΡΣ-ҁҊ-Ֆա-ևႠ-Ⴥა-ჺᄀ-፜፩-ᎏᵫ-ᶚḀ-῾ⴀ-ⴥ⺀-⿕ぁ-ゖゝ-ㇿ㋿-鿯鿿-ꒌꙀ-ꙮꚀ-ꚙꜦ-ꞇꞍ-ꞿꥠ-ꥼＡ-Ｚａ-ｚ/]|¿|¡| |'|-|Ά|Ό|=|\?|@|\[|]|\||‘|’)*$/
-    ```
-  """
-  name: String
-
-  """ID of the onboarding to update."""
-  onboardingId: ID!
-
-  """
-  Registration number of the company (for example, Système d'Identification du Répertoire des ENtreprises [SIREN] in France, ...).
-  - Length must be from 0 to 50 characters.
-  """
-  registrationNumber: String
-
-  """
-  Residency address of the head office.
-  - Must be in a European country.
-  """
-  residencyAddress: ResidencyAddressInput
-
-  """
-  VAT number of the company.
-  - (AT)?U[0-9]{8} |                              # Austria
-  - (BE)?0[0-9]{9} |                              # Belgium
-  - (BG)?[0-9]{9,10} |                            # Bulgaria
-  - (CY)?[0-9]{8}L |                              # Cyprus
-  - (CZ)?[0-9]{8,10} |                            # Czech Republic
-  - (DE)?[0-9]{9} |                               # Germany
-  - (DK)?[0-9]{8} |                               # Denmark
-  - (EE)?[0-9]{9} |                               # Estonia
-  - (EL|GR)?[0-9]{9} |                            # Greece
-  - (ES)?[0-9A-Z][0-9]{7}[0-9A-Z] |               # Spain
-  - (FI)?[0-9]{8} |                               # Finland
-  - (FR)?[0-9A-Z]{2}[0-9]{9} |                    # France
-  - (GB)?([0-9]{9}([0-9]{3})?|[A-Z]{2}[0-9]{3}) | # United Kingdom
-  - (HU)?[0-9]{8} |                               # Hungary
-  - (IE)?[0-9]S[0-9]{5}L |                        # Ireland
-  - (IT)?[0-9]{11} |                              # Italy
-  - (LT)?([0-9]{9}|[0-9]{12}) |                   # Lithuania
-  - (LU)?[0-9]{8} |                               # Luxembourg
-  - (LV)?[0-9]{11} |                              # Latvia
-  - (MT)?[0-9]{8} |                               # Malta
-  - (NL)?[0-9]{9}B[0-9]{2} |                      # Netherlands
-  - (PL)?[0-9]{10} |                              # Poland
-  - (PT)?[0-9]{9} |                               # Portugal
-  - (RO)?[0-9]{2,10} |                            # Romania
-  - (SE)?[0-9]{12} |                              # Sweden
-  - (SI)?[0-9]{8} |                               # Slovenia
-  - (SK)?[0-9]{10}                                # Slovakia
-  """
-  vatNumber: String
-
-  """
-  Tax Identification Number.
-  - Must be from 0 to 16 characters.
-  """
-  taxIdentificationNumber: String
-
-  """Trade name of the company."""
-  tradeName: String
-
-  """Type of representation (legal representative or power of attorney)."""
-  typeOfRepresentation: TypeOfRepresentation
-
-  """Legal representative personal address."""
-  legalRepresentativePersonalAddress: AddressInformationInput
-
-  """
-  Use the `acquisitionChannel` field to specify how the user joined, such as "InboundOrganic", "OutboundSales", etc.
-  """
-  acquisitionChannel: AcquisitionChannel
-}
-
-"""@deprecated Use `UpdatePublicIndividualAccountHolderOnboardingInput`"""
-input UnauthenticatedUpdateIndividualOnboardingInput {
-  """
-  Account name of the individual account holder.
-  - Length must be from 0 to 100 characters.
-  """
-  accountName: String
-
-  """Country of the account created at the end of onboarding."""
-  accountCountry: AccountCountry
-
-  """
-  Email of the legal representative.
-  - Length must be from 0 to 255 characters.
-  - Valid format (regex):
-    ```
-    /^[\w+'.-]*[\w'+-]@([A-Z0-9]([A-Z0-9-]*[A-Z0-9])?\.)+[A-Z]{2,}$/i
-    ```
-  - Some email providers are not accepted by our system.
-  """
-  email: String
-
-  """Employment status of the individual account holder."""
-  employmentStatus: EmploymentStatus
-
-  """
-  Language of the onboarding process.
-  - Accepted languages: `["en", "fr", "nl", "de", "it", "es", "pt", "fi"]`
-  """
-  language: String
-
-  """Monthly income of the individual account holder (euro)."""
-  monthlyIncome: MonthlyIncome
-
-  """ID of the onboarding to update."""
-  onboardingId: ID!
-
-  """
-  Residency address of the individual account holder.
-  - Must be in a European country.
-  """
-  residencyAddress: ResidencyAddressInput
-
-  """
-  Tax Identification Number.
-  - Must be from 0 to 16 characters.
-  """
-  taxIdentificationNumber: String
-
-  """
-  Use the `acquisitionChannel` field to specify how the user joined, such as "InboundOrganic", "OutboundSales", etc.
-  """
-  acquisitionChannel: AcquisitionChannel
 }
 
 """
@@ -6985,512 +4200,6 @@ type ChoosePinDetails {
   productCode: String!
 }
 
-interface CardInsuranceSubscriptionStatusInfo {
-  status: CardInsuranceSubscriptionStatus!
-}
-
-"""Card Status Information"""
-interface CardStatusInfo {
-  """Status of the card."""
-  status: CardStatus!
-}
-
-"""Digital card for use with Apple Pay or Google Pay"""
-interface DigitalCard {
-  """The project ID"""
-  projectId: ID!
-
-  """Unique identifier of the card this digital card belongs to"""
-  cardId: ID!
-
-  """The card contract ID"""
-  cardContractId: ID! @deprecated(reason: "Use `cardId` instead.")
-
-  """Unique identifier of a digital card"""
-  id: ID!
-
-  """The type of digitalization that created this digital card."""
-  type: DigitalizationType!
-
-  """Created date"""
-  createdAt: DateTime!
-
-  """Updated date"""
-  updatedAt: DateTime!
-
-  """Wallet Provider (Apple Pay, Google Pay...)"""
-  walletProvider: WalletProvider!
-
-  """Reference of the token in another system (ex: Mastercard)"""
-  tokenReferenceId: String
-}
-
-"""Complete Digital Card Status Information"""
-interface CompleteDigitalCardStatusInfo {
-  """Status of the digital card."""
-  status: CompleteDigitalCardStatus!
-}
-
-"""Pending Digital Card Status Information"""
-interface PendingDigitalCardStatusInfo {
-  """Status of the digital card."""
-  status: PendingDigitalCardStatus!
-}
-
-"""Physical Card Status Information"""
-interface PhysicalCardStatusInfo {
-  """Status of the physical card."""
-  status: PhysicalCardStatus!
-}
-
-union CardInfoPayload = MaskedCardInfo | CardInfo
-
-"""Card Status"""
-enum CardStatus {
-  """when the consent to add this card is pending"""
-  ConsentPending
-
-  """when the card is in the process of being ready to use"""
-  Processing
-
-  """when the card is enabled"""
-  Enabled
-
-  """when the card is canceled"""
-  Canceled
-
-  """when the card is about to be canceled"""
-  Canceling
-}
-
-"""Physical Card Status"""
-enum PhysicalCardStatus {
-  """Consent to authorize physical card production is pending"""
-  ConsentPending
-
-  """Physical card is in processing and can’t be used yet"""
-  Processing
-
-  """Physical card is activated and can be used"""
-  Activated
-
-  """Physical card is suspended and can’t be used"""
-  Suspended
-
-  """Physical card is canceled, can’t be used, and can’t be restored"""
-  Canceled
-
-  """
-  Physical card is in the process of being canceled; card can’t be used or restored
-  """
-  Canceling
-
-  """Physical card needs to be activated by cardholder"""
-  ToActivate
-
-  """Physical card is in the process of being renewed"""
-  ToRenew
-
-  """Physical card is renewed but hasn’t made a transaction since renewal"""
-  Renewed
-}
-
-"""Card Settings Background Type"""
-enum CardSettingsBackgroundType {
-  """when Card background is black"""
-  Black
-
-  """when Card background is light"""
-  Silver
-
-  """when Card background is metal"""
-  Metal
-
-  """when Card background is customized"""
-  Custom
-}
-
-"""Card designs Status"""
-enum CardDesignStatus {
-  """when card design are in Draft"""
-  Draft
-
-  """when card design are Enabled"""
-  Enabled
-
-  """when card design are Disabled"""
-  Disabled
-
-  """when card design are ToReview"""
-  ToReview
-}
-
-"""Project Card Design Background Type"""
-enum CardDesignBackgroundType {
-  """when Card design background is black"""
-  Black
-
-  """when Card design background is light"""
-  Silver
-
-  """when Card design background is metal"""
-  Metal
-
-  """when Card design background is customized"""
-  Custom
-}
-
-enum CardInsurancePackageLevel {
-  Standard
-  Basic @deprecated(reason: "We are renaming Basic -> Standard")
-  Essential
-  Premium
-  Custom @deprecated(reason: "There is no planned use for Custom insurance")
-}
-
-enum CardInsuranceSubscriptionStatus {
-  Pending
-  Processing
-  Enabled
-  Canceled
-}
-
-enum CardPackageLevel {
-  Standard
-  Essential
-  Premium
-}
-
-"""Location where the card should be printed from"""
-enum CardPrintingHub {
-  France
-  Spain
-}
-
-"""Card Product Status"""
-enum CardProductStatus {
-  """When card product is waiting for review"""
-  PendingReview
-
-  """When card product is Enabled"""
-  Enabled
-
-  """When card product is suspended"""
-  Suspended
-
-  """When card product is suspended"""
-  Disabled
-}
-
-enum CardProductFundingType {
-  """Debit card product, associated to debit card"""
-  Debit
-
-  """Deferred debit card product, associated to credit card"""
-  DeferredDebit
-}
-
-"""Card Type"""
-enum CardType {
-  """When card is Virtual"""
-  Virtual
-
-  """When card is Virtual and Physical"""
-  VirtualAndPhysical
-
-  """When card is Single Use Virtual"""
-  SingleUseVirtual
-}
-
-"""Field we can use when ordering that can be applied when listing cards"""
-enum CardOrderByFieldInput {
-  id
-  createdAt
-  updatedAt
-}
-
-enum ShippingProvider {
-  LaPosteTracked
-  LaPosteUntracked
-  CorreosTracked
-  CorreosUntracked
-  DHL
-  NACEX
-}
-
-enum CardFundingType {
-  """Default funding type for cards"""
-  Debit
-
-  """Credit funding type for cards"""
-  DeferredDebit
-}
-
-"""Digitalization Type"""
-enum DigitalizationType {
-  """
-  This digital card was created by direct input of the PAN into a wallet application
-  
-  This direct input can also be done using the device camera
-  """
-  Manual
-
-  """
-  This digital card was created based on a PAN stored into a merchant application (ex: iTunes)
-  """
-  CardOnFile
-
-  """This digital card was created by an in app provisioning"""
-  InApp
-
-  """We could not get the source of the digitalization"""
-  Unknown
-
-  """This digital card was created by a tap to add card"""
-  TapToAddCard
-
-  """This digital card was created by a browser"""
-  Browser
-
-  """This digital card was created by a token"""
-  Token
-}
-
-"""Complete Digital Card Status"""
-enum CompleteDigitalCardStatus {
-  """when the digital card is enabled"""
-  Enabled
-
-  """
-  when the digital card is suspended
-  
-  the transactions will be blocked
-  """
-  Suspended
-
-  """
-  when the digital card is canceled
-  
-  this is a final state
-  """
-  Canceled
-}
-
-"""Pending Digital Card Status"""
-enum PendingDigitalCardStatus {
-  """when the digital card is waiting for the user to finish his consent"""
-  ConsentPending
-
-  """when the digital card is pending the end of the digitalization process"""
-  Pending
-
-  """
-  when the creation of a digital card is declined
-  
-  this is a final state
-  """
-  Declined
-}
-
-"""
-Field we can use when ordering that can be applied when listing digital cards
-"""
-enum DigitalCardOrderByFieldInput {
-  id
-  createdAt
-  updatedAt
-}
-
-"""Card Status"""
-enum ProjectCardStatus {
-  """when project's card settings are Initiated"""
-  Initiated
-
-  """when project's card settings are Enabled"""
-  Enabled
-
-  """when project's card settings are Disabled"""
-  Disabled
-
-  """when project's card settings are ToReview"""
-  ToReview
-
-  """when project's card settings are Suspended"""
-  Suspended
-
-  """when project's card settings are Rejected"""
-  Rejected
-}
-
-"""Project Card Settings Background Type"""
-enum ProjectCardSettingsBackgroundType {
-  """when Card setting background is black"""
-  Black
-
-  """when Card setting background is light"""
-  Silver
-
-  """when Card setting background is metal"""
-  Metal
-
-  """when Card setting background is customized"""
-  Custom
-}
-
-"""Filters that can be applied when listing cards"""
-input CardFiltersInput {
-  """
-  Filter by status
-  
-  @deprecated(reason: "use filter `statuses` instead")
-  """
-  status: CardStatus
-
-  """Filter by status"""
-  statuses: [CardStatus!]
-
-  """
-  Filter by type
-  
-  @deprecated(reason: "use filter `types` instead")
-  """
-  type: CardType
-
-  """Filter by type"""
-  types: [CardType!]
-
-  """
-  Search string to look for
-  
-  Search will be performed in following fields:
-   - Embossed line
-   - Card masked number
-   - Name
-   - ID
-  """
-  search: String
-
-  """Filter by accountId"""
-  accountId: String
-
-  """
-  Filter by User ID
-  
-  Only usable on Cards query
-  """
-  userId: String
-}
-
-"""Order that can be applied when listing cards"""
-input CardOrderByInput {
-  field: CardOrderByFieldInput
-  direction: OrderByDirection
-}
-
-"""
-Google Wallet data used during Google Pay in-app provisioning with Unified Push Provisioning
-"""
-input GoogleWalletProvisioningInput {
-  """
-  ID of the Google Pay & Wallet Console your app is registered under. 1 to 36 characters, no
-  whitespace: `^\S{1,36}$`
-  """
-  googleConsoleId: String!
-
-  """
-  Server session ID provided by the Google Wallet SDK in `PaymentCredentialsGenerator.generate()`.
-  1 to 4096 characters
-  """
-  serverSessionId: String!
-}
-
-"""Signature data used during Apple Pay in-app provisioning"""
-input SignatureData {
-  """
-  One-time cryptographic value provided by Apple during in-app provisioning
-  """
-  nonce: String!
-
-  """Nonce signed by the device's Secure Element"""
-  nonceSignature: String!
-
-  """Apple-generated certificates for provisioning verification"""
-  certificates: [Certificate!]!
-}
-
-"""Certificate"""
-input Certificate {
-  """
-  CertificateType
-  
-  Can be either LEAF or INTERMEDIATE
-  """
-  key: String!
-
-  """Base64 value of the certificate"""
-  value: String!
-}
-
-"""Filters that can be applied when listing digitalCards"""
-input DigitalCardFiltersInput {
-  """The id of the digitalCard"""
-  id: String
-
-  """
-  The status of the digital card.
-  Available statuses are:
-  - Declined
-  - ConsentPending
-  - Pending
-  - Enabled
-  - Suspended
-  - Canceled
-  It can be a CompleteDigitalCardStatus or a PendingDigitalCardStatus
-  """
-  status: String
-
-  """The digital card masker number"""
-  cardMaskedNumber: String
-
-  """The ID of the wallet provider in the scheme system"""
-  walletProviderId: String
-
-  """Either Apple Pay or Google Pay"""
-  walletProviderName: String
-
-  """Reference of the token in another system (ex: Mastercard)"""
-  tokenReferenceId: String
-
-  """Tokens references in another system (ex: Mastercard)"""
-  tokenReferenceIds: [String!]
-}
-
-"""Order that can be applied when listing digital cards"""
-input DigitalCardOrderByInput {
-  field: DigitalCardOrderByFieldInput
-  direction: OrderByDirection
-}
-
-"""Input version"""
-input SuspendAccountReasonInput {
-  type: SuspendAccountReasonType!
-  message: String
-}
-
-input CardInfosInput {
-  token: String!
-  requestId: String
-}
-
-input CardPINInfosInput {
-  cardId: String!
-  requestId: String!
-}
-
-input ChoosePinDetailsInput {
-  token: String!
-}
-
 """A method used to authenticate a user"""
 type Authenticator {
   """
@@ -7629,201 +4338,6 @@ type ProjectSettingsStatusNotReachable implements Rejection {
 
 type ProjectSettingsForbiddenError implements Rejection {
   message: String!
-}
-
-"""Purpose of a consent"""
-enum ConsentPurpose {
-  """when accepting the partnership conditions"""
-  AcceptPartnershipConditions
-
-  """when inviting a new account membership"""
-  AddAccountMembership
-
-  """when adding several account memberships"""
-  AddAccountMemberships
-
-  """when adding a beneficiary"""
-  AddBeneficiary
-
-  """when adding a virtual card"""
-  AddCard
-
-  """when adding multiple cards"""
-  AddCards
-
-  """when adding a digital card"""
-  AddDigitalCard
-
-  """when adding multiple digital cards"""
-  AddDigitalCards
-
-  """when activating a physical card"""
-  ActivatePhysicalCard
-
-  """when activating a digital card"""
-  ActivateDigitalCard
-
-  """when closing an account"""
-  CloseAccount
-
-  """when initiating a credit transfer"""
-  InitPayment
-
-  """when requesting to print physical card"""
-  PrintPhysicalCard
-
-  """when resuming an account membership"""
-  ResumeAccountMembership
-
-  """when resuming a physical card"""
-  ResumePhysicalCard
-
-  """when scheduling a standing order"""
-  ScheduleStandingOrder
-
-  """when updating an account membership"""
-  UpdateAccountMembership
-
-  """when updating a card"""
-  UpdateCard
-
-  """when updating a server consent project settings"""
-  UpdateServerConsentProjectSettings
-
-  """when viewing card confidential of a virtual card"""
-  ViewCardNumbers
-
-  """when requesting to view physical card PIN"""
-  ViewPhysicalCardPin
-
-  """when enabling a mandate"""
-  EnableMandate
-
-  """when adding a payment direct debit mandate"""
-  AddDirectDebitPaymentMandate
-
-  """when initiating a funding request"""
-  InitiateFundingRequest
-
-  """when initiating an instant funding request"""
-  InitiateInstantFundingRequest
-
-  """when initiating an international credit transfer"""
-  InitiateInternationalCreditTransfer
-
-  """when the consent is a multiple consent"""
-  ConsentToMultipleConsents
-
-  """when returning a transaction for direct debit"""
-  ReturnTransactionForDirectDebit
-
-  """when returning a transaction for international credit transfer"""
-  ReturnTransactionForInternationalCreditTransfer
-
-  """when initiating the creation of a credit limit."""
-  RequestCreditLimit
-
-  """if the consent originates from a 3DS flow"""
-  ThreeDsPayment
-
-  """when updating an account settings"""
-  UpdateAccountSettings @deprecated(reason: "use OptOutBulkVerificationOfPayee")
-
-  """when opting-out from Verification of Payee for Bulk Payments"""
-  OptOutBulkVerificationOfPayee
-}
-
-"""Status of a consent"""
-enum ConsentStatus {
-  """when the user accepted"""
-  Accepted
-
-  """when the user refused"""
-  CustomerRefused
-
-  """when the operation is committing"""
-  OperationCommitting
-
-  """
-  when the user credentials were refused
-  @deprecated this status has never been used and will be removed in the following months
-  """
-  CredentialRefused @deprecated(reason: "this status has never been used and will be removed in the following months")
-
-  """when the consent is created"""
-  Created
-
-  """when the consentUrl has been requested"""
-  Started
-
-  """when the consent is expired"""
-  Expired
-
-  """when something went wrong"""
-  Failed
-
-  """when the user or the project decided to cancel the consent"""
-  Canceled
-}
-
-enum AuthenticatorType {
-  """A Swan web authenticator"""
-  SwanWeb @deprecated(reason: "Only remaining value; the enum is meaningless")
-
-  """Deprecated: swan authenticator"""
-  Swan @deprecated(reason: "Legacy mobile authenticator, no longer supported")
-}
-
-enum PreferredNotificationChannel {
-  """Use Swan SMS"""
-  Sms
-
-  """Use In-App notification"""
-  App
-}
-
-enum UserStatus {
-  """Users with Active status are able to login & use Swan."""
-  Active
-
-  """
-  Users in Deactivated status don't use Swan anymore and won't ever be able to login. Their phone number can be reused as a new number.
-  """
-  Deactivated
-
-  """
-  Users in Blocked status are not able to login for security reason. Their phone number can't be reused.
-  """
-  Blocked
-}
-
-enum ProjectType {
-  INDIVIDUAL @deprecated(reason: "replaced by `Individual`")
-  COMPANY @deprecated(reason: "replaced by `Company`")
-  COMPANY_AND_CUSTOMERS @deprecated(reason: "replaced by `CompanyAndCustomers`")
-  Individual
-  Company
-  CompanyAndCustomers
-}
-
-enum ProjectStatus {
-  Initiated
-  MeetingScheduled
-  ToReview @deprecated(reason: "replaced by `PendingCompliance`")
-  PendingCompliance
-  LimitedLiveAccess
-  BetaLiveAccess
-  Enabled @deprecated(reason: "replaced by `LimitedLiveAccess`")
-  FullLiveAccess
-  Disabled
-  Suspended
-  Rejected
-  PendingLiveReview
-}
-
-enum EnvType {
-  Live
-  Sandbox
 }
 
 """Rejection returned when the Debtor is closed"""
@@ -9325,6 +5839,7 @@ type SEPAPaymentDirectDebitMandate {
 }
 
 type UnauthenticatedInitiateMerchantCardPaymentFromPaymentLinkSuccessPayload {
+  """"""
   paymentId: ID!
   redirectUrl: URL!
 }
@@ -9379,6 +5894,290 @@ type PaymentConsentPending implements PaymentStatusInfo {
 type PaymentInitiated implements PaymentStatusInfo {
   """status of the payment"""
   status: PaymentStatus!
+}
+
+"""
+Relay Connection type, used to paginate list of element ([Learn More](https://docs.swan.io/api/pagination))
+"""
+interface Connection {
+  """Total number of element in the list"""
+  totalCount: Int!
+
+  """Information about the current, the previous and the next page"""
+  pageInfo: PageInfo!
+
+  """Edge list"""
+  edges: [Edge!]!
+}
+
+"""
+Edge type containing the node and cursor. The node is not defined in the interface because generic is not supported by GraphQL
+but all implementation contains its own node property according to the paginated type.
+"""
+interface Edge {
+  """Opaque identifier pointing to this node in the pagination mechanism"""
+  cursor: String!
+}
+
+interface Rejection {
+  message: String!
+}
+
+"""Base interface for account admin changes"""
+interface AccountAdminChangeBase {
+  """Unique identifier of the account admin change"""
+  id: ID!
+
+  """Account admin change status"""
+  status: AccountAdminChangeStatus!
+}
+
+"""Base interface for account holder onboarding"""
+interface AccountHolderOnboardingBase {
+  """Unique identifier of an onboarding"""
+  id: ID!
+
+  """Status (valid/invalid/finalized) and details of errors on fields"""
+  statusInfo: OnboardingStatusInfo!
+
+  """Supporting document collection related to onboarding"""
+  supportingDocumentCollection: SupportingDocumentCollection
+
+  """Creation timestamp of the onboarding"""
+  createdAt: DateTime!
+
+  """Last update timestamp of the onboarding"""
+  updatedAt: DateTime!
+
+  """Project information set in the dashboard"""
+  projectInfo: ProjectInfo!
+
+  """
+  OAuth parameters provided in order to redirect the user at the end of the flow
+  """
+  oAuthRedirectParameters: OAuthRedirectParameters
+
+  """
+  Redirect the legal representative of a new account holder to this URL to start the onboarding process
+  """
+  onboardingUrl: String
+
+  """Account opened after the onboarding is finalized"""
+  account: Account
+
+  """Swan Terms and Conditions URL"""
+  termsAndConditionsUrl: String!
+
+  """
+  Type of participation of this onboarding in a Capital Deposit case, `null` when the onboarding is not part of one
+  """
+  capitalDepositType: OnboardingCapitalDepositType
+}
+
+"""Account holder types."""
+interface AccountHolderInfo {
+  """Account holder type"""
+  type: AccountHolderType!
+
+  """Account holder name"""
+  name: String!
+}
+
+"""Account Holder Status Information"""
+interface AccountHolderStatusInfo {
+  """Status of the account holder."""
+  status: AccountHolderStatus!
+}
+
+"""Account Holder Verification Status Information"""
+interface AccountHolderVerificationStatusInfo {
+  """Verification Status of the account holder."""
+  status: VerificationStatus!
+}
+
+"""Status information for an account membership"""
+interface AccountMembershipStatusInfo {
+  """AccountMembership status"""
+  status: AccountMembershipStatus!
+}
+
+interface AccountStatusInfo {
+  """Account status"""
+  status: AccountStatus!
+}
+
+"""Partnership Status information"""
+interface PartnershipStatusInfo {
+  """Status of the partnership for this account"""
+  status: PartnershipStatus!
+}
+
+"""Define a reason with a message"""
+interface Reason {
+  message: String
+}
+
+"""Define the type of the UBO"""
+interface IndividualUltimateBeneficialOwnerInfo {
+  """Individual type"""
+  type: IndividualUltimateBeneficialOwnerTypeEnum!
+}
+
+"""The onboarding could be for an Individual or a company"""
+interface OnboardingAccountHolderInfo {
+  """Account holder type"""
+  type: AccountHolderType!
+}
+
+"""
+Object containing details about onboarding status (valid/invalid and why it is invalid/already finalized)
+"""
+interface OnboardingStatusInfo {
+  """
+  Current onboarding status. Onboarding can only be finalized if status is "valid"
+  """
+  status: OnboardingStatus!
+
+  """Version of the validation rules used for this onboarding"""
+  validationVersion: OnboardingValidationVersion!
+}
+
+"""Interface for common fields across all related individual types"""
+interface CompanyRelatedIndividualInfo {
+  """Type of the related individual"""
+  type: RelatedIndividualType!
+
+  """
+  First name of the individual
+  
+  - Must be between 1 and 100 characters
+  """
+  firstName: String
+
+  """
+  Preferred first name of the individual
+  
+  - Maximum 100 characters
+  """
+  preferredFirstName: String
+
+  """
+  Last name of the individual
+  
+  - Must be between 1 and 100 characters
+  """
+  lastName: String
+
+  """Sex of the individual"""
+  sex: Sex
+
+  """Email of the individual"""
+  email: String
+
+  """Birth information of the individual"""
+  birthInfo: BirthInfo
+
+  """Residency address of the individual"""
+  address: AddressInfo
+
+  """Nationality of the individual"""
+  nationality: CCA3
+
+  """
+  Tax identification number of the individual, if applicable
+  
+  - Maximum 16 characters
+  """
+  taxIdentificationNumber: String
+
+  """
+  Tax information related to US persons as defined by FATCA, if applicable
+  """
+  unitedStatesTaxInfo: UnitedStatesTaxInfo
+}
+
+interface SupportingDocumentCollectionStatusInfo {
+  """Status of the supporting document collection"""
+  status: SupportingDocumentCollectionStatus!
+}
+
+interface SupportingDocumentStatusInfo {
+  """Status of the supporting document"""
+  status: SupportingDocumentStatus!
+}
+
+"""
+The Ultimate Beneficial Owner could be for an Individual or a Company and these can Direct or Indirect
+"""
+type UltimateBeneficialOwnerInfo {
+  """Ultimate Beneficial Owner Unique Identifier ."""
+  id: ID!
+
+  """Ultimate beneficial owner type."""
+  type: UltimateBeneficialOwnerType!
+
+  """
+  Shares ratio of the parent company. Example: 50 if the share ratio is 50%.
+  """
+  parentCompanyShareRatio: Float!
+}
+
+interface CardInsuranceSubscriptionStatusInfo {
+  status: CardInsuranceSubscriptionStatus!
+}
+
+"""Card Status Information"""
+interface CardStatusInfo {
+  """Status of the card."""
+  status: CardStatus!
+}
+
+"""Digital card for use with Apple Pay or Google Pay"""
+interface DigitalCard {
+  """The project ID"""
+  projectId: ID!
+
+  """Unique identifier of the card this digital card belongs to"""
+  cardId: ID!
+
+  """The card contract ID"""
+  cardContractId: ID! @deprecated(reason: "Use `cardId` instead.")
+
+  """Unique identifier of a digital card"""
+  id: ID!
+
+  """The type of digitalization that created this digital card."""
+  type: DigitalizationType!
+
+  """Created date"""
+  createdAt: DateTime!
+
+  """Updated date"""
+  updatedAt: DateTime!
+
+  """Wallet Provider (Apple Pay, Google Pay...)"""
+  walletProvider: WalletProvider!
+
+  """Reference of the token in another system (ex: Mastercard)"""
+  tokenReferenceId: String
+}
+
+"""Complete Digital Card Status Information"""
+interface CompleteDigitalCardStatusInfo {
+  """Status of the digital card."""
+  status: CompleteDigitalCardStatus!
+}
+
+"""Pending Digital Card Status Information"""
+interface PendingDigitalCardStatusInfo {
+  """Status of the digital card."""
+  status: PendingDigitalCardStatus!
+}
+
+"""Physical Card Status Information"""
+interface PhysicalCardStatusInfo {
+  """Status of the physical card."""
+  status: PhysicalCardStatus!
 }
 
 interface MerchantPaymentLinkStatusInfo {
@@ -9518,6 +6317,47 @@ interface PaymentStatusInfo {
   status: PaymentStatus!
 }
 
+"""
+Union type for account holder onboarding - returned by accountHolderOnboarding query
+"""
+union AccountHolderOnboarding = IndividualAccountHolderOnboarding | CompanyAccountHolderOnboarding
+
+"""SuspendAccountStatusReason"""
+union SuspendAccountStatusReason = SuspendAccountReason
+
+"""
+Union between PartnerCloseAccountReasonType and InternalCloseAccountReason
+"""
+union CloseAccountStatusReason = CloseAccountReason
+
+"""Union of all possible related individual types (output)"""
+union CompanyRelatedIndividual = CompanyLegalRepresentative | CompanyUltimateBeneficialOwner | CompanyLegalRepresentativeAndUltimateBeneficialOwner
+
+"""A company representative, either an individual or a legal entity"""
+union Representative = IndividualRepresentative | CompanyRepresentative
+
+union SpendingLimitMode = SpendingLimitRollingMode | SpendingLimitCalendarDayMode | SpendingLimitCalendarWeekMode | SpendingLimitCalendarMonthMode
+
+union DeleteSupportingDocumentPayload = DeleteSupportingDocumentSuccessPayload | ForbiddenRejection | InternalErrorRejection | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentCollectionStatusDoesNotAllowDeletionRejection | SupportingDocumentNotFoundRejection | SupportingDocumentStatusDoesNotAllowDeletionRejection | ValidationRejection
+
+union GenerateSupportingDocumentUploadUrlPayload = GenerateSupportingDocumentUploadUrlSuccessPayload | SupportingDocumentCollectionNotFoundRejection | ForbiddenRejection | InternalErrorRejection | SupportingDocumentUploadNotAllowedRejection | ValidationRejection
+
+"""@deprecated Use `CreatePublicCompanyAccountHolderOnboardingPayload`"""
+union UnauthenticatedOnboardPublicCompanyAccountHolderPayload = UnauthenticatedOnboardPublicCompanyAccountHolderSuccessPayload | PublicOnboardingDisabledRejection | ValidationRejection
+
+"""@deprecated Use `CreatePublicIndividualAccountHolderOnboardingPayload`"""
+union UnauthenticatedOnboardPublicIndividualAccountHolderPayload = UnauthenticatedOnboardPublicIndividualAccountHolderSuccessPayload | PublicOnboardingDisabledRejection | ValidationRejection
+
+union RequestSupportingDocumentCollectionReviewPayload = RequestSupportingDocumentCollectionReviewSuccessPayload | ForbiddenRejection | SupportingDocumentCollectionNotFoundRejection | SupportingDocumentCollectionStatusNotAllowedRejection | ValidationRejection
+
+"""@deprecated Use `UpdatePublicCompanyAccountHolderOnboardingPayload`"""
+union UnauthenticatedUpdateCompanyOnboardingPayload = ForbiddenRejection | InternalErrorRejection | UnauthenticatedUpdateCompanyOnboardingSuccessPayload | ValidationRejection
+
+"""@deprecated Use `UpdatePublicIndividualAccountHolderOnboardingPayload`"""
+union UnauthenticatedUpdateIndividualOnboardingPayload = ForbiddenRejection | InternalErrorRejection | UnauthenticatedUpdateIndividualOnboardingSuccessPayload | ValidationRejection
+
+union CardInfoPayload = MaskedCardInfo | CardInfo
+
 union AdditionalInformation = DefaultAdditionalInformation | OtherAdditionalInformation
 
 union MerchantVerificationRequirements = MerchantRequirements | AdditionalInformationRequirements | OtherAdditionalInformationRequirements | SupportingDocumentRequirements
@@ -9535,6 +6375,1721 @@ union UnauthenticatedInitiateMerchantSddPaymentCollectionFromPaymentLinkPayload 
 
 """SimulateIncomingOnlineCardAuthorizationPayload"""
 union SimulateIncomingOnlineCardAuthorizationPayload = InternalErrorRejection | ForbiddenRejection | NotFoundRejection | SimulateIncomingOnlineCardAuthorizationSuccessPayload | ValidationRejection
+
+enum OrderByDirection {
+  Asc
+  Desc
+}
+
+enum InvalidArgumentRejectionCode {
+  INVALID_INPUT
+}
+
+enum ValidationFieldErrorCode {
+  InvalidString
+  InvalidType
+  TooLong
+  TooShort
+  UnrecognizedKeys
+}
+
+"""Status of the account administrator change"""
+enum AccountAdminChangeStatus {
+  """The request has not been submitted"""
+  Ongoing
+
+  """The request has expired"""
+  Expired
+
+  """The request is being reviewed"""
+  Pending
+
+  """The user must supply additional information"""
+  WaitingForInformation
+
+  """The new administrator has been invited to the account"""
+  InvitationSent
+
+  """The new administrator has accepted the invitation on every account"""
+  Accepted
+
+  """The account administrator change has been completed"""
+  Verified
+
+  """The account administrator change has been refused"""
+  Refused
+}
+
+"""Reason for the account administrator change"""
+enum AccountAdminChangeReason {
+  """The current administrator has left the company"""
+  CurrentAdministratorLeft
+
+  """The change is due to an internal reorganization"""
+  InternalReorganization
+
+  """The new administrator was appointed by general assembly"""
+  AppointedByGeneralAssembly
+
+  """The new administrator was appointed by board decision"""
+  AppointedByBoardDecision
+
+  """Other reason for the administrator change"""
+  Other
+}
+
+"""
+Refers to the country of the account. It will determine the country code of the local IBAN of the account.
+
+Available Account Country: CCA3
+"""
+enum AccountCountry {
+  """French account with a French IBAN, starting with FR."""
+  FRA
+
+  """German account with a German IBAN, starting with DE."""
+  DEU
+
+  """Spanish account with a Spanish IBAN, starting with ES."""
+  ESP
+
+  """Dutch account with a Dutch IBAN, starting with NL."""
+  NLD
+
+  """Italian account with an Italian IBAN, starting with IT."""
+  ITA
+
+  """
+  Belgian account with an Belgian IBAN, starting with BE (Coming Soon, not supported yet).
+  """
+  BEL
+}
+
+"""
+The type of role an onboarding has within a Capital Deposit case.
+Null when the onboarding is not part of a Capital Deposit.
+"""
+enum OnboardingCapitalDepositType {
+  """
+  This onboarding belongs to the main company being incorporated in the Capital Deposit case.
+  """
+  MainCompanyAccount
+
+  """
+  This onboarding belongs to a shareholder participating in the Capital Deposit case.
+  """
+  ShareholderAccount
+}
+
+"""Employment status."""
+enum EmploymentStatus {
+  Craftsman
+  Employee
+  Entrepreneur
+  Farmer
+  Manager
+  Practitioner
+  Retiree
+  ShopOwner
+  Student
+  Unemployed
+}
+
+"""Language: ISO 639-1 language code"""
+enum AccountLanguage {
+  de
+  en
+  fr
+  it
+  nl
+  es
+  pt
+  fi
+}
+
+"""Monthly income."""
+enum MonthlyIncome {
+  """less than 500"""
+  LessThan500
+
+  """between 500 and 1500"""
+  Between500And1500
+
+  """between 1500 and 3000"""
+  Between1500And3000
+
+  """between 3000 and 4500"""
+  Between3000And4500
+
+  """more than 4500"""
+  MoreThan4500
+}
+
+enum IndividualAccountSourceOfFunds {
+  BusinessActivity
+  CapitalGains
+  FamilyContributions
+  InheritanceOrGift
+  Other
+  PersonalWealth
+  RealEstateIncome
+  Salary
+  SaleOfAssets
+  SelfEmployment
+}
+
+"""
+Role of the person performing the onboarding on behalf of the account holder
+"""
+enum TypeOfRepresentation {
+  """The account holder is the legal representative"""
+  LegalRepresentative
+
+  """The account holder has a power of attorney"""
+  PowerOfAttorney
+}
+
+"""The acquisition channel indicates how the account holder was acquired."""
+enum AcquisitionChannel {
+  """Account holders who signed up directly, such as through your website."""
+  InboundOrganic
+
+  """
+  Account holders acquired through referrals from existing users or partners.
+  """
+  InboundReferral
+
+  """Account holders acquired through direct sales efforts."""
+  OutboundSales
+
+  """Account holders acquired through accounting firm partnerships."""
+  OutboundAccountingFirm
+}
+
+"""Business activity category"""
+enum BusinessActivityCategory {
+  AccommodationAndFoodService
+  AdministrativeAndSupportServiceActivities
+  AgricultureForestryAndFishing
+  ArtsSportsAndRecreation
+  Construction
+  Education
+  ElectricityGasSteamAndAirConditioningSupply
+  ExtraterritorialOrganisationsAndBodies
+  FinancialAndInsuranceActivities
+  HouseholdEmployerAndOwnUseActivities
+  HumanHealthAndSocialWork
+  Manufacturing
+  MiningAndQuarrying
+  OtherServiceActivities
+  ProfessionalScientificAndTechnicalActivities
+  PublicAdministrationAndDefenceSocialSecurity
+  PublishingBroadcastingAndContentProductionAndDistribution
+  RealEstateActivities
+  TelecommunicationItAndInformationServices
+  TransportationAndStorage
+  WaterSupplySewerageWasteManagementAndRemediation
+  WholesaleAndRetailTrade
+}
+
+enum ForecastYearlyIncome {
+  From0To500000
+  From500001To1000000
+  From1000001To5000000
+  MoreThan5000000
+}
+
+"""Monthly payment volume."""
+enum MonthlyPaymentVolume {
+  Between10000And50000
+  Between50000And100000
+  LessThan10000
+  MoreThan100000
+}
+
+enum CompanyHeadcount {
+  Between1And10
+  Between11And50
+  Between51And250
+  MoreThan250
+}
+
+enum RegulatoryClassification {
+  NonFinancialActive
+  NonFinancialPassive
+  FinancialInstitution
+}
+
+enum VerificationRequirementType {
+  """Swan is requesting for a 1st transfer"""
+  FirstTransferRequired
+
+  """Swan is requesting some Supporting Documents"""
+  SupportingDocumentsRequired
+
+  """Swan is requesting some clarification on the UBO"""
+  UboDetailsRequired
+
+  """
+  Swan is requesting some clarification on the legal representative or on the account member with legal representative permissions
+  """
+  LegalRepresentativeDetailsRequired
+
+  """Swan is requesting some clarification on the organization"""
+  OrganizationDetailsRequired
+
+  """Swan is requesting some tax identifier"""
+  TaxIdRequired
+
+  """Swan is requesting more information on the account holders"""
+  Other
+}
+
+"""Account holder type"""
+enum AccountHolderType {
+  """Individual (Natural person)"""
+  Individual
+
+  """Company (Legal person)"""
+  Company
+}
+
+"""Type of company."""
+enum CompanyType {
+  Association
+  Company
+  HomeOwnerAssociation
+  Other
+  SelfEmployed
+}
+
+"""Business activity."""
+enum BusinessActivity {
+  AdministrativeServices
+  Agriculture
+  Arts
+  BusinessAndRetail
+  Construction
+  Education
+  ElectricalDistributionAndWaterSupply
+  FinancialAndInsuranceOperations
+  Health
+  Housekeeping
+  InformationAndCommunication
+  LodgingAndFoodServices
+  ManufacturingAndMining
+  Other
+  PublicAdministration
+  RealEstate
+  ScientificActivities
+  Transportation
+}
+
+"""Account holder status."""
+enum AccountHolderStatus {
+  """When the account holder is enabled."""
+  Enabled
+
+  """When the account holder is suspended."""
+  Suspended
+
+  """When the account holder is canceled."""
+  Canceled
+}
+
+"""Verification status of an account holder"""
+enum VerificationStatus {
+  """
+  When the account holder has not started to answer the verification process.
+  """
+  NotStarted
+
+  """
+  When Swan is waiting for information about the account holder to continue the verification process.
+  """
+  WaitingForInformation
+
+  """When the verification process is pending."""
+  Pending
+
+  """When the account holder is verified."""
+  Verified
+
+  """When the account holder is refused."""
+  Refused
+}
+
+"""Fields that can be used when ordering account holders"""
+enum AccountHolderOrderByFieldInput {
+  createdAt
+  updatedAt
+}
+
+"""Possible statuses for an account membership"""
+enum AccountMembershipStatus {
+  """when the consent to invite the account membership is pending"""
+  ConsentPending
+
+  """when the account membership is invited"""
+  InvitationSent
+
+  """when the user bound with errors to the account membership"""
+  BindingUserError
+
+  """when the account membership is enabled"""
+  Enabled
+
+  """when the account membership is suspended"""
+  Suspended
+
+  """when the account membership is disabled"""
+  Disabled
+}
+
+"""Possible value for the field IdentificationLevel"""
+enum IdentificationLevel {
+  """Human identity verification"""
+  Expert
+
+  """Identity verification with Qualified Electronic Signature"""
+  QES
+
+  """Identity verification with PVID"""
+  PVID
+}
+
+"""Fields that can be used when ordering account memberships"""
+enum AccountMembershipOrderByFieldInput {
+  createdAt
+  updatedAt
+}
+
+"""Virtual IBAN Status"""
+enum IBANStatus {
+  """When the virtual IBAN accepts incoming SEPA payments"""
+  Enabled
+
+  """When the virtual IBAN permanently refuses incoming SEPA payments"""
+  Canceled
+
+  """When the virtual IBAN temporarily refuses incoming SEPA payments"""
+  Suspended
+}
+
+"""Cash account type (Always Current)"""
+enum CashAccountType {
+  """When the account is a current account."""
+  Current
+  CashPayment
+  Charges
+  CashIncome
+  Commission
+  ClearingParticipantSettlementAccount
+  LimitedLiquiditySavingsAccount
+  Loan
+  MarginalLending
+  MoneyMarket
+  NonResidentExternal
+  Overdraft
+  OverNightDeposit
+  OtherAccount
+  Settlement
+  Salary
+  Savings
+  Tax
+  TransactingAccount
+  CashTrading
+}
+
+enum AccountStatus {
+  """When the account is opened"""
+  Opened
+
+  """When the account is suspended"""
+  Suspended
+
+  """When the account is currently closing"""
+  Closing
+
+  """When the account is closed"""
+  Closed
+}
+
+enum PartnershipStatus {
+  """
+  When the partnership is accepted by the account holder for this account
+  """
+  Accepted
+
+  """When you decide to stop the partnership, you have 2 months notice"""
+  Canceling
+
+  """When the partnership was canceled by you or the account holder"""
+  Canceled
+}
+
+enum PaymentAccountType {
+  """When the account holder hasn't met KYC requirements"""
+  EMoney
+
+  """When all KYC requirements are met"""
+  PaymentService
+}
+
+"""Payment Level of the account"""
+enum PaymentLevel {
+  """When the account is limited to 0€ within 30 days and with no IBAN"""
+  Limited
+
+  """
+  When the account holder is fully verified and then the account is unlimited with an IBAN
+  """
+  Unlimited
+}
+
+"""Fields that can be used when ordering accounts"""
+enum AccountOrderByFieldInput {
+  createdAt
+  updatedAt
+}
+
+enum AmlRiskLevel {
+  Low
+  Medium
+  High
+  TooHigh
+}
+
+"""Specific type for closing account action"""
+enum CloseAccountReasonType {
+  """The company is inactive or isn't registered."""
+  BusinessInactiveOrNotRegistered
+
+  """The capital deposit has been withdrawn."""
+  CapitalDepositWithdrawn
+
+  """
+  Standard closure of a Shareholder account after the capital deposit case is completed.
+  """
+  CapitalDepositCompleted
+
+  """The notary refused the capital deposit case."""
+  CapitalDepositRefusedByNotary
+
+  """Generic closure reason related to capital deposit operations."""
+  CapitalDepositReason
+
+  """Closure required for compliance reasons not covered by other values."""
+  ComplianceReason
+
+  """Account holder is deceased."""
+  DeathClosure
+
+  """The ultimate beneficial owner or resident is in a high-risk country."""
+  DeniedCountryResidency
+
+  """
+  Prolonged inactivity according to local regulatory definitions or internal policy.
+  """
+  DormantAccount @deprecated(reason: "use `Inactivity` instead")
+
+  """A duplicate account was created by mistake."""
+  DuplicateOnboarding
+
+  """The account holder operates in a prohibited business sector."""
+  ForbiddenActivity
+
+  """
+  Prolonged inactivity according to local regulatory definitions or internal policy.
+  """
+  Inactivity
+
+  """Required documents are missing, incorrect, or unanswered."""
+  KYCIssue
+
+  """Reason not covered by other values."""
+  Other
+
+  """The Partner is no longer working with Swan."""
+  PartnerChurn
+
+  """Generic closure reason initiated by the partner."""
+  PartnerReason
+
+  """
+  The company registration country isn't supported, or isn't available per the country allowlist.
+  """
+  CompanyRegistrationCountryNotSupported
+
+  """
+  The account holder was assigned the wrong IBAN country, or the IBAN country isn't available per the country allowlist.
+  """
+  RefusedIbanCountry
+
+  """Closure required by a regulatory obligation."""
+  RegulatoryRequirement
+
+  """The account holder didn't reply to a re-KYC request."""
+  ReKYCNoReply
+
+  """Closure following a Partner remediation plan."""
+  RemediationPlan
+
+  """The end user initiated the closure."""
+  RequestedByHolder
+
+  """Closure requested by the Partner for any reason."""
+  RequestedByPartner
+
+  """The account holder violated the terms and conditions."""
+  TCViolation
+
+  """Swan doesn't support this legal form."""
+  UnsupportedLegalForm
+
+  """Legacy: Use CapitalDepositWithdrawn instead."""
+  CapitalDepositCanceled @deprecated(reason: "Use CapitalDepositWithdrawn")
+}
+
+enum FieldValidationError {
+  """When the associated field's value is missing"""
+  Missing
+
+  """When the associated field's value is invalid"""
+  Invalid
+}
+
+enum Gender {
+  Male
+  Female
+  Unknown
+}
+
+enum UltimateBeneficialOwnerControlType {
+  """The ultimate beneficial owner exerts control via voting rights"""
+  VotingRights
+
+  """
+  The ultimate beneficial owner exerts control via trust or similar arrangements
+  """
+  ControlViaTrustOrSimilar
+
+  """
+  The ultimate beneficial owner exerts control via appointment or removal of board members
+  """
+  RightToAppointOrRemoveBoard
+
+  """
+  The ultimate beneficial owner exerts control via shareholder agreements or contracts
+  """
+  ShareholderAgreementOrContract
+
+  """The ultimate beneficial owner exerts strategic or managerial influence"""
+  StrategicOrManagerialInfluence
+}
+
+enum UBOIdentityDocumentType {
+  Passport
+  IdCard
+}
+
+"""Individual Ultimate beneficial owner nature"""
+enum IndividualUltimateBeneficialOwnerTypeEnum {
+  """The beneficial owner is the company's legal representative"""
+  LegalRepresentative
+
+  """The beneficial owner holds shares in the company"""
+  HasCapital
+
+  """Other"""
+  Other
+}
+
+"""Version of the validation rules used for this onboarding"""
+enum OnboardingValidationVersion {
+  V1
+  V2
+}
+
+"""Possible values for onboarding status"""
+enum OnboardingStatus {
+  """When the onboarding is finalized"""
+  Finalized
+
+  """when the onboarding is invalid. Final status"""
+  Invalid
+
+  """When the onboarding is valid. Final status"""
+  Valid
+}
+
+"""
+Field we can use when ordering that can be applied when listing onboardings
+"""
+enum OnboardingOrderByFieldInput {
+  createdAt
+  updatedAt
+  finalizedAt
+}
+
+"""Specific type for closing account action"""
+enum PartnerCloseAccountReasonType {
+  """Simple closing request"""
+  ClosingRequested
+}
+
+"""Specific reason for suspending an account"""
+enum AccountSuspensionReasonType {
+  """Compliance review required"""
+  ComplianceReview
+
+  """KYC review required"""
+  KYCReview
+
+  """Suspension required by a regulatory obligation"""
+  RegulatoryRequirement
+
+  """Reason not covered by other values"""
+  Other
+}
+
+"""Type of individual related to the company"""
+enum RelatedIndividualType {
+  """Individual is only a Ultimate Beneficial Owner"""
+  UltimateBeneficialOwner
+
+  """Individual is only a Legal Representative"""
+  LegalRepresentative
+
+  """
+  Individual is both a Ultimate Beneficial Owner and a Legal Representative
+  """
+  LegalRepresentativeAndUltimateBeneficialOwner
+}
+
+enum Sex {
+  Male
+  Female
+  Unknown
+}
+
+enum UltimateBeneficialOwnerQualificationType {
+  """Ownership: the ultimate beneficial owner holds ownership rights"""
+  Ownership
+
+  """
+  Control: the ultimate beneficial owner exerts some form of control over the company (management, strategic decisions, etc)
+  """
+  Control
+
+  """
+  Legal Representative: the ultimate beneficial owner is the company's legal representative
+  """
+  LegalRepresentative
+}
+
+"""Type of representative associated with a company"""
+enum RepresentativeType {
+  """The representative is a natural person"""
+  Individual
+
+  """The representative is a legal entity (company)"""
+  Company
+}
+
+"""Available period to compute spending limits"""
+enum SpendingLimitPeriodInput {
+  Monthly
+  Weekly
+  Daily
+  Always
+}
+
+enum DayEnum {
+  Monday
+  Tuesday
+  Wednesday
+  Thursday
+  Friday
+  Saturday
+  Sunday
+}
+
+"""Available type of spending limits"""
+enum SpendingLimitType {
+  """for the account holder - defined by the partner"""
+  AccountHolder
+
+  """for the partner - defined by Swan"""
+  Partner
+}
+
+"""Available period to compute spending limits"""
+enum SpendingLimitPeriod {
+  Monthly
+  Weekly
+  Daily
+  Always
+}
+
+"""Verification status of a supporting document collection"""
+enum SupportingDocumentCollectionStatus {
+  """When the supporting document collection is created and ongoing"""
+  WaitingForDocument
+
+  """
+  When the supporting document collection is completed and in compliance review
+  """
+  PendingReview
+
+  """When the supporting document collection is approved. Final status"""
+  Approved
+
+  """When the supporting document collection is canceled. Final status"""
+  Canceled
+
+  """When the supporting document collection is rejected. Final status"""
+  Rejected
+}
+
+"""Type of process that triggered the supporting document collection"""
+enum SupportingDocumentCollectionType {
+  """Collection created during the account holder onboarding process"""
+  Onboarding
+
+  """Collection created for an account admin change request"""
+  AccountAdminChange
+
+  """Collection created for an account holder verification renewal"""
+  AccountHolderVerificationRenewal
+
+  """Collection created in the context of a transaction review"""
+  Transaction
+
+  """Collection created for a merchant profile review"""
+  Merchant
+
+  """Collection created for a dispute case"""
+  DisputeCase
+}
+
+enum SupportingDocumentCollectMode {
+  API
+  EndCustomer
+  EndCustomerCcPartner
+  Partner
+}
+
+enum SupportingDocumentCommunicationLanguageSettings {
+  en
+  fr
+}
+
+"""Verification status of a document"""
+enum SupportingDocumentStatus {
+  """Document is not uploaded yet."""
+  WaitingForUpload
+
+  """Document has been uploaded but not verified by Swan yet."""
+  Uploaded
+
+  """Document has been uploaded and verified by Swan."""
+  Validated
+
+  """Document has been refused by Swan."""
+  Refused
+
+  """Document has not been uploaded on time."""
+  NotUploaded
+}
+
+"""Specific type for document"""
+enum SupportingDocumentType {
+  """Selfie"""
+  Selfie
+
+  """Passport"""
+  Passport
+
+  """NationalIdCard"""
+  NationalIdCard
+
+  """Resident permit"""
+  ResidentPermit
+
+  """Driving license"""
+  DrivingLicense
+
+  """Water, Electricity or Gas Bill issued within the last 3 months"""
+  UtilityBill
+
+  """Telephone Bill issued within the last 3 months"""
+  PhoneBill
+
+  """Rental Receipt issued within the last 3 months"""
+  RentReceipt
+
+  """Home Insurance contract"""
+  HomeInsurance
+
+  """
+  Income Tax return or tax-exemption certificate dating less than 2 years
+  """
+  IncomeTaxReturn
+
+  """A pay slip dating less than 3 months"""
+  PaySlip
+
+  """Commercial registry extract issued within the last 3 months"""
+  RegisterExtract
+
+  """Legal document required for company’s formation"""
+  ArticlesOfIncorporation
+
+  """Share Deposit Certificate"""
+  CapitalShareDepositCertificate
+
+  """Ultimate Beneficial Owner Declaration"""
+  UBODeclaration
+
+  """Association registration proof for french association"""
+  JOAFFEExtract
+
+  """
+  Lease agreement in the name of the business or Proof of Individual Address if the company is hosted by one of the legal representative
+  """
+  CompanyLeaseAgreement
+
+  """Bank Statement"""
+  BankStatement
+
+  """
+  Document with details such as bank name, address, account number and account holder
+  """
+  BankAccountDetails
+
+  """Signed power of attorney document to give the power to act on behalf"""
+  PowerOfAttorney
+
+  """
+  Document submitted to your tax bureau at the end of the last business period
+  """
+  CorporateIncomeTaxReturn
+
+  """Other"""
+  Other
+
+  """By Laws"""
+  ByLaws
+
+  """Account statement"""
+  AccountStatement
+
+  """Deed of donation"""
+  DeedOfDonation
+
+  """Deed of sale"""
+  DeedOfSale
+
+  """Deed of succession"""
+  DeedOfSuccession
+
+  """Loan contract"""
+  LoanContract
+
+  """Notarial deed"""
+  NotarialDeed
+
+  """Sworn statement"""
+  SwornStatement
+
+  """Meeting's minutes"""
+  MeetingMinutes
+
+  """NIF Accreditation Card"""
+  NIFAccreditationCard
+
+  """Decision of appointment"""
+  DecisionOfAppointment
+
+  """Financial Statements"""
+  FinancialStatements
+
+  """Winnings Certificate"""
+  WinningsCertificate
+
+  """Invoice"""
+  Invoice
+
+  """Politically exposed person declaration"""
+  PepDeclaration
+
+  """
+  IRS form used to confirm a U.S. person's taxpayer identification number and tax status
+  """
+  W9
+
+  """
+  IRS form used by non-U.S. persons to certify their foreign status and claim tax treaty benefits
+  """
+  W8
+
+  """
+  Official document confirming that an individual has voluntarily renounced their citizenship
+  """
+  CertificateOfLossOfNationality
+}
+
+"""Supporting document purpose"""
+enum SupportingDocumentPurposeEnum {
+  """Proof of association registration"""
+  AssociationRegistration
+
+  """Banking"""
+  Banking
+
+  """Proof of company registration"""
+  CompanyRegistration
+
+  """Minutes Of The General Assembly"""
+  GeneralAssemblyMinutes
+
+  """Other"""
+  Other
+
+  """
+  Receipt of a police complaint.
+  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
+  """
+  PoliceReport
+
+  """
+  Evidence of fraud, such as messages, emails, screenshots or call logs.
+  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
+  """
+  FraudEvidence
+
+  """
+  Correspondence with the merchant, the beneficiary or the beneficiary's bank about the disputed transactions.
+  Only accepted on a supporting document collection whose `type` is `DisputeCase`.
+  """
+  DisputeCorrespondence
+
+  """Signed power of attorney document to give the power to act on behalf."""
+  PowerOfAttorney
+
+  """
+  Document demonstrating that the company is actively conducting business (e.g., invoices, contracts)
+  """
+  ProofOfBusinessActivity
+
+  """Proof of company address"""
+  ProofOfCompanyAddress
+
+  """Proof of company income"""
+  ProofOfCompanyIncome
+
+  """Proof of identity"""
+  ProofOfIdentity
+
+  """Proof of individual address"""
+  ProofOfIndividualAddress
+
+  """Proof of individual income"""
+  ProofOfIndividualIncome
+
+  """Proof of origin of funds"""
+  ProofOfOriginOfFunds
+
+  """Signed status"""
+  SignedStatus
+
+  """UBO Declaration"""
+  UBODeclaration
+
+  """
+  Declaration form used to confirm whether an individual qualifies as a U.S. person
+  """
+  USPersonStatusDeclaration
+
+  """Sworn statement"""
+  SwornStatement
+
+  """Proof of identity of the legal representative"""
+  LegalRepresentativeProofOfIdentity
+
+  """Proof of identity of the Ultimate Beneficial Owner"""
+  UltimateBeneficialOwnerProofOfIdentity
+
+  """NIF Accreditation Card"""
+  NIFAccreditationCard
+
+  """Decision of appointment of the President"""
+  PresidentDecisionOfAppointment
+
+  """Decision of appointment of Administrator"""
+  AdministratorDecisionOfAppointment
+
+  """Financial Statements"""
+  FinancialStatements
+
+  """Proof of address of the Ultimate Beneficial Owner"""
+  UltimateBeneficialOwnerProofOfAddress
+
+  """Personal Income"""
+  PersonalIncome
+
+  """Personal Savings"""
+  PersonalSavings
+
+  """Investment"""
+  Investment
+
+  """Donation"""
+  Donation
+
+  """Inheritance"""
+  Inheritance
+
+  """Real Estate Income"""
+  RealEstateIncome
+
+  """Gambling Prize Winnings"""
+  GamblingPrizeWinnings
+
+  """Trade"""
+  Trade
+
+  """Company Treasury"""
+  CompanyTreasury
+
+  """Company Obligations"""
+  CompanyObligations
+
+  """Politically exposed person declaration"""
+  PepDeclaration
+
+  """Proof of the company creation process"""
+  CompanyFormationRegistration
+}
+
+"""Refused supporting document reason code"""
+enum SupportingDocumentReasonCode {
+  """The company name in document doesn’t match our records."""
+  CompanyNameMismatch
+
+  """The document is too old, please provide the latest version available."""
+  ExpiredDocument
+
+  """The address in document doesn’t match our records."""
+  InvalidAddress
+
+  """The document is not valid."""
+  InvalidDocument
+
+  """
+  The shareholder name is not clearly visible or some fields are not duly completed.
+  """
+  InvalidOrMissingData
+
+  """Document cannot be accepted for the requested document type."""
+  UnacceptableDocument
+
+  """The document must be in color."""
+  ProviderColorIdDocumentRequired
+
+  """Documents are not signed or dated."""
+  MissingSignature
+
+  """The quality of the document is really low."""
+  BadDocumentQuality
+
+  """Full Document required."""
+  FullDocumentRequired
+
+  """
+  The document provided is missing essential details required to comprehend the transaction's nature. Please submit an additional supporting document to supplement the initial one.
+  """
+  MissingDescription
+
+  """
+  The document appears to be inconsistent with the specified transaction.
+  """
+  InvalidTransaction
+
+  """
+  The issuer or beneficiary name on the document we received does not match the information requested for the transaction.
+  """
+  TransactionNameMismatch
+
+  """
+  The date on the document we received does not match the information requested for the transaction.
+  """
+  TransactionDateMismatch
+
+  """
+  The amount on the document we received does not match the information requested for the transaction.
+  """
+  TransactionAmountMismatch
+
+  """
+  The beneficiary IBAN on the document we received does not match the information requested for the transaction.
+  """
+  IbanMismatch
+
+  """Other"""
+  Other
+}
+
+"""Specific type for suspend account action"""
+enum SuspendAccountReasonType {
+  """Simple suspend request"""
+  SuspendRequested
+}
+
+enum UltimateBeneficialOwnerIdentityDocumentType {
+  Passport
+  IdCard
+}
+
+enum UltimateBeneficialOwnerOwnershipType {
+  """The ultimate beneficial owner holds direct ownership/shares"""
+  Direct
+
+  """
+  The ultimate beneficial owner holds indirect ownership, for example through another company
+  """
+  Indirect
+
+  """The ultimate beneficial owner holds both direct and indirect ownership"""
+  DirectAndIndirect
+}
+
+"""
+Fields that can be used when ordering the account memberships of a user
+"""
+enum UserAccountMembershipOrderByFieldInput {
+  createdAt
+  updatedAt
+
+  """
+  Name of the account bound to the account membership.
+  
+  Memberships not yet bound to an account are ordered first when ascending.
+  """
+  accountName
+}
+
+"""The condition the onboarding does not meet"""
+enum OnboardingNotRefusableRule {
+  CapitalDepositOnboarding
+  MissingAccount
+  MissingAccountHolder
+  PaymentAccountNotLimited
+  VerificationStatusNotEligible
+}
+
+"""Ultimate Beneficial Owner type."""
+enum UltimateBeneficialOwnerType {
+  """Direct Individual Owner (Natural person) ."""
+  DirectIndividual
+
+  """Direct Company Owner (Legal person)."""
+  DirectCompany
+
+  """Indirect Individual Owner (Natural person)."""
+  IndirectIndividual
+
+  """Indirect Company Owner (Legal person)."""
+  IndirectCompany
+}
+
+"""Card Status"""
+enum CardStatus {
+  """when the consent to add this card is pending"""
+  ConsentPending
+
+  """when the card is in the process of being ready to use"""
+  Processing
+
+  """when the card is enabled"""
+  Enabled
+
+  """when the card is canceled"""
+  Canceled
+
+  """when the card is about to be canceled"""
+  Canceling
+}
+
+"""Physical Card Status"""
+enum PhysicalCardStatus {
+  """Consent to authorize physical card production is pending"""
+  ConsentPending
+
+  """Physical card is in processing and can’t be used yet"""
+  Processing
+
+  """Physical card is activated and can be used"""
+  Activated
+
+  """Physical card is suspended and can’t be used"""
+  Suspended
+
+  """Physical card is canceled, can’t be used, and can’t be restored"""
+  Canceled
+
+  """
+  Physical card is in the process of being canceled; card can’t be used or restored
+  """
+  Canceling
+
+  """Physical card needs to be activated by cardholder"""
+  ToActivate
+
+  """Physical card is in the process of being renewed"""
+  ToRenew
+
+  """Physical card is renewed but hasn’t made a transaction since renewal"""
+  Renewed
+}
+
+"""Card Settings Background Type"""
+enum CardSettingsBackgroundType {
+  """when Card background is black"""
+  Black
+
+  """when Card background is light"""
+  Silver
+
+  """when Card background is metal"""
+  Metal
+
+  """when Card background is customized"""
+  Custom
+}
+
+"""Card designs Status"""
+enum CardDesignStatus {
+  """when card design are in Draft"""
+  Draft
+
+  """when card design are Enabled"""
+  Enabled
+
+  """when card design are Disabled"""
+  Disabled
+
+  """when card design are ToReview"""
+  ToReview
+}
+
+"""Project Card Design Background Type"""
+enum CardDesignBackgroundType {
+  """when Card design background is black"""
+  Black
+
+  """when Card design background is light"""
+  Silver
+
+  """when Card design background is metal"""
+  Metal
+
+  """when Card design background is customized"""
+  Custom
+}
+
+enum CardInsurancePackageLevel {
+  Standard
+  Basic @deprecated(reason: "We are renaming Basic -> Standard")
+  Essential
+  Premium
+  Custom @deprecated(reason: "There is no planned use for Custom insurance")
+}
+
+enum CardInsuranceSubscriptionStatus {
+  Pending
+  Processing
+  Enabled
+  Canceled
+}
+
+enum CardPackageLevel {
+  Standard
+  Essential
+  Premium
+}
+
+"""Location where the card should be printed from"""
+enum CardPrintingHub {
+  France
+  Spain
+}
+
+"""Card Product Status"""
+enum CardProductStatus {
+  """When card product is waiting for review"""
+  PendingReview
+
+  """When card product is Enabled"""
+  Enabled
+
+  """When card product is suspended"""
+  Suspended
+
+  """When card product is suspended"""
+  Disabled
+}
+
+enum CardProductFundingType {
+  """Debit card product, associated to debit card"""
+  Debit
+
+  """Deferred debit card product, associated to credit card"""
+  DeferredDebit
+}
+
+"""Card Type"""
+enum CardType {
+  """When card is Virtual"""
+  Virtual
+
+  """When card is Virtual and Physical"""
+  VirtualAndPhysical
+
+  """When card is Single Use Virtual"""
+  SingleUseVirtual
+}
+
+"""Field we can use when ordering that can be applied when listing cards"""
+enum CardOrderByFieldInput {
+  id
+  createdAt
+  updatedAt
+}
+
+enum ShippingProvider {
+  LaPosteTracked
+  LaPosteUntracked
+  CorreosTracked
+  CorreosUntracked
+  DHL
+  NACEX
+}
+
+enum CardFundingType {
+  """Default funding type for cards"""
+  Debit
+
+  """Credit funding type for cards"""
+  DeferredDebit
+}
+
+"""Digitalization Type"""
+enum DigitalizationType {
+  """
+  This digital card was created by direct input of the PAN into a wallet application
+  
+  This direct input can also be done using the device camera
+  """
+  Manual
+
+  """
+  This digital card was created based on a PAN stored into a merchant application (ex: iTunes)
+  """
+  CardOnFile
+
+  """This digital card was created by an in app provisioning"""
+  InApp
+
+  """We could not get the source of the digitalization"""
+  Unknown
+
+  """This digital card was created by a tap to add card"""
+  TapToAddCard
+
+  """This digital card was created by a browser"""
+  Browser
+
+  """This digital card was created by a token"""
+  Token
+}
+
+"""Complete Digital Card Status"""
+enum CompleteDigitalCardStatus {
+  """when the digital card is enabled"""
+  Enabled
+
+  """
+  when the digital card is suspended
+  
+  the transactions will be blocked
+  """
+  Suspended
+
+  """
+  when the digital card is canceled
+  
+  this is a final state
+  """
+  Canceled
+}
+
+"""Pending Digital Card Status"""
+enum PendingDigitalCardStatus {
+  """when the digital card is waiting for the user to finish his consent"""
+  ConsentPending
+
+  """when the digital card is pending the end of the digitalization process"""
+  Pending
+
+  """
+  when the creation of a digital card is declined
+  
+  this is a final state
+  """
+  Declined
+}
+
+"""
+Field we can use when ordering that can be applied when listing digital cards
+"""
+enum DigitalCardOrderByFieldInput {
+  id
+  createdAt
+  updatedAt
+}
+
+"""Card Status"""
+enum ProjectCardStatus {
+  """when project's card settings are Initiated"""
+  Initiated
+
+  """when project's card settings are Enabled"""
+  Enabled
+
+  """when project's card settings are Disabled"""
+  Disabled
+
+  """when project's card settings are ToReview"""
+  ToReview
+
+  """when project's card settings are Suspended"""
+  Suspended
+
+  """when project's card settings are Rejected"""
+  Rejected
+}
+
+"""Project Card Settings Background Type"""
+enum ProjectCardSettingsBackgroundType {
+  """when Card setting background is black"""
+  Black
+
+  """when Card setting background is light"""
+  Silver
+
+  """when Card setting background is metal"""
+  Metal
+
+  """when Card setting background is customized"""
+  Custom
+}
+
+"""Purpose of a consent"""
+enum ConsentPurpose {
+  """when accepting the partnership conditions"""
+  AcceptPartnershipConditions
+
+  """when inviting a new account membership"""
+  AddAccountMembership
+
+  """when adding several account memberships"""
+  AddAccountMemberships
+
+  """when adding a beneficiary"""
+  AddBeneficiary
+
+  """when adding a virtual card"""
+  AddCard
+
+  """when adding multiple cards"""
+  AddCards
+
+  """when adding a digital card"""
+  AddDigitalCard
+
+  """when adding multiple digital cards"""
+  AddDigitalCards
+
+  """when activating a physical card"""
+  ActivatePhysicalCard
+
+  """when activating a digital card"""
+  ActivateDigitalCard
+
+  """when closing an account"""
+  CloseAccount
+
+  """when initiating a credit transfer"""
+  InitPayment
+
+  """when requesting to print physical card"""
+  PrintPhysicalCard
+
+  """when resuming an account membership"""
+  ResumeAccountMembership
+
+  """when resuming a physical card"""
+  ResumePhysicalCard
+
+  """when scheduling a standing order"""
+  ScheduleStandingOrder
+
+  """when updating an account membership"""
+  UpdateAccountMembership
+
+  """when updating a card"""
+  UpdateCard
+
+  """when updating a server consent project settings"""
+  UpdateServerConsentProjectSettings
+
+  """when viewing card confidential of a virtual card"""
+  ViewCardNumbers
+
+  """when requesting to view physical card PIN"""
+  ViewPhysicalCardPin
+
+  """when enabling a mandate"""
+  EnableMandate
+
+  """when adding a payment direct debit mandate"""
+  AddDirectDebitPaymentMandate
+
+  """when initiating a funding request"""
+  InitiateFundingRequest
+
+  """when initiating an instant funding request"""
+  InitiateInstantFundingRequest
+
+  """when initiating an international credit transfer"""
+  InitiateInternationalCreditTransfer
+
+  """when the consent is a multiple consent"""
+  ConsentToMultipleConsents
+
+  """when returning a transaction for direct debit"""
+  ReturnTransactionForDirectDebit
+
+  """when returning a transaction for international credit transfer"""
+  ReturnTransactionForInternationalCreditTransfer
+
+  """when initiating the creation of a credit limit."""
+  RequestCreditLimit
+
+  """if the consent originates from a 3DS flow"""
+  ThreeDsPayment
+
+  """when updating an account settings"""
+  UpdateAccountSettings @deprecated(reason: "use OptOutBulkVerificationOfPayee")
+
+  """when opting-out from Verification of Payee for Bulk Payments"""
+  OptOutBulkVerificationOfPayee
+}
+
+"""Status of a consent"""
+enum ConsentStatus {
+  """when the user accepted"""
+  Accepted
+
+  """when the user refused"""
+  CustomerRefused
+
+  """when the operation is committing"""
+  OperationCommitting
+
+  """
+  when the user credentials were refused
+  @deprecated this status has never been used and will be removed in the following months
+  """
+  CredentialRefused @deprecated(reason: "this status has never been used and will be removed in the following months")
+
+  """when the consent is created"""
+  Created
+
+  """when the consentUrl has been requested"""
+  Started
+
+  """when the consent is expired"""
+  Expired
+
+  """when something went wrong"""
+  Failed
+
+  """when the user or the project decided to cancel the consent"""
+  Canceled
+}
+
+enum AuthenticatorType {
+  """A Swan web authenticator"""
+  SwanWeb @deprecated(reason: "Only remaining value; the enum is meaningless")
+
+  """Deprecated: swan authenticator"""
+  Swan @deprecated(reason: "Legacy mobile authenticator, no longer supported")
+}
+
+enum PreferredNotificationChannel {
+  """Use Swan SMS"""
+  Sms
+
+  """Use In-App notification"""
+  App
+}
+
+enum UserStatus {
+  """Users with Active status are able to login & use Swan."""
+  Active
+
+  """
+  Users in Deactivated status don't use Swan anymore and won't ever be able to login. Their phone number can be reused as a new number.
+  """
+  Deactivated
+
+  """
+  Users in Blocked status are not able to login for security reason. Their phone number can't be reused.
+  """
+  Blocked
+}
+
+enum ProjectType {
+  INDIVIDUAL @deprecated(reason: "replaced by `Individual`")
+  COMPANY @deprecated(reason: "replaced by `Company`")
+  COMPANY_AND_CUSTOMERS @deprecated(reason: "replaced by `CompanyAndCustomers`")
+  Individual
+  Company
+  CompanyAndCustomers
+}
+
+enum ProjectStatus {
+  Initiated
+  MeetingScheduled
+  ToReview @deprecated(reason: "replaced by `PendingCompliance`")
+  PendingCompliance
+  LimitedLiveAccess
+  BetaLiveAccess
+  Enabled @deprecated(reason: "replaced by `LimitedLiveAccess`")
+  FullLiveAccess
+  Disabled
+  Suspended
+  Rejected
+  PendingLiveReview
+}
+
+enum EnvType {
+  Live
+  Sandbox
+}
 
 """Merchant Profile Statuses"""
 enum MerchantProfileStatus {
@@ -9962,6 +8517,1451 @@ enum PaymentStatus {
 
   """when the payment has been rejected"""
   Rejected
+}
+
+"""Address Information"""
+input AddressInput {
+  """address line 1 (max 100 characters)"""
+  addressLine1: String
+
+  """address line 2 (max 100 characters)"""
+  addressLine2: String
+
+  """city (max 100 characters)"""
+  city: String
+
+  """postal code (max 10 characters)"""
+  postalCode: String
+
+  """state (max 100 characters)"""
+  state: String
+
+  """country code"""
+  country: CCA3!
+}
+
+"""Complete Address Information"""
+input CompleteAddressInput {
+  """address line 1 (max 38 characters)"""
+  addressLine1: String!
+
+  """address line 2 (max 38 characters)"""
+  addressLine2: String
+
+  """city (max 30 characters) `^\p{L}+(\p{L}|[0-9]|-|'|\s)*(\p{L}|[0-9])+$`"""
+  city: String!
+
+  """postal code (max 10 characters) `^[0-9A-Z- ]{1,10}$`"""
+  postalCode: String!
+
+  """state (max 30 characters) `^\p{L}+(\p{L}|-|'|\s)*\p{L}+`"""
+  state: String
+
+  """country code"""
+  country: CCA3!
+}
+
+"""Complete Address Information with a contact"""
+input CompleteAddressWithContactInput {
+  """address line 1 (max 38 characters)"""
+  addressLine1: String!
+
+  """address line 2 (max 38 characters)"""
+  addressLine2: String
+
+  """city (max 30 characters) `^\p{L}+(\p{L}|[0-9]|-|'|\s)*(\p{L}|[0-9])+$`"""
+  city: String!
+
+  """postal code (max 10 characters) `^[0-9A-Z- ]{1,10}$`"""
+  postalCode: String!
+
+  """state (max 30 characters) `^\p{L}+(\p{L}|-|'|\s)*\p{L}+`"""
+  state: String
+
+  """country code"""
+  country: CCA3!
+
+  """contact first name"""
+  firstName: String!
+
+  """contact last name"""
+  lastName: String!
+
+  """contact phone number"""
+  phoneNumber: PhoneNumber!
+
+  """contact company name (max 38 characters)"""
+  companyName: String
+}
+
+"""Amount with its currency"""
+input AmountInput {
+  """value of the amount"""
+  value: AmountValue!
+
+  """currency"""
+  currency: Currency!
+}
+
+"""Input for company account information during onboarding"""
+input CompanyAccountHolderOnboardingAccountInput {
+  """
+  Name for the account
+  
+  - Maximum 255 characters
+  - No special characters like HTML tags
+  """
+  name: String
+
+  """
+  Country of the account that will be created at the end of the onboarding process
+  """
+  country: AccountCountry!
+}
+
+"""Input for company account admin information during onboarding"""
+input CompanyAccountHolderOnboardingAccountAdminInput {
+  """Birth information of the account administrator"""
+  birthInfo: BirthInfoInput
+
+  """
+  Email of the account administrator
+  
+  - Must be a valid email format
+  - Maximum 255 characters
+  - Following this pattern: `/^[\w+'.-]*[\w'+-]@([A-Z0-9]([A-Z0-9-]*[A-Z0-9])?\.)+[A-Z]{2,}$/i`
+  - Disposable email domains are not allowed
+  """
+  email: String
+
+  """
+  First name of the account administrator
+  
+  - Between 1 and 100 characters
+  - Letters from any script, with their accents and marks
+  - Between words: spaces, hyphens and dashes, apostrophes, dots and the word separators of other scripts (for example `・`, `·`, `׳`); at most two in a row
+  - Must contain at least one letter; must not start or end with a hyphen or dash
+  - Rejected: digits, emoji, symbols (modifier symbols such as `´` or `¨` are accepted), characters used in code or markup (`< > & " ? ( ) [ ] { } ; : / \ @ = % + ! # * _ ^`) including their full-width forms, other invisible characters, tabs and line breaks
+  - Before the check: zero-width spaces, direction marks and byte order marks are removed, as are invisible joiners and variation selectors next to Latin, Greek or Cyrillic letters and joiners that are not between two letters; commas and repeated spaces become one space; surrounding spaces are removed; accented letters are stored in one standard form. The cleaned name is what is stored.
+  """
+  firstName: String
+
+  """
+  Preferred language of the account admin. Will be used to localize the onboarding process and interface
+  """
+  preferredLanguage: AccountLanguage
+
+  """
+  Last name of the account administrator
+  
+  - Between 1 and 100 characters
+  - Letters from any script, with their accents and marks
+  - Between words: spaces, hyphens and dashes, apostrophes, dots and the word separators of other scripts (for example `・`, `·`, `׳`); at most two in a row
+  - Must contain at least one letter; must not start or end with a hyphen or dash
+  - Rejected: digits, emoji, symbols (modifier symbols such as `´` or `¨` are accepted), characters used in code or markup (`< > & " ? ( ) [ ] { } ; : / \ @ = % + ! # * _ ^`) including their full-width forms, other invisible characters, tabs and line breaks
+  - Before the check: zero-width spaces, direction marks and byte order marks are removed, as are invisible joiners and variation selectors next to Latin, Greek or Cyrillic letters and joiners that are not between two letters; commas and repeated spaces become one space; surrounding spaces are removed; accented letters are stored in one standard form. The cleaned name is what is stored.
+  """
+  lastName: String
+
+  """Nationality of the account administrator"""
+  nationality: CCA3
+
+  """Residency address of the account administrator"""
+  address: ResidencyAddressInput
+
+  """
+  Tax identification number of the account administrator
+  
+  - Maximum 16 characters
+  """
+  taxIdentificationNumber: String
+
+  """Type of representation for the account administrator"""
+  typeOfRepresentation: TypeOfRepresentation
+
+  """Tax information related to US persons as defined by FATCA"""
+  unitedStatesTaxInfo: UnitedStatesTaxInfoInput
+
+  """User device information for security and fraud detection"""
+  userDeviceInfo: UserDeviceInfoInput
+}
+
+"""Input for company information during onboarding"""
+input CompanyInfoInput {
+  """Acquisition Channel to specify how the user joined"""
+  acquisitionChannel: AcquisitionChannel
+
+  """The date at which the user joined"""
+  signupDate: Date
+
+  """Business activity category"""
+  businessActivity: BusinessActivityCategory
+
+  """
+  Business activity description
+  
+  - Maximum 10000 characters
+  """
+  businessActivityDescription: String
+
+  """Business classification code (example: NAF code for France)"""
+  businessActivityCode: String
+
+  """Forecast yearly income range"""
+  forecastYearlyIncome: ForecastYearlyIncome
+
+  """Legal form of the company"""
+  legalFormCode: String
+
+  """Expected monthly payment volume range"""
+  monthlyPaymentVolume: MonthlyPaymentVolume
+
+  """
+  Company legal name
+  
+  - Minimum 1 character
+  - Maximum 255 characters
+  - Allowed characters: letters (including international characters), numbers, punctuation, and special symbols (¿, ¡, @, [, ], |, ', ', ?, =)
+  """
+  name: String
+
+  """
+  Trade name (if different from legal name)
+  
+  - Minimum 1 character
+  - Maximum 255 characters
+  - Same character restrictions as company name
+  """
+  tradeName: String
+
+  """Current company headcount"""
+  headcount: CompanyHeadcount
+
+  """
+  Company registration date
+  
+  - Format: YYYY-MM-DD (e.g., 2020-01-15)
+  - Must be a date in the past or today (not in the future)
+  """
+  registrationDate: Date
+
+  """
+  Registration number (e.g., SIREN for France)
+  
+  - Maximum 50 characters
+  """
+  registrationNumber: String
+
+  """Regulatory classification of the company"""
+  regulatoryClassification: RegulatoryClassification
+
+  """Company headquarters address"""
+  address: ResidencyAddressInput
+
+  """
+  Tax identification number of the company
+  
+  - Maximum 16 characters
+  """
+  taxIdentificationNumber: String
+
+  """
+  List of individuals related to the company (Ultimate beneficial owners and/or legal representatives)
+  """
+  relatedIndividuals: [RelatedIndividualInput!]
+
+  """
+  List of companies related to the account holder company (company legal representatives)
+  """
+  relatedCompanies: [RelatedCompanyInput!]
+
+  """
+  VAT identification number
+  
+  - Must follow EU VAT number format
+  - Country-specific patterns (e.g., FR: 2 alphanumeric + 9 digits, DE: 9 digits, IT: 11 digits)
+  - Supported countries: AT, BE, BG, CY, CZ, DE, DK, EE, EL/GR, ES, FI, FR, GB, HU, IE, IT, LT, LU, LV, MT, NL, PL, PT, RO, SE, SI, SK
+  - Country prefix is optional (e.g., both "FR12345678901" and "12345678901" are accepted for France)
+  """
+  vatNumber: String
+
+  """
+  Company website(s), online presence URLs, social media profiles or handles
+  
+  - Between 1 and 5000 characters each
+  """
+  websites: [String!]
+}
+
+"""Filters that can be applied when listing account holders"""
+input AccountHolderFilterInput {
+  """Filter by birth date"""
+  birthDate: String
+
+  """
+  Filter by registration number of the company
+  (for example, Système d'Identification du Répertoire des ENtreprises [SIREN] in France, ...).
+  
+  - Length must be from 0 to 50 characters.
+  """
+  registrationNumber: String
+
+  """Filter by status"""
+  status: [AccountHolderStatus!]
+
+  """Filter by type"""
+  types: [AccountHolderType!]
+
+  """Filter by verification status"""
+  verificationStatus: [VerificationStatus!]
+
+  """Filter by verification requirement type"""
+  verificationRequirements: [VerificationRequirementType!]
+
+  """
+  Search string to look for
+  
+  Search will be performed in following fields:
+   - First name
+   - Last name
+   - Company name
+   - ID
+  """
+  search: String
+
+  """
+  Search by first name
+  
+  @deprecated(reason: "use `search` instead")
+  """
+  firstName: String
+
+  """
+  Search by last name
+  
+  @deprecated(reason: "use `search` instead")
+  """
+  lastName: String
+}
+
+"""Order that can be applied when listing account holders"""
+input AccountHolderOrderByInput {
+  field: AccountHolderOrderByFieldInput
+  direction: OrderByDirection
+}
+
+"""Order that can be applied when listing account memberships"""
+input AccountMembershipOrderByInput {
+  field: AccountMembershipOrderByFieldInput
+  direction: OrderByDirection
+}
+
+"""Filters that can be applied when listing virtual iban entries"""
+input VirtualIbanEntriesFilterInput {
+  """unique identifiers of the virtual IBAN entries to fetch"""
+  ids: [ID!]
+
+  """status of the Iban Entry"""
+  status: [IBANStatus!]
+}
+
+"""Filters that can be applied when listing account memberships"""
+input MembershipsFilterInput {
+  """
+  `true` if this account membership can manage cards for himself or to the memberships he manages
+  """
+  canManageCards: Boolean
+
+  """Can the user initiate payments on this account"""
+  canInitiatePayments: Boolean
+
+  """Can the user manage account membership"""
+  canManageAccountMembership: Boolean
+
+  """Can the user manage beneficiaries"""
+  canManageBeneficiaries: Boolean
+
+  """Can the user view account"""
+  canViewAccount: Boolean
+
+  """Account memberships status/statuses we're looking for"""
+  status: [AccountMembershipStatus!]
+
+  """
+  Search by email
+  
+  @deprecated(reason: "use `search` instead")
+  """
+  email: String
+
+  """
+  Search by first name
+  
+  @deprecated(reason: "use `search` instead")
+  """
+  firstName: String
+
+  """
+  Search by last name
+  
+  @deprecated(reason: "use `search` instead")
+  """
+  lastName: String
+
+  """
+  Search string to look for
+  
+  Search will be performed in following fields:
+  - First name
+  - Last name
+  - Email
+  - ID
+  """
+  search: String
+}
+
+"""Order that can be applied when listing accounts"""
+input AccountOrderByInput {
+  field: AccountOrderByFieldInput
+  direction: OrderByDirection
+}
+
+"""Address"""
+input AddressInformationInput {
+  """Address"""
+  addressLine1: String
+
+  """Address"""
+  addressLine2: String
+
+  """City"""
+  city: String
+
+  """Country"""
+  country: CCA3!
+
+  """Postal code"""
+  postalCode: String
+
+  """State"""
+  state: String
+}
+
+input BirthInfoInput {
+  """
+  Birth city
+  
+  - Maximum 100 characters
+  """
+  city: String
+
+  """Birth country (ISO 3166-1 alpha-3)"""
+  country: CCA3
+
+  """
+  Birth date, in ISO 8601 format (YYYY-MM-DD)
+  
+  - UBO: any age
+  - Legal representative and account admin: 18 or older
+  - Cannot be in the future nor more than 150 years ago
+  """
+  birthDate: Date
+
+  """
+  Birth postal code
+  
+  - Maximum 50 characters
+  """
+  postalCode: String
+}
+
+input IndividualUltimateBeneficialOwnerInput {
+  """
+  Individual beneficial owner first name. Length must be from 0 to 100 characters
+  """
+  firstName: String
+
+  """
+  Individual beneficial owner last name. Length must be from 0 to 100 characters
+  """
+  lastName: String
+
+  """Gender"""
+  gender: Gender
+
+  """Individual birth date. Must be a valid date in the YYYY/MM/DD format"""
+  birthDate: String
+
+  """Individual birth city. Length must be from 0 to 100 characters"""
+  birthCity: String
+
+  """
+  Individual birth city postal code. Length must be from 0 to 50 characters
+  """
+  birthCityPostalCode: String
+
+  """Individual birth country code"""
+  birthCountryCode: CCA3
+
+  """Indicates whether the UBO holds indirect ownership"""
+  indirect: Boolean
+
+  """Indicates whether the UBO holds direct ownership"""
+  direct: Boolean
+
+  """
+  Total of capital (in percentage, ex: 50 = 50%). Must be between 1 and 100.
+  """
+  totalCapitalPercentage: Float
+
+  """Indicates whether the UBO is a legal representative of the company"""
+  type: IndividualUltimateBeneficialOwnerTypeEnum
+
+  """Individual beneficial owner Tax or Identification Number"""
+  taxIdentificationNumber: String
+
+  """Individual beneficial owner residency address"""
+  residencyAddress: ResidencyAddressInput
+
+  """Ultimate beneficial owner's identity document details"""
+  identityDocumentDetails: UBOIdentityDocumentDetailsInput
+}
+
+input UBOIdentityDocumentDetailsInput {
+  """Type of identity document"""
+  type: UBOIdentityDocumentType
+
+  """Issue date of the identity document"""
+  issueDate: String
+
+  """Expiry date of the identity document"""
+  expiryDate: String
+
+  """Number of the identity document"""
+  number: String
+
+  """Issuing authority of the identity document"""
+  issuingAuthority: String
+}
+
+input OAuthRedirectParametersInput {
+  """
+  Custom state provided by partner to prevent XSRF attack, will be filled by onboardingId in case of nullity.
+  - Length must be from 0 to 255 characters
+  """
+  state: String
+
+  """
+  URL used to redirect the user at the end of the onboarding process. If empty or not set, the user is redirected to the white label web banking.
+  - Length must be from 0 to 255 characters
+  """
+  redirectUrl: String
+}
+
+"""Filters that can be applied when listing onboardings"""
+input OnboardingFiltersInput {
+  """Filter by email"""
+  email: String
+
+  """
+  Search string to look for
+  
+  Search will be performed in following fields:
+   - Account holder's first name
+   - Account holder's last name
+   - Account holder's company name
+   - Account holder's ID
+   - Email
+   - ID
+  """
+  search: String
+
+  """Filter by status"""
+  status: [OnboardingStatus!]
+
+  """Filter by type"""
+  types: [AccountHolderType!]
+}
+
+"""Order that can be applied when listing onboardings"""
+input OnboardingOrderByInput {
+  field: OnboardingOrderByFieldInput
+  direction: OrderByDirection
+}
+
+"""Input version"""
+input PartnerCloseAccountReasonInput {
+  type: PartnerCloseAccountReasonType!
+  message: String
+}
+
+"""Input version"""
+input ReasonInput {
+  message: String
+}
+
+"""
+Input for a company related to the account holder company (company legal representative)
+"""
+input RelatedCompanyInput {
+  """Legal name of the company"""
+  entityName: String
+
+  """Registration number of the company"""
+  registrationNumber: String
+
+  """Country where the company is registered"""
+  registrationCountry: CCA3
+
+  """Roles of the company within the account holder company"""
+  roles: [String!]!
+}
+
+"""
+Input for an individual related to the company (UBO and/or legal representative)
+"""
+input RelatedIndividualInput {
+  """
+  Type discriminator - determines which role-specific fields are required
+  """
+  type: RelatedIndividualType!
+
+  """
+  First name of the individual
+  
+  - Between 1 and 100 characters
+  - Letters from any script, with their accents and marks
+  - Between words: spaces, hyphens and dashes, apostrophes, dots and the word separators of other scripts (for example `・`, `·`, `׳`); at most two in a row
+  - Must contain at least one letter; must not start or end with a hyphen or dash
+  - Rejected: digits, emoji, symbols (modifier symbols such as `´` or `¨` are accepted), characters used in code or markup (`< > & " ? ( ) [ ] { } ; : / \ @ = % + ! # * _ ^`) including their full-width forms, other invisible characters, tabs and line breaks
+  - Before the check: zero-width spaces, direction marks and byte order marks are removed, as are invisible joiners and variation selectors next to Latin, Greek or Cyrillic letters and joiners that are not between two letters; commas and repeated spaces become one space; surrounding spaces are removed; accented letters are stored in one standard form. The cleaned name is what is stored.
+  """
+  firstName: String
+
+  """
+  Preferred first name of the individual
+  
+  - Between 1 and 100 characters
+  - Letters from any script, with their accents and marks
+  - Between words: spaces, hyphens and dashes, apostrophes, dots and the word separators of other scripts (for example `・`, `·`, `׳`); at most two in a row
+  - Must contain at least one letter; must not start or end with a hyphen or dash
+  - Rejected: digits, emoji, symbols (modifier symbols such as `´` or `¨` are accepted), characters used in code or markup (`< > & " ? ( ) [ ] { } ; : / \ @ = % + ! # * _ ^`) including their full-width forms, other invisible characters, tabs and line breaks
+  - Before the check: zero-width spaces, direction marks and byte order marks are removed, as are invisible joiners and variation selectors next to Latin, Greek or Cyrillic letters and joiners that are not between two letters; commas and repeated spaces become one space; surrounding spaces are removed; accented letters are stored in one standard form. The cleaned name is what is stored.
+  """
+  preferredFirstName: String
+
+  """
+  Last name of the individual
+  
+  - Between 1 and 100 characters
+  - Letters from any script, with their accents and marks
+  - Between words: spaces, hyphens and dashes, apostrophes, dots and the word separators of other scripts (for example `・`, `·`, `׳`); at most two in a row
+  - Must contain at least one letter; must not start or end with a hyphen or dash
+  - Rejected: digits, emoji, symbols (modifier symbols such as `´` or `¨` are accepted), characters used in code or markup (`< > & " ? ( ) [ ] { } ; : / \ @ = % + ! # * _ ^`) including their full-width forms, other invisible characters, tabs and line breaks
+  - Before the check: zero-width spaces, direction marks and byte order marks are removed, as are invisible joiners and variation selectors next to Latin, Greek or Cyrillic letters and joiners that are not between two letters; commas and repeated spaces become one space; surrounding spaces are removed; accented letters are stored in one standard form. The cleaned name is what is stored.
+  """
+  lastName: String
+
+  """Sex of the individual"""
+  sex: Sex
+
+  """
+  Email of the individual
+  
+  - Must be a valid email format
+  - Maximum 255 characters
+  - Following this pattern: `/^[\w+'.-]*[\w'+-]@([A-Z0-9]([A-Z0-9-]*[A-Z0-9])?\.)+[A-Z]{2,}$/i`
+  - Disposable email domains are not allowed
+  """
+  email: String
+
+  """Birth information of the individual"""
+  birthInfo: BirthInfoInput
+
+  """Residency address of the individual"""
+  address: ResidencyAddressInput
+
+  """Nationality of the individual"""
+  nationality: CCA3
+
+  """
+  Tax identification number of the individual, if applicable
+  
+  - Maximum 16 characters
+  """
+  taxIdentificationNumber: String
+
+  """
+  Tax information related to US persons as defined by FATCA, if applicable
+  """
+  unitedStatesTaxInfo: UnitedStatesTaxInfoInput
+
+  """
+  Ultimate beneficial owner specific information
+  Required when type is UltimateBeneficialOwner or LegalRepresentativeAndUltimateBeneficialOwner
+  """
+  ultimateBeneficialOwner: RelatedIndividualUltimateBeneficialOwnerInput
+
+  """
+  Legal representative specific information
+  Required when type is LegalRepresentative or LegalRepresentativeAndUltimateBeneficialOwner
+  """
+  legalRepresentative: RelatedIndividualLegalRepresentativeInput
+}
+
+"""Ultimate beneficial owner specific information for related individual"""
+input RelatedIndividualUltimateBeneficialOwnerInput {
+  """
+  Ultimate beneficial owner qualification type. If a ultimate beneficial owner has multiple qualification types, then priority is Ownership, then Control, then Legal Representative
+  """
+  qualificationType: UltimateBeneficialOwnerQualificationType!
+
+  """
+  Ultimate beneficial owner ownership information. Only applicable if qualificationType is Ownership
+  """
+  ownership: UltimateBeneficialOwnerOwnershipInput
+
+  """
+  Ultimate beneficial owner control types. Only applicable if qualificationType is Control
+  """
+  controlTypes: [UltimateBeneficialOwnerControlType!]
+
+  """Ultimate beneficial owner identity document information"""
+  identityDocumentInfo: UltimateBeneficialOwnerIdentityDocumentInfoInput
+}
+
+"""Legal representative specific information for related individual"""
+input RelatedIndividualLegalRepresentativeInput {
+  """
+  Roles of the legal representative within the company
+  
+  - Each role: Maximum 100 characters
+  """
+  roles: [String!]
+}
+
+input RepresentativeInput {
+  """Type of representative (Individual or Company)."""
+  type: RepresentativeType!
+
+  """List of representative roles."""
+  roles: [String!]
+
+  """Gender of the representative (Male, Female, or Unknown)."""
+  gender: Gender
+
+  """First name of the representative."""
+  firstName: String
+
+  """Last name of the representative."""
+  lastName: String
+
+  """Preferred first name of the representative."""
+  preferredFirstName: String
+
+  """Email of the representative."""
+  email: String
+
+  """
+  Birth date of the representative. Must be a valid date in the YYYY/MM/DD format.
+  """
+  birthDate: String
+
+  """
+  Birth city of the representative. Length must be between 0 and 100 characters.
+  """
+  birthCity: String
+
+  """
+  Postal code of the birth city. Length must be between 0 and 50 characters.
+  """
+  birthCityPostalCode: String
+
+  """
+  Birth country code of the representative. Must be a valid alpha-3 country code (ISO 3166).
+  """
+  birthCountryCode: CCA3
+
+  """
+  Nationality of the representative. Must be a valid alpha-3 country code (ISO 3166).
+  """
+  nationality: CCA3
+
+  """Legal entity name of the representative (for Company type)."""
+  entityName: String
+
+  """Registration number of the representative’s legal entity."""
+  registrationNumber: String
+
+  """Legal form of the representative's legal entity."""
+  legalForm: String
+
+  """Residency address of the representative."""
+  residencyAddress: ResidencyAddressInput
+}
+
+input ResidencyAddressInput {
+  """Address line 1. Length must be from 0 to 255 characters"""
+  addressLine1: String
+
+  """AddressLine2. Length must be from 0 to 255 characters"""
+  addressLine2: String
+
+  """City. Length must be from 0 to 100 characters"""
+  city: String
+
+  """Postal code. Length must be from 0 to 50 characters"""
+  postalCode: String
+
+  """State of residency. Length must be from 0 to 100 characters"""
+  state: String
+
+  """Country"""
+  country: CCA3
+}
+
+"""Inputs when editing spending limit configuration"""
+input SpendingLimitInput {
+  """period concerned"""
+  period: SpendingLimitPeriodInput!
+
+  """sum of amount of spending authorized during the period"""
+  amount: AmountInput!
+
+  """
+  spending limit mode : either rolling or calendar. Default is a rolling period with a rolling value of 1.
+  """
+  mode: SpendingLimitModeInput
+}
+
+input SpendingLimitModeInput {
+  """a rolling period, defining a period of x days/weeks/months."""
+  rolling: SpendingLimitRollingModeInput
+
+  """
+  a fixed calendar period starting either at a given hour of day, a given hour and day in week/month
+  """
+  calendar: SpendingLimitCalendarModeInput
+}
+
+input SpendingLimitRollingModeInput {
+  """
+  a rolling value for a spending limit. For a monthly period, only 1 is valid.
+  """
+  rollingValue: Int!
+}
+
+input SpendingLimitCalendarModeInput {
+  """a daily based calendar spending limit."""
+  daily: SpendingLimitCalendarDayModeInput
+
+  """a weekly based calendar spending limit."""
+  weekly: SpendingLimitCalendarWeekModeInput
+
+  """a monthly based calendar spending limit."""
+  monthly: SpendingLimitCalendarMonthModeInput
+}
+
+input SpendingLimitCalendarDayModeInput {
+  """a starting hour for the spending limit (0 to 23)."""
+  startHour: Int! = 0
+}
+
+input SpendingLimitCalendarWeekModeInput {
+  """a starting hour for the spending limit (0 to 23)."""
+  startHour: Int! = 0
+
+  """a day of week enum."""
+  startDay: DayEnum! = Monday
+}
+
+input SpendingLimitCalendarMonthModeInput {
+  """a starting hour for the spending limit (0 to 23)."""
+  startHour: Int! = 0
+
+  """a day in month for the spending limit (1 to 31)."""
+  startDay: Int! = 1
+}
+
+"""
+Filters that can be applied when listing supporting document collections
+"""
+input SupportingDocumentCollectionFilterInput {
+  """Supporting document collection type/types we're looking for"""
+  type: [SupportingDocumentCollectionType!]
+
+  """Supporting document collection status we're looking for"""
+  status: [SupportingDocumentCollectionStatus!]
+}
+
+input VerificationRenewalUltimateBeneficialOwnerInput {
+  """Ultimate beneficial owner birth information"""
+  birthInfo: BirthInfoInput
+
+  """
+  Ultimate beneficial owner qualification type. If a ultimate beneficial owner has multiple qualification types, then priority is Ownership, then Control, then Legal Representative
+  """
+  qualificationType: UltimateBeneficialOwnerQualificationType
+
+  """
+  Ultimate beneficial owner first name
+  
+  - Must be between 1 and 100 characters
+  """
+  firstName: String
+
+  """Ultimate beneficial owner sex"""
+  sex: Sex
+
+  """
+  Ultimate beneficial owner last name
+  
+  - Must be between 1 and 100 characters
+  """
+  lastName: String
+
+  """
+  Ultimate beneficial owner ownership information. Only applicable if qualificationType is Ownership
+  """
+  ownership: UltimateBeneficialOwnerOwnershipInput
+
+  """Ultimate beneficial owner residency address information"""
+  address: ResidencyAddressInput
+
+  """
+  Ultimate beneficial owner tax identification number, if applicable
+  
+  - Maximum 16 characters
+  """
+  taxIdentificationNumber: String
+}
+
+input UltimateBeneficialOwnerIdentityDocumentInfoInput {
+  """Type of identity document"""
+  type: UltimateBeneficialOwnerIdentityDocumentType
+
+  """
+  Identity document number
+  
+  - Maximum 50 characters
+  """
+  number: String
+
+  """Identity document expiry date"""
+  expiryDate: Date
+
+  """Identity document issue date"""
+  issueDate: Date
+
+  """
+  Issuing authority of the identity document
+  
+  - Maximum 100 characters
+  """
+  issuingAuthority: String
+}
+
+input UltimateBeneficialOwnerOwnershipInput {
+  """Total ownership percentage held by the ultimate beneficial owner"""
+  totalPercentage: Float
+
+  """Ownership type held by the ultimate beneficial owner"""
+  type: UltimateBeneficialOwnerOwnershipType!
+}
+
+input UnitedStatesTaxInfoInput {
+  """
+  Is the ultimate beneficial owner a US person as defined by the Foreign Account Tax Compliance Act (FATCA)
+  """
+  isUnitedStatesPerson: Boolean!
+
+  """
+  United States Tax Identification Number of the ultimate beneficial owner, if applicable
+  
+  - Maximum 20 characters
+  """
+  unitedStatesTaxIdentificationNumber: String
+}
+
+input UserDeviceInfoInput {
+  """Device coordinates, if available"""
+  geoloc: GeolocInput
+
+  """
+  Device IP address, if available
+  
+  - Must be a valid IPv4 or IPv6 address
+  """
+  ip: String
+
+  """Device user agent string, if available"""
+  userAgent: String
+}
+
+input GeolocInput {
+  """
+  Latitude, in decimal degrees
+  
+  - Must be between -90 and 90
+  """
+  lat: Float!
+
+  """
+  Longitude, in decimal degrees
+  
+  - Must be between -180 and 180
+  """
+  lng: Float!
+}
+
+"""
+Order that can be applied when listing the account memberships of a user
+"""
+input UserAccountMembershipOrderByInput {
+  field: UserAccountMembershipOrderByFieldInput
+  direction: OrderByDirection
+}
+
+"""Filters that can be applied when listing account memberships"""
+input AccountMembershipsFilterInput {
+  """
+  `true` if this account membership can manage cards for himself or to the memberships he manages
+  """
+  canManageCards: Boolean
+
+  """Can the user initiate payments on this account"""
+  canInitiatePayments: Boolean
+
+  """Can the user manage account membership"""
+  canManageAccountMembership: Boolean
+
+  """Can the user manage beneficiaries"""
+  canManageBeneficiaries: Boolean
+
+  """Can the user view account"""
+  canViewAccount: Boolean
+
+  """Account memberships status/statuses we're looking for"""
+  status: [AccountMembershipStatus!]
+
+  """Filter by email"""
+  email: String
+
+  """
+  Search by first name
+  
+  @deprecated(reason: "use `search` instead")
+  """
+  firstName: String
+
+  """
+  Search by last name
+  
+  @deprecated(reason: "use `search` instead")
+  """
+  lastName: String
+
+  """
+  Search string to look for
+  
+  Search will be performed in following fields:
+  - First name
+  - Last name
+  - Email
+  - ID
+  """
+  search: String
+
+  """Filter by account"""
+  accountId: ID
+}
+
+input DeleteSupportingDocumentInput {
+  """Id of the supporting document to delete"""
+  id: ID!
+}
+
+input GenerateSupportingDocumentUploadUrlInput {
+  """Unique identifier of a supporting document collection"""
+  supportingDocumentCollectionId: ID!
+
+  """Type of document"""
+  supportingDocumentType: SupportingDocumentType
+
+  """
+  Name of the document which will be sent. Maximum 255 characters. Control and invisible formatting characters are removed.
+  """
+  filename: String!
+
+  """Purpose of document"""
+  supportingDocumentPurpose: SupportingDocumentPurposeEnum
+}
+
+"""@deprecated Use `CreatePublicCompanyAccountHolderOnboardingInput`"""
+input UnauthenticatedOnboardPublicCompanyAccountHolderInput {
+  """ID of the project."""
+  projectId: ID!
+
+  """Country of the account created at the end of onboarding."""
+  accountCountry: AccountCountry
+}
+
+"""@deprecated Use `CreatePublicIndividualAccountHolderOnboardingInput`"""
+input UnauthenticatedOnboardPublicIndividualAccountHolderInput {
+  """ID of the project."""
+  projectId: ID!
+
+  """Country of the account created at the end of onboarding."""
+  accountCountry: AccountCountry
+}
+
+input RequestSupportingDocumentCollectionReviewInput {
+  """Id of the supporting document collection to review."""
+  supportingDocumentCollectionId: ID!
+}
+
+"""@deprecated Use `UpdatePublicCompanyAccountHolderOnboardingInput`"""
+input UnauthenticatedUpdateCompanyOnboardingInput {
+  """
+  Account name of the company account holder.
+  - Length must be from 0 to 100 characters.
+  """
+  accountName: String
+
+  """Business activity."""
+  businessActivity: BusinessActivity
+
+  """
+  Description of the business activity.
+  - Length must be from 0 to 10000 characters.
+  """
+  businessActivityDescription: String
+
+  """Country of the account created at the end of onboarding."""
+  accountCountry: AccountCountry
+
+  """Type of the company (Association ...)."""
+  companyType: CompanyType
+
+  """
+  Email of the legal representative.
+  - Length must be from 0 to 255 characters.
+  - Valid format (regex):
+    ```
+    /^[\w+'.-]*[\w'+-]@([A-Z0-9]([A-Z0-9-]*[A-Z0-9])?\.)+[A-Z]{2,}$/i
+    ```
+  - Some email providers are not accepted by our system.
+  """
+  email: String
+
+  """
+  The ultimate beneficial owner is defined as the natural person (s) who own or control, directly and/or indirectly, the reporting company.
+  
+  The ultimate beneficial owner is :
+  - either the natural person (s) who hold, directly or indirectly, more than 25% of the capital or the rights of vote of the reporting company;
+  - either the natural person (s) who exercise, by other means, a power of control of the company;
+  """
+  individualUltimateBeneficialOwners: [IndividualUltimateBeneficialOwnerInput!]
+
+  """
+  Is the company registered with their country's national register (for example, Registre du Commerce et des Sociétés [RCS] in France).
+  """
+  isRegistered: Boolean
+
+  """
+  Language of the onboarding process.
+  - Accepted languages: `["en", "fr", "nl", "de", "it", "es", "pt", "fi"]`
+  """
+  language: String
+
+  """Estimated monthly payment volume (euro)."""
+  monthlyPaymentVolume: MonthlyPaymentVolume
+
+  """
+  Company name.
+  - Length must be from 0 to 100 characters.
+  - Valid format (regex):
+    ```
+    /^(?:(?<!http(s)*:\/\/|www\.|&lt;|&gt;)[!-.\/-;A-Z[-`a-zÀ-ÖÙ-öº-ƿǄ-ʯʹ-ʽΈ-ΊΎ-ΡΣ-ҁҊ-Ֆա-ևႠ-Ⴥა-ჺᄀ-፜፩-ᎏᵫ-ᶚḀ-῾ⴀ-ⴥ⺀-⿕ぁ-ゖゝ-ㇿ㋿-鿯鿿-ꒌꙀ-ꙮꚀ-ꚙꜦ-ꞇꞍ-ꞿꥠ-ꥼＡ-Ｚａ-ｚ/]|¿|¡| |'|-|Ά|Ό|=|\?|@|\[|]|\||‘|’)*$/
+    ```
+  """
+  name: String
+
+  """ID of the onboarding to update."""
+  onboardingId: ID!
+
+  """
+  Registration number of the company (for example, Système d'Identification du Répertoire des ENtreprises [SIREN] in France, ...).
+  - Length must be from 0 to 50 characters.
+  """
+  registrationNumber: String
+
+  """
+  Residency address of the head office.
+  - Must be in a European country.
+  """
+  residencyAddress: ResidencyAddressInput
+
+  """
+  VAT number of the company.
+  - (AT)?U[0-9]{8} |                              # Austria
+  - (BE)?0[0-9]{9} |                              # Belgium
+  - (BG)?[0-9]{9,10} |                            # Bulgaria
+  - (CY)?[0-9]{8}L |                              # Cyprus
+  - (CZ)?[0-9]{8,10} |                            # Czech Republic
+  - (DE)?[0-9]{9} |                               # Germany
+  - (DK)?[0-9]{8} |                               # Denmark
+  - (EE)?[0-9]{9} |                               # Estonia
+  - (EL|GR)?[0-9]{9} |                            # Greece
+  - (ES)?[0-9A-Z][0-9]{7}[0-9A-Z] |               # Spain
+  - (FI)?[0-9]{8} |                               # Finland
+  - (FR)?[0-9A-Z]{2}[0-9]{9} |                    # France
+  - (GB)?([0-9]{9}([0-9]{3})?|[A-Z]{2}[0-9]{3}) | # United Kingdom
+  - (HU)?[0-9]{8} |                               # Hungary
+  - (IE)?[0-9]S[0-9]{5}L |                        # Ireland
+  - (IT)?[0-9]{11} |                              # Italy
+  - (LT)?([0-9]{9}|[0-9]{12}) |                   # Lithuania
+  - (LU)?[0-9]{8} |                               # Luxembourg
+  - (LV)?[0-9]{11} |                              # Latvia
+  - (MT)?[0-9]{8} |                               # Malta
+  - (NL)?[0-9]{9}B[0-9]{2} |                      # Netherlands
+  - (PL)?[0-9]{10} |                              # Poland
+  - (PT)?[0-9]{9} |                               # Portugal
+  - (RO)?[0-9]{2,10} |                            # Romania
+  - (SE)?[0-9]{12} |                              # Sweden
+  - (SI)?[0-9]{8} |                               # Slovenia
+  - (SK)?[0-9]{10}                                # Slovakia
+  """
+  vatNumber: String
+
+  """
+  Tax Identification Number.
+  - Must be from 0 to 16 characters.
+  """
+  taxIdentificationNumber: String
+
+  """Trade name of the company."""
+  tradeName: String
+
+  """Type of representation (legal representative or power of attorney)."""
+  typeOfRepresentation: TypeOfRepresentation
+
+  """Legal representative personal address."""
+  legalRepresentativePersonalAddress: AddressInformationInput
+
+  """
+  Use the `acquisitionChannel` field to specify how the user joined, such as "InboundOrganic", "OutboundSales", etc.
+  """
+  acquisitionChannel: AcquisitionChannel
+}
+
+"""@deprecated Use `UpdatePublicIndividualAccountHolderOnboardingInput`"""
+input UnauthenticatedUpdateIndividualOnboardingInput {
+  """
+  Account name of the individual account holder.
+  - Length must be from 0 to 100 characters.
+  """
+  accountName: String
+
+  """Country of the account created at the end of onboarding."""
+  accountCountry: AccountCountry
+
+  """
+  Email of the legal representative.
+  - Length must be from 0 to 255 characters.
+  - Valid format (regex):
+    ```
+    /^[\w+'.-]*[\w'+-]@([A-Z0-9]([A-Z0-9-]*[A-Z0-9])?\.)+[A-Z]{2,}$/i
+    ```
+  - Some email providers are not accepted by our system.
+  """
+  email: String
+
+  """Employment status of the individual account holder."""
+  employmentStatus: EmploymentStatus
+
+  """
+  Language of the onboarding process.
+  - Accepted languages: `["en", "fr", "nl", "de", "it", "es", "pt", "fi"]`
+  """
+  language: String
+
+  """Monthly income of the individual account holder (euro)."""
+  monthlyIncome: MonthlyIncome
+
+  """ID of the onboarding to update."""
+  onboardingId: ID!
+
+  """
+  Residency address of the individual account holder.
+  - Must be in a European country.
+  """
+  residencyAddress: ResidencyAddressInput
+
+  """
+  Tax Identification Number.
+  - Must be from 0 to 16 characters.
+  """
+  taxIdentificationNumber: String
+
+  """
+  Use the `acquisitionChannel` field to specify how the user joined, such as "InboundOrganic", "OutboundSales", etc.
+  """
+  acquisitionChannel: AcquisitionChannel
+}
+
+"""Filters that can be applied when listing cards"""
+input CardFiltersInput {
+  """
+  Filter by status
+  
+  @deprecated(reason: "use filter `statuses` instead")
+  """
+  status: CardStatus
+
+  """Filter by status"""
+  statuses: [CardStatus!]
+
+  """
+  Filter by type
+  
+  @deprecated(reason: "use filter `types` instead")
+  """
+  type: CardType
+
+  """Filter by type"""
+  types: [CardType!]
+
+  """
+  Search string to look for
+  
+  Search will be performed in following fields:
+   - Embossed line
+   - Card masked number
+   - Name
+   - ID
+  """
+  search: String
+
+  """Filter by accountId"""
+  accountId: String
+
+  """
+  Filter by User ID
+  
+  Only usable on Cards query
+  """
+  userId: String
+}
+
+"""Order that can be applied when listing cards"""
+input CardOrderByInput {
+  field: CardOrderByFieldInput
+  direction: OrderByDirection
+}
+
+"""
+Google Wallet data used during Google Pay in-app provisioning with Unified Push Provisioning
+"""
+input GoogleWalletProvisioningInput {
+  """
+  ID of the Google Pay & Wallet Console your app is registered under. 1 to 36 characters, no
+  whitespace: `^\S{1,36}$`
+  """
+  googleConsoleId: String!
+
+  """
+  Server session ID provided by the Google Wallet SDK in `PaymentCredentialsGenerator.generate()`.
+  1 to 4096 characters
+  """
+  serverSessionId: String!
+}
+
+"""Signature data used during Apple Pay in-app provisioning"""
+input SignatureData {
+  """
+  One-time cryptographic value provided by Apple during in-app provisioning
+  """
+  nonce: String!
+
+  """Nonce signed by the device's Secure Element"""
+  nonceSignature: String!
+
+  """Apple-generated certificates for provisioning verification"""
+  certificates: [Certificate!]!
+}
+
+"""Certificate"""
+input Certificate {
+  """
+  CertificateType
+  
+  Can be either LEAF or INTERMEDIATE
+  """
+  key: String!
+
+  """Base64 value of the certificate"""
+  value: String!
+}
+
+"""Filters that can be applied when listing digitalCards"""
+input DigitalCardFiltersInput {
+  """The id of the digitalCard"""
+  id: String
+
+  """
+  The status of the digital card.
+  Available statuses are:
+  - Declined
+  - ConsentPending
+  - Pending
+  - Enabled
+  - Suspended
+  - Canceled
+  It can be a CompleteDigitalCardStatus or a PendingDigitalCardStatus
+  """
+  status: String
+
+  """The digital card masker number"""
+  cardMaskedNumber: String
+
+  """The ID of the wallet provider in the scheme system"""
+  walletProviderId: String
+
+  """Either Apple Pay or Google Pay"""
+  walletProviderName: String
+
+  """Reference of the token in another system (ex: Mastercard)"""
+  tokenReferenceId: String
+
+  """Tokens references in another system (ex: Mastercard)"""
+  tokenReferenceIds: [String!]
+}
+
+"""Order that can be applied when listing digital cards"""
+input DigitalCardOrderByInput {
+  field: DigitalCardOrderByFieldInput
+  direction: OrderByDirection
+}
+
+"""Input version"""
+input SuspendAccountReasonInput {
+  type: SuspendAccountReasonType!
+  message: String
+}
+
+input CardInfosInput {
+  token: String!
+  requestId: String
+}
+
+input CardPINInfosInput {
+  cardId: String!
+  requestId: String!
+}
+
+input ChoosePinDetailsInput {
+  token: String!
 }
 
 input AdditionalInformationInput {

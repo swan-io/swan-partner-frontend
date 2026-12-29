@@ -14,6 +14,8 @@ Update GraphQL schemas with the following command:
 $ pnpm graphql-update-schemas
 ```
 
+The schemas come from the Hive CDN, since the API blocks introspection. Each schema needs its `HIVE_CDN_KEY_*` and `HIVE_TARGET_ID_*` in `.env` (see `scripts/graphql/downloadSchemas.ts`).
+
 :::info
 Versioned schemas are stored in the repository to maintain consistent Continuous Integration (CI).
 :::

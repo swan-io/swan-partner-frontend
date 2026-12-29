@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.58.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.57.2...v1.58.0) (2026-12-29)
+
+
+### Features
+
+* download the GraphQL schemas from the Hive CDN (#143) ([8ffc1bd](https://github.com/swan-io/swan-partner-frontend/commit/8ffc1bd8b22408d5051ad3b117f6fee79f14042b))
+
+
+### Bug Fixes
+
+* **banking:** add accountMembershipId to the verify email and verify identity login links (#133) ([9cd241a](https://github.com/swan-io/swan-partner-frontend/commit/9cd241a32b1c30562f00c286558264d40b9c987d))
+* **docker:** build the server images from the lockfile (#134) ([c869514](https://github.com/swan-io/swan-partner-frontend/commit/c8695141839200fcc2975fab94937d9f13484032))
+
+
+### Miscellaneous Chores
+
+* **i18n:** update translations (#139) ([a38b3fe](https://github.com/swan-io/swan-partner-frontend/commit/a38b3fec6554e00e395784348c2208be7caa7d44))
+* **i18n:** update translations from localazy ([a38b3fe](https://github.com/swan-io/swan-partner-frontend/commit/a38b3fec6554e00e395784348c2208be7caa7d44))
+
+
+### Continuous Integration
+
+* repin reusable-workflows to v5.11.1 (#140) (26f0587)
+
 ## [1.57.2](https://github.com/swan-io/swan-partner-frontend/compare/v1.57.1...v1.57.2) (2026-12-18)
 
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.59.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.58.0...v1.59.0) (2026-12-29)
+
+
+### Features
+
+* **banking:** give each fraud report step its own URL (FRONT-2603) (#145) ([00023dd](https://github.com/swan-io/swan-partner-frontend/commit/00023ddb5fefb100267757c423b16e05865c0f2e))
+* **banking:** read a saved fraud report with its transactions (FRONT-2445) (#147) ([ea99352](https://github.com/swan-io/swan-partner-frontend/commit/ea993524abb6fd4d32ba8e9ce93f453bfd37e3f3))
+* **banking:** reopen a fraud report from its link (FRONT-2607) (#149) ([78cfd07](https://github.com/swan-io/swan-partner-frontend/commit/78cfd070d28229016d18fee61612c226b426aca1))
+
+
+### Bug Fixes
+
+* **deps:** patch domutils in docs (FRONT-2636) (#148) ([2d8fa65](https://github.com/swan-io/swan-partner-frontend/commit/2d8fa651a29b78580f5d1dbcd2cfdbc1200c882b))
+
 ## [1.58.0](https://github.com/swan-io/swan-partner-frontend/compare/v1.57.2...v1.58.0) (2026-12-29)
 
 

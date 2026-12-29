@@ -4029,6 +4029,31 @@ fragment DisputeCaseRejection on Rejection {
   }
 }
 
+# Only here: on a mutation, transactions that fail to load would make a saved case look unsaved
+query FraudReportCase($disputeCaseId: ID!) {
+  disputeCase(disputeCaseId: $disputeCaseId) {
+    __typename
+    id
+    ... on FraudDisputeCase {
+      ...FraudDisputeCase
+      reportedTransactions(first: 100) {
+        edges {
+          node {
+            id
+            type
+            executionDate
+            counterparty
+            amount {
+              value
+              currency
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
 mutation DraftFraudDisputeCase($input: DraftFraudDisputeCaseInput!) {
   draftFraudDisputeCase(input: $input) {
     __typename

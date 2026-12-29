@@ -1,20 +1,25 @@
-import { Future, Result } from "@bloodyowl/boxed";
+import { Array, Future, Option, Result } from "@bloodyowl/boxed";
 import { Client, ClientError } from "@bloodyowl/graphql-client";
 import { filterRejectionsToResult } from "@swan-io/lake/src/utils/gql";
 import { FraudReportApi } from "@swan-io/shared-business/src/utils/fraudReport/api";
+import { getTransactionRail } from "@swan-io/shared-business/src/utils/fraudReport/rail";
 import {
   DisputeCaseStatusInfo,
   FraudReportCase,
+  FraudReportTransaction,
 } from "@swan-io/shared-business/src/utils/fraudReport/types";
 import { match } from "ts-pattern";
 import {
   DeleteSupportingDocumentDocument,
   DraftFraudDisputeCaseDocument,
   FraudDisputeCaseFragment,
+  FraudReportCaseDocument,
+  FraudReportCaseQuery,
   GenerateSupportingDocumentUploadUrlDocument,
   SubmitDisputeCaseDocument,
   UpdateDraftFraudDisputeCaseDocument,
 } from "../graphql/partner";
+import { isReportableType } from "./fraudReport";
 import { partnerClient } from "./gql";
 
 const toStatusInfo = (statusInfo: FraudDisputeCaseFragment["statusInfo"]): DisputeCaseStatusInfo =>
@@ -38,6 +43,32 @@ const toStatusInfo = (statusInfo: FraudDisputeCaseFragment["statusInfo"]): Dispu
     }))
     .exhaustive();
 
+type ReadCase = Extract<
+  NonNullable<FraudReportCaseQuery["disputeCase"]>,
+  { __typename: "FraudDisputeCase" }
+>;
+
+type ReportedTransactions = NonNullable<ReadCase["reportedTransactions"]>;
+
+// The case already holds these transactions: unlike the picker, no check on their status or date
+const toFraudReportTransaction = ({
+  id,
+  type,
+  executionDate,
+  counterparty,
+  amount,
+}: ReportedTransactions["edges"][number]["node"]): Option<FraudReportTransaction> =>
+  isReportableType(type)
+    ? getTransactionRail(type).map(rail => ({
+        id,
+        rail,
+        type,
+        executionDate,
+        counterparty,
+        amount: { value: amount.value, currency: amount.currency },
+      }))
+    : Option.None();
+
 const toFraudReportCase = ({
   id,
   account,
@@ -55,7 +86,7 @@ const toFraudReportCase = ({
   id,
   accountId: account.id,
   statusInfo: toStatusInfo(statusInfo),
-  // The API doesn't expose reportedTransactions yet
+  // Only getCase reads them: Lake doesn't need them after a save
   transactions: [],
   fraudDetails:
     fraudDetails == null
@@ -106,10 +137,39 @@ const toCaseResult = <Payload extends CasePayload>(request: Future<Result<Payloa
         .mapError(rejection => ({ kind: "rejection" as const, rejection })),
     );
 
+// On the case itself only: when just its transactions are refused, the case exists
+const isCaseForbidden = (error: ClientError) =>
+  ClientError.toArray(error).some(item =>
+    match(item)
+      .with({ path: ["disputeCase"], extensions: { code: "Forbidden" } }, () => true)
+      .otherwise(() => false),
+  );
+
+const toReadCase = (
+  disputeCase: FraudReportCaseQuery["disputeCase"],
+): Result<Option<FraudReportCase>, { kind: "error"; error: unknown }> =>
+  match(disputeCase)
+    .with({ __typename: "FraudDisputeCase" }, ({ reportedTransactions, ...item }) => {
+      // One page holds them all: a case takes at most 100, the API's maximum page size
+      const transactions = Array.filterMap(reportedTransactions?.edges ?? [], ({ node }) =>
+        toFraudReportTransaction(node),
+      );
+
+      // A case always has some: the API gives an empty list to a caller who can't view them.
+      // Opened without them, the report would ask for new ones and replace them
+      return transactions.length === 0
+        ? Result.Error({
+            kind: "error" as const,
+            error: new Error("The case's transactions are missing"),
+          })
+        : Result.Ok(Option.Some({ ...toFraudReportCase(item), transactions }));
+    })
+    .otherwise(() => Result.Ok(Option.None()));
+
 // The return type ties each payload's rejections to Lake's: a rejection added to the schema
-// fails the build here until Lake knows it. getCase comes with FRONT-2445; without uploadFile,
-// Lake uploads with its own default
-export type WebBankingFraudReportApi = Omit<FraudReportApi, "getCase" | "uploadFile">;
+// fails the build here until Lake knows it. Without uploadFile, Lake uploads with
+// its own default
+export type WebBankingFraudReportApi = Omit<FraudReportApi, "uploadFile">;
 
 export const createFraudReportApi = (client: Client = partnerClient): WebBankingFraudReportApi => ({
   draft: input =>
@@ -130,8 +190,19 @@ export const createFraudReportApi = (client: Client = partnerClient): WebBanking
         .commitMutation(SubmitDisputeCaseDocument, { input })
         .mapOk(data => data.submitDisputeCase),
     ),
+  // An unknown or malformed ID gets null from the API
+  getCase: ({ disputeCaseId }) =>
+    client.query(FraudReportCaseDocument, { disputeCaseId }).map(result =>
+      result.match({
+        Ok: ({ disputeCase }) => toReadCase(disputeCase),
+        Error: error =>
+          isCaseForbidden(error)
+            ? Result.Ok(Option.None())
+            : Result.Error({ kind: "error" as const, error }),
+      }),
+    ),
   // Until the API ships them, as Lake's fraud report rules say: no cancel, so Lake cancels without
-  // a call, and findDrafts finds nothing (FRONT-2445)
+  // a call, and findDrafts finds nothing (FRONT-2575)
   findDrafts: () => Future.value(Result.Ok([])),
   generateUpload: ({ supportingDocumentCollectionId, fileName, purpose }) =>
     client

@@ -239,7 +239,7 @@ describe("FraudReportArea", () => {
 
     expect(await screen.findByText("Describe what happened")).toBeDefined();
 
-    // The API can't cancel a draft yet (FRONT-2445): closing leaves, and the draft stays until it expires
+    // The API can't cancel a draft yet (FRONT-2575): closing leaves, and the draft stays until it expires
     await user.click(screen.getByRole("button", { name: "Close" }));
 
     await waitFor(() => {

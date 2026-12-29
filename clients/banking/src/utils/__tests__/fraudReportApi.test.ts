@@ -1,4 +1,4 @@
-import { Result } from "@bloodyowl/boxed";
+import { Option, Result } from "@bloodyowl/boxed";
 import { NetworkError } from "@bloodyowl/request";
 import { FraudDetailsInput } from "@swan-io/shared-business/src/utils/fraudReport/types";
 import { GraphQLError } from "graphql";
@@ -7,6 +7,24 @@ import { createFraudReportApi } from "../fraudReportApi";
 import { createMockClient, MockHandlers } from "./testing";
 
 const input = (variables: Record<string, unknown>) => variables.input as Record<string, unknown>;
+
+const reportedTransaction = (overrides: Record<string, unknown> = {}) => ({
+  __typename: "TransactionEdge",
+  node: {
+    __typename: "CardTransaction",
+    id: "card-1",
+    type: "CardOutDebit",
+    executionDate: "2026-11-18T10:00:00.000Z",
+    counterparty: "Merchant",
+    amount: { __typename: "Amount", value: "12.50", currency: "EUR" },
+    ...overrides,
+  },
+});
+
+const reportedTransactions = (edges: ReturnType<typeof reportedTransaction>[]) => ({
+  __typename: "TransactionConnection",
+  edges,
+});
 
 const disputeCase = (overrides: Record<string, unknown> = {}) => ({
   __typename: "FraudDisputeCase",
@@ -325,7 +343,114 @@ describe("fraud report adapter: submit", () => {
   });
 });
 
-// Until the API ships these calls (FRONT-2445), the adapter answers without the network
+describe("fraud report adapter: getCase", () => {
+  const caseId = "case-2";
+
+  const storedTransactions = reportedTransactions([
+    reportedTransaction(),
+    reportedTransaction({
+      __typename: "SEPACreditTransferTransaction",
+      id: "transfer-1",
+      type: "SepaCreditTransferOut",
+      counterparty: "Beneficiary",
+      amount: { __typename: "Amount", value: "100.00", currency: "EUR" },
+    }),
+  ]);
+
+  const getCase = (answer: MockHandlers[string]) =>
+    api({ FraudReportCase: answer }).getCase({ disputeCaseId: caseId });
+
+  const getCaseWith = (connection: unknown) =>
+    getCase(({ disputeCaseId }) =>
+      Result.Ok({
+        disputeCase: disputeCase({ id: disputeCaseId, reportedTransactions: connection }),
+      }),
+    );
+
+  const refused = (code: string, path: string[]) => () =>
+    Result.Error([new GraphQLError(code, { path, extensions: { code } })]);
+
+  it("returns the case with its transactions and their rail", async () => {
+    expect(await getCaseWith(storedTransactions)).toEqual(
+      Result.Ok(
+        Option.Some({
+          ...caseResult,
+          id: caseId,
+          transactions: [
+            {
+              id: "card-1",
+              rail: "Card",
+              type: "CardOutDebit",
+              executionDate: "2026-11-18T10:00:00.000Z",
+              counterparty: "Merchant",
+              amount: { value: "12.50", currency: "EUR" },
+            },
+            {
+              id: "transfer-1",
+              rail: "Transfer",
+              type: "SepaCreditTransferOut",
+              executionDate: "2026-11-18T10:00:00.000Z",
+              counterparty: "Beneficiary",
+              amount: { value: "100.00", currency: "EUR" },
+            },
+          ],
+        }),
+      ),
+    );
+  });
+
+  it("keeps a transaction that is too old for a new report", async () => {
+    const executionDate = "2020-01-01T10:00:00.000Z";
+    const result = await getCaseWith(
+      reportedTransactions([reportedTransaction({ executionDate })]),
+    );
+
+    expect(result).toMatchObject(
+      Result.Ok(Option.Some({ transactions: [{ id: "card-1", rail: "Card", executionDate }] })),
+    );
+  });
+
+  it("leaves out a transaction whose type can't be in a report", async () => {
+    const result = await getCaseWith(
+      reportedTransactions([
+        reportedTransaction({ id: "fees-1", type: "FeesOut" }),
+        reportedTransaction(),
+      ]),
+    );
+
+    const ids = result
+      .toOption()
+      .flatMap(found => found)
+      .map(({ transactions }) => transactions.map(({ id }) => id));
+
+    expect(ids).toEqual(Option.Some(["card-1"]));
+  });
+
+  it("returns none when the case doesn't exist", async () => {
+    expect(await getCase(() => Result.Ok({ disputeCase: null }))).toEqual(Result.Ok(Option.None()));
+  });
+
+  it("returns none when the caller can't read the case", async () => {
+    expect(await getCase(refused("Forbidden", ["disputeCase"]))).toEqual(Result.Ok(Option.None()));
+  });
+
+  it.each([
+    ["its transactions are refused", refused("Forbidden", ["disputeCase", "reportedTransactions"])],
+    ["the API fails", refused("Technical", ["disputeCase"])],
+    ["the network fails", () => Result.Error(new NetworkError("/mock"))],
+  ])("returns an error when %s", async (_, answer) => {
+    expect(await getCase(answer)).toMatchObject(Result.Error({ kind: "error" }));
+  });
+
+  it.each([
+    ["no list", null],
+    ["an empty list, as for a caller who can't view them", reportedTransactions([])],
+  ])("returns an error rather than a case without its transactions: %s", async (_, connection) => {
+    expect(await getCaseWith(connection)).toMatchObject(Result.Error({ kind: "error" }));
+  });
+});
+
+// Until the API ships these calls (FRONT-2575), the adapter answers without the network
 describe("fraud report adapter: calls the API doesn't have yet", () => {
   it("has no cancel, so Lake discards the report without a call", () => {
     expect(api({}).cancel).toBeUndefined();

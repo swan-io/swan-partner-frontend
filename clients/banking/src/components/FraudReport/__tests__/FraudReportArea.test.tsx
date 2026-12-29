@@ -2,6 +2,7 @@ import { Option, Result } from "@bloodyowl/boxed";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent, { UserEvent } from "@testing-library/user-event";
 import { replaceUnsafe } from "@zoontek/chicane";
+import { GraphQLError } from "graphql";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PermissionProvider } from "../../../hooks/usePermissions";
 import {
@@ -9,6 +10,7 @@ import {
   goThroughHistory,
   ME,
   MEMBER_MANAGER,
+  MockHandlers,
   NO_FRAUD_REPORT_RIGHTS,
   OWN_CARD_ONLY,
   permissions,
@@ -93,7 +95,7 @@ const draftCase = (accountId: unknown) => ({
   updatedAt: "2026-11-24T10:00:00.000Z",
 });
 
-const createBackend = () =>
+const createBackend = (overrides: MockHandlers = {}) =>
   createMockClient({
     FraudReportCurrentMember: () => Result.Ok({ __typename: "Query", accountMembership: me }),
     FraudReportMembers: () =>
@@ -136,9 +138,18 @@ const createBackend = () =>
           disputeCase: draftCase((input as { accountId: unknown }).accountId),
         },
       }),
+    ...overrides,
   });
 
-const openFraudReport = ({ flag, rights = MEMBER_MANAGER }: { flag: boolean; rights?: Rights }) => {
+const openFraudReport = ({
+  flag,
+  rights = MEMBER_MANAGER,
+  overrides,
+}: {
+  flag: boolean;
+  rights?: Rights;
+  overrides?: MockHandlers;
+}) => {
   vi.mocked(useFlag).mockImplementation(name => name === "fraudReporting" && flag);
 
   renderWithProviders(
@@ -153,7 +164,7 @@ const openFraudReport = ({ flag, rights = MEMBER_MANAGER }: { flag: boolean; rig
         accentColor="#6240b5"
       />
     </PermissionProvider>,
-    { client: createBackend() },
+    { client: createBackend(overrides) },
   );
 };
 
@@ -356,18 +367,6 @@ describe("FraudReportArea", () => {
       expect(window.history.length).toBe(length);
     });
 
-    it.each([
-      ["a later step's", "review"],
-      ["an unknown", "unknown"],
-      ["a case's", "case-1/incident"],
-    ])("opens the intro on %s URL, as a reload can't reopen a report yet", async (_, segments) => {
-      replaceUnsafe(`${reportPath}/${segments}`);
-      openFraudReport({ flag: true });
-
-      expect(await screen.findByRole("button", { name: "Start" })).toBeDefined();
-      await waitFor(() => expect(path()).toBe(reportPath));
-    });
-
     it("leaves the report from a later step without entries that Back would reopen", async () => {
       const user = userEvent.setup();
       Router.push("AccountProfile", { accountMembershipId: ME });
@@ -382,6 +381,214 @@ describe("FraudReportArea", () => {
       await goThroughHistory("back");
 
       await waitFor(() => expect(path()).toBe("/membership-me/profile"));
+    });
+
+    it.each([
+      ["the first step's", "victim"],
+      ["a later step's", "review"],
+    ])("opens the intro on %s URL without a case", async (_, step) => {
+      replaceUnsafe(`${reportPath}/${step}`);
+      openFraudReport({ flag: true });
+
+      expect(await screen.findByRole("button", { name: "Start" })).toBeDefined();
+      await waitFor(() => expect(path()).toBe(reportPath));
+    });
+  });
+
+  describe("saved links", { timeout: 15_000 }, () => {
+    const storedCase = (overrides: Record<string, unknown> = {}) => ({
+      ...draftCase("account-1"),
+      fraudDetails: {
+        __typename: "FraudDetails",
+        reportedReason: "Manipulated",
+        reportedTypology: "FakeAdvisor",
+        description: "A fake advisor called me",
+        discoveredAt: "2026-11-20",
+        discoveryDetails: null,
+        fraudsterChannels: [],
+        sharedInformationWithFraudster: [],
+        hasFiledPoliceComplaint: null,
+      },
+      reportedTransactions: {
+        __typename: "TransactionConnection",
+        edges: [{ __typename: "TransactionEdge", node: cardPayment("grace", grace.id, false) }],
+      },
+      ...overrides,
+    });
+
+    const readCase = (disputeCase: unknown) => () => Result.Ok({ disputeCase });
+
+    const openLink = (link: string, FraudReportCase: MockHandlers[string]) => {
+      replaceUnsafe(`${reportPath}/${link}`);
+      openFraudReport({ flag: true, overrides: { FraudReportCase } });
+    };
+
+    it("reopens a report on its transactions step with the saved transactions", async () => {
+      openLink("case-1/transactions", readCase(storedCase()));
+
+      expect(await screen.findByText("Merchant grace")).toBeDefined();
+      expect(path()).toBe(`${reportPath}/case-1/transactions`);
+    });
+
+    it("reopens a report on a later step with the saved answers", async () => {
+      openLink("case-1/incident", readCase(storedCase()));
+
+      expect(await screen.findByDisplayValue("A fake advisor called me")).toBeDefined();
+      expect(path()).toBe(`${reportPath}/case-1/incident`);
+    });
+
+    it.each([
+      ["is further", "case-1/review"],
+      ["has no step", "case-1"],
+      ["has an unknown step", "case-1/unknown"],
+    ])("reopens a report on the first step left to answer when its link %s", async (_, link) => {
+      openLink(link, readCase(storedCase({ fraudDetails: null })));
+
+      expect(await screen.findByText("Describe what happened")).toBeDefined();
+      await waitFor(() => expect(path()).toBe(`${reportPath}/case-1/incident`));
+    });
+
+    it.each([
+      [
+        "submitted",
+        "This report has already been submitted",
+        storedCase({
+          statusInfo: {
+            __typename: "DisputeCaseSubmittedStatusInfo",
+            submittedAt: "2026-11-24T11:00:00.000Z",
+          },
+        }),
+      ],
+      [
+        "expired",
+        "This report has expired",
+        storedCase({
+          statusInfo: {
+            __typename: "DisputeCaseExpiredStatusInfo",
+            expiredAt: "2026-11-24T11:00:00.000Z",
+          },
+        }),
+      ],
+      [
+        "canceled",
+        "This report was canceled",
+        storedCase({
+          statusInfo: {
+            __typename: "DisputeCaseCanceledStatusInfo",
+            canceledAt: "2026-11-24T11:00:00.000Z",
+          },
+        }),
+      ],
+      ["missing", "We can't find this report", null],
+      [
+        "another account's",
+        "We can't find this report",
+        storedCase({ account: { __typename: "Account", id: "account-2" } }),
+      ],
+    ])("shows the page of a report that can't be reopened: %s", async (_, title, disputeCase) => {
+      openLink("case-1/incident", readCase(disputeCase));
+
+      expect(await screen.findByText(title)).toBeDefined();
+      expect(screen.queryByText("Describe what happened")).toBeNull();
+    });
+
+    it("shows the page of a missing report when the members load after it", async () => {
+      replaceUnsafe(`${reportPath}/case-1/incident`);
+      openFraudReport({
+        flag: true,
+        overrides: {
+          FraudReportCase: readCase(null),
+          // Two pages: the report is read before the last one loads
+          FraudReportMembers: ({ after }) =>
+            Result.Ok({
+              __typename: "Query",
+              accountMemberships: {
+                __typename: "AccountMembershipConnection",
+                pageInfo: {
+                  __typename: "PageInfo",
+                  endCursor: after == null ? "1" : null,
+                  hasNextPage: after == null,
+                },
+                edges: [
+                  {
+                    __typename: "AccountMembershipEdge",
+                    cursor: after == null ? me.id : grace.id,
+                    node: after == null ? me : grace,
+                  },
+                ],
+              },
+            }),
+        },
+      });
+
+      expect(await screen.findByText("We can't find this report")).toBeDefined();
+    });
+
+    it("keeps the language while a document uploads, as changing it reloads the page", async () => {
+      const user = userEvent.setup();
+      // An upload that never ends
+      vi.stubGlobal(
+        "XMLHttpRequest",
+        class {
+          upload = { addEventListener: () => {} };
+          addEventListener() {}
+          open() {}
+          send() {}
+          abort() {}
+        },
+      );
+      const base = storedCase();
+      replaceUnsafe(`${reportPath}/case-1/documents`);
+      openFraudReport({
+        flag: true,
+        overrides: {
+          FraudReportCase: readCase({
+            ...base,
+            fraudDetails: { ...base.fraudDetails, fraudsterChannels: ["Phone"] },
+            fraudCardDetails: {
+              __typename: "FraudCardDetails",
+              isLostOrStolen: false,
+              lostOrStolenNoticedAt: null,
+              hasContactedMerchant: false,
+            },
+          }),
+          GenerateSupportingDocumentUploadUrl: () =>
+            Result.Ok({
+              generateSupportingDocumentUploadUrl: {
+                __typename: "GenerateSupportingDocumentUploadUrlSuccessPayload",
+                supportingDocumentId: "document-1",
+                upload: { url: "https://upload.example", fields: [] },
+              },
+            }),
+        },
+      });
+
+      const input = await screen.findByLabelText(/Police report/);
+      expect(screen.getByRole<HTMLButtonElement>("button", { name: "English" }).disabled).toBe(
+        false,
+      );
+
+      await user.upload(input, new File(["file"], "report.pdf", { type: "application/pdf" }));
+
+      await waitFor(() =>
+        expect(screen.getByRole<HTMLButtonElement>("button", { name: "English" }).disabled).toBe(
+          true,
+        ),
+      );
+    });
+
+    it("reads the report again after a failed load", async () => {
+      const user = userEvent.setup();
+      let calls = 0;
+      openLink("case-1/incident", () =>
+        calls++ === 0
+          ? Result.Error([new GraphQLError("Internal server error")])
+          : readCase(storedCase())(),
+      );
+
+      await user.click(await screen.findByRole("button", { name: "Try again" }));
+
+      expect(await screen.findByDisplayValue("A fake advisor called me")).toBeDefined();
     });
   });
 });

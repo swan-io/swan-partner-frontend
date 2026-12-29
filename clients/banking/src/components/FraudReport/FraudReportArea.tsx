@@ -159,8 +159,20 @@ const FraudReportPage = ({
   const members = useFraudReportMembers({ accountId, accountMembershipId });
   const route = Router.useRoute(fraudReportRoutes);
 
+  const { disputeCaseId: urlCaseId, urlStep } = parseFraudReportUrlPath(
+    match(route)
+      .with({ name: "AccountFraudReportSegment" }, ({ params }) => [params.segment])
+      .with({ name: "AccountFraudReportCaseStep" }, ({ params }) => [
+        params.disputeCaseId,
+        params.step,
+      ])
+      .otherwise(() => []),
+  );
+
   const flow = useFraudReportFlow({
     api,
+    // Read once, when the page loads: a reload or a saved link reopens its report
+    openCase: urlCaseId != null ? { accountId, disputeCaseId: urlCaseId, urlStep } : undefined,
     canReportForOthers: canReportFraudForOtherMember,
     // When Back leaves the report, the URL has already moved: a push would let a second Back reopen it
     onExit: () =>
@@ -174,17 +186,9 @@ const FraudReportPage = ({
     },
   });
 
-  // The case ID is in the URL, but a reload doesn't reopen its report yet: it starts over
   const stepUrl: FraudReportStepUrl = {
-    ...parseFraudReportUrlPath(
-      match(route)
-        .with({ name: "AccountFraudReportSegment" }, ({ params }) => [params.segment])
-        .with({ name: "AccountFraudReportCaseStep" }, ({ params }) => [
-          params.disputeCaseId,
-          params.step,
-        ])
-        .otherwise(() => []),
-    ),
+    disputeCaseId: urlCaseId,
+    urlStep,
     getStepUrl: (step, disputeCaseId) =>
       match({ step, disputeCaseId })
         .with({ step: P.string, disputeCaseId: P.string }, ({ step, disputeCaseId }) =>
@@ -238,7 +242,7 @@ const FraudReportPage = ({
                     hideErrors={true}
                     mode="borderless"
                     style={styles.languagesSelect}
-                    disabled={flow.saving}
+                    disabled={flow.saving || flow.uploading}
                     onValueChange={language => {
                       if (language !== locale.language) {
                         setPreferredLanguage(language);

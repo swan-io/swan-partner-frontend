@@ -21,6 +21,7 @@ import {
 } from "../graphql/partner";
 import { isReportableType } from "./fraudReport";
 import { partnerClient } from "./gql";
+import { logger } from "./tracing";
 
 const toStatusInfo = (statusInfo: FraudDisputeCaseFragment["statusInfo"]): DisputeCaseStatusInfo =>
   match(statusInfo)
@@ -156,13 +157,19 @@ const toReadCase = (
       );
 
       // A case always has some: the API gives an empty list to a caller who can't view them.
-      // Opened without them, the report would ask for new ones and replace them
-      return transactions.length === 0
-        ? Result.Error({
-            kind: "error" as const,
-            error: new Error("The case's transactions are missing"),
-          })
-        : Result.Ok(Option.Some({ ...toFraudReportCase(item), transactions }));
+      // Opened without them, a draft would ask for new ones and replace them. A closed case only shows
+      // its status page
+      if (
+        transactions.length === 0 &&
+        item.statusInfo.__typename === "DisputeCaseDraftStatusInfo"
+      ) {
+        const error = new Error("The draft's transactions are missing");
+        // Lake shows a load error without the cause, and the request itself succeeded
+        logger.warn(error.message, { source: "FraudReportApi.getCase" });
+        return Result.Error({ kind: "error" as const, error });
+      }
+
+      return Result.Ok(Option.Some({ ...toFraudReportCase(item), transactions }));
     })
     .otherwise(() => Result.Ok(Option.None()));
 

@@ -445,8 +445,26 @@ describe("fraud report adapter: getCase", () => {
   it.each([
     ["no list", null],
     ["an empty list, as for a caller who can't view them", reportedTransactions([])],
-  ])("returns an error rather than a case without its transactions: %s", async (_, connection) => {
+  ])("returns an error rather than a draft without its transactions: %s", async (_, connection) => {
     expect(await getCaseWith(connection)).toMatchObject(Result.Error({ kind: "error" }));
+  });
+
+  it("returns a closed case without its transactions, as it can't be reopened", async () => {
+    const result = await getCase(() =>
+      Result.Ok({
+        disputeCase: disputeCase({
+          statusInfo: {
+            __typename: "DisputeCaseSubmittedStatusInfo",
+            submittedAt: "2026-11-24T11:00:00.000Z",
+          },
+          reportedTransactions: reportedTransactions([]),
+        }),
+      }),
+    );
+
+    expect(result).toMatchObject(
+      Result.Ok(Option.Some({ statusInfo: { status: "Submitted" }, transactions: [] })),
+    );
   });
 });
 
